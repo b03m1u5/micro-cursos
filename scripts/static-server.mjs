@@ -17,6 +17,8 @@ const TYPES = {
 export function startServer({ port = 0, resolve = () => null } = {}) {
   const server = http.createServer(async (request, response) => {
     try {
+      // Um separador codificado só passaria a "/" depois de o URL estar normalizado, escapando ao tratamento de "..".
+      if (/%2f|%5c/i.test(request.url.split("?")[0])) return response.writeHead(400, { "content-type": TYPES[".txt"] }).end("400");
       let pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
       if (pathname.endsWith("/")) pathname += "index.html";
       const override = resolve(pathname);

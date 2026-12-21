@@ -2,13 +2,22 @@
    tudo o resto é descoberto a partir desse manifesto. */
 
 const COURSES_URL = new URL("../../courses/", import.meta.url);
-const SLUG = /^[a-z0-9][a-z0-9-]*$/;
+const SLUG = /^[a-z0-9-]+$/;
+/* Só segmentos simples separados por "/". Por ser uma lista do que é permitido, ficam de fora
+   caminhos vazios, "..", barras iniciais, "\", "?", "#", "%" (e com ele %2f e %5c) e URLs absolutos. */
+const COURSE_PATH = /^[A-Za-z0-9_-][A-Za-z0-9._-]*(?:\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$/;
 
-/* Resolve um caminho relativo ao curso e recusa sair da pasta dele. */
+const isSlug = (slug) => typeof slug === "string" && SLUG.test(slug);
+const isCoursePath = (path) => typeof path === "string" && COURSE_PATH.test(path) && !path.includes("..");
+
+/* Resolve um caminho relativo ao curso. O resultado nunca tem query nem fragmento
+   e fica sempre dentro de courses/<slug>/. */
 export function courseFile(slug, path) {
+  if (!isSlug(slug)) throw new Error(`Slug de curso inválido: ${slug}`);
+  if (!isCoursePath(path)) throw new Error(`Caminho inválido no curso ${slug}: ${path}`);
   const base = new URL(`${slug}/`, COURSES_URL);
   const url = new URL(path, base);
-  if (!url.href.startsWith(base.href)) throw new Error(`Caminho fora da pasta do curso: ${path}`);
+  if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) throw new Error(`Caminho fora da pasta do curso ${slug}: ${path}`);
   return url.href;
 }
 
@@ -28,7 +37,7 @@ function getJson(url) {
 
 export async function loadManifest() {
   const { courses } = await getJson(new URL("index.json", COURSES_URL).href);
-  const valid = courses.filter((course) => SLUG.test(course.slug));
+  const valid = courses.filter((course) => isSlug(course.slug));
   if (!valid.length) throw new Error("courses/index.json não tem nenhum curso válido");
   return { courses: valid, defaultCourse: valid.find((course) => course.default) ?? valid[0] };
 }
@@ -63,4 +72,5 @@ async function loadGlossary(slug) {
   }
 }
 
-export const loadLesson = (course, lesson) => getJson(courseFile(course.slug, lesson.file));
+// async: um caminho recusado chega a quem chama como promessa rejeitada, tal como uma falha de rede.
+export const loadLesson = async (course, lesson) => getJson(courseFile(course.slug, lesson.file));

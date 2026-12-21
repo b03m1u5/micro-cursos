@@ -57,8 +57,10 @@ package.json                 sem dependências; "type": "module" faz o
 - `course.json`: `title`, `lang`, `intro`, `welcome`, `phases[]`
   (`number`, `title`, `titleEn`) e `lessons[]` com `number`, `slug`, `title`,
   `titleEn`, `phase`, `minutes`, `synthesis` (número da Síntese, se for o
-  caso), `status`, `file`, `diagramId` e `diagramModule`. Os caminhos são
-  relativos à pasta do curso.
+  caso), `status`, `file`, `diagramId` e `diagramModule`. O `slug` do curso só
+  pode ter `a-z`, `0-9` e `-`. Os caminhos são relativos à pasta do curso, só com
+  letras sem acentos, algarismos, `.`, `_`, `-` e `/`: o motor recusa `..`, `%`,
+  `?`, `#`, `\`, barras iniciais e URLs absolutos.
 - `status`: `"published"` (precisa de `file`) ou `"coming-soon"` (aparece como
   "Em breve" e não é navegável). Uma fase sem lições publicadas vai para
   "Próximas fases".

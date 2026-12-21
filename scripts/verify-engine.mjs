@@ -4,6 +4,7 @@
 // Requer playwright-core + um Chromium do Playwright instalado.
 // Se o playwright-core não estiver resolúvel, define PLAYWRIGHT_CORE=/caminho/para/node_modules/playwright-core
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { root, startServer } from "./static-server.mjs";
@@ -82,6 +83,28 @@ const app = `${origin}/engine/`;
 const fixtureApp = `${origin}/fixture/engine/`;
 const browser = await pw.chromium.launch();
 
+/* ---------- Path traversal ---------- */
+
+// http.get envia o caminho tal como está; fetch() e o browser normalizariam os "..".
+const rawStatus = (requestPath) => new Promise((done, fail) => {
+  http.get({ host: "127.0.0.1", port: new URL(origin).port, path: requestPath }, (response) => { response.resume(); done(response.statusCode); }).on("error", fail);
+});
+console.log("\nservidor estático: path traversal");
+const inCourse = `/courses/${SLUG}`;
+check((await rawStatus(`${inCourse}/course.json`)) === 200 && (await rawStatus(`${inCourse}/course.json?x=%2f`)) === 200, "ficheiros normais respondem 200, mesmo com %2f na query");
+for (const attack of [
+  `${inCourse}/..%2f..%2fpackage.json`, `${inCourse}/..%2F..%2Fpackage.json`, `${inCourse}/%2e%2e%2f%2e%2e%2fpackage.json`,
+  `${inCourse}/..%5c..%5cpackage.json`, `${inCourse}/..%5C..%5Cpackage.json`, `${inCourse}/..%2f..%2fscripts/fixtures/courses/${FIXTURE}/diagrams/counter.js`,
+  "/..%2f..%2f..%2f..%2f..%2f..%2f..%2f..%2fetc/passwd",
+]) {
+  const status = await rawStatus(attack);
+  check(status === 400, `400 ${attack}`, String(status));
+}
+for (const attack of ["/../../../../../../../../../../etc/passwd", "/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/etc/passwd", "/..\\..\\..\\..\\..\\..\\..\\..\\etc\\passwd", "/..%252f..%252fetc/passwd", "/package.json%00.js"]) {
+  const status = await rawStatus(attack);
+  check(status === 404, `404 ${attack}`, String(status));
+}
+
 // Instrumentação feita de fora, para não haver código de teste no motor nem no diagrama.
 function instrument() {
   const probe = (window.__probe = { frames: new Set(), audio: [] });
@@ -105,7 +128,7 @@ async function scenario(name, width, { url, init = [], routes = {}, reducedMotio
   const context = await browser.newContext({ viewport: { width, height: width > 600 ? 900 : 844 }, deviceScaleFactor: width > 600 ? 1 : 2, reducedMotion });
   const page = await context.newPage();
   const problems = [], external = [];
-  page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !expected.some((re) => re.test(m.text()))) problems.push(`[${m.type()}] ${m.text()}`); });
+  page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !expected.some((ok) => ok(m))) problems.push(`[${m.type()}] ${m.text()} ${m.location().url}`); });
   page.on("pageerror", (error) => problems.push(`[pageerror] ${error}`));
   page.on("request", (request) => { if (!request.url().startsWith(origin) && !request.url().startsWith("data:")) external.push(request.url()); });
   await page.addInitScript(instrument);
@@ -162,6 +185,14 @@ async function screenshot(page, name, width, options = { fullPage: true }) {
 // Capturas com movimento reduzido: os pontos ficam parados e as imagens são reprodutíveis.
 const still = { reducedMotion: "reduce" };
 const lessonTitle = published[0].title;
+
+// Caminhos que um course.json não pode usar, com o motivo.
+const badPaths = {
+  "vazio": "", "não é texto": 7, "../": "../../package.json", ".. a meio": "diagrams/../../../package.json", "..%2f": "..%2f..%2fpackage.json", "..%2F": "..%2F..%2Fpackage.json",
+  "%2e%2e": "%2e%2e/%2e%2e/package.json", "%5c": "..%5c..%5cpackage.json", "\\": "..\\..\\package.json", "?": "diagrams/ohm-loop.js?x=1", "#": "diagrams/ohm-loop.js#x",
+  "barra inicial": "/package.json", "//host": "//example.com/x.js", "URL https": "https://example.com/x.js", "data:": "data:text/javascript,export function mount(){}", "quebra de linha": "diagrams/ohm-loop.js\n",
+};
+const badSlugs = ["", "..", ".", "a/b", "..%2f..", "a\\b", "A", "a?b", "a#b", "https://example.com", `${SLUG}\n`, null];
 
 async function restOfLessonWorks(page) {
   await page.locator('.term[data-term="current"], .term[data-term="sample-term"]').first().click();
@@ -362,14 +393,51 @@ for (const width of [1440, 390]) {
     await screenshot(page, "licao-01-erro-diagrama", width);
     await restOfLessonWorks(page);
   });
-  // O 404 é registado pelo próprio browser; é o único erro de consola aceite neste cenário.
-  await scenario("módulo do diagrama indisponível (404)", width, { url: `${app}#/${SLUG}/licao/1`, expected: [/Failed to load resource.*404/], routes: { "**/ohm-loop.js*": (route) => (broken ? route.fulfill({ status: 404, body: "404" }) : route.continue()) } }, async (page) => {
+  // O 404 é registado pelo próprio browser. Só é aceite para este ficheiro: qualquer outro 404 conta como falha.
+  const modulePath = `/courses/${SLUG}/${published[0].diagramModule}`;
+  const missingModule = (m) => /Failed to load resource.*404/.test(m.text()) && m.location().url.startsWith(origin) && new URL(m.location().url).pathname === modulePath;
+  await scenario("módulo do diagrama indisponível (404)", width, { url: `${app}#/${SLUG}/licao/1`, expected: [missingModule], routes: { "**/ohm-loop.js*": (route) => (broken ? route.fulfill({ status: 404, body: "404" }) : route.continue()) } }, async (page) => {
     await fallback(page);
     await restOfLessonWorks(page);
     broken = false;
     await page.locator("[data-retry]").click();
     await ready(page);
     check((await text(page, "[data-i]")) === "19,1 mA", "“Tentar outra vez” recupera o diagrama");
+  });
+
+  await scenario("caminhos e slugs inválidos", width, { url: app }, async (page) => {
+    const result = await page.evaluate(async ({ slug, paths, slugs }) => {
+      const { courseFile } = await import("/engine/core/data.js");
+      const accepted = (...args) => { try { return courseFile(...args); } catch { return null; } };
+      return {
+        valid: ["course.json", "lessons/01-tensao.json", "diagrams/ohm-loop.js"].map((p) => accepted(slug, p)),
+        paths: Object.entries(paths).filter(([, p]) => accepted(slug, p) !== null).map(([name]) => name),
+        slugs: slugs.filter((s) => accepted(s, "course.json") !== null),
+      };
+    }, { slug: SLUG, paths: badPaths, slugs: badSlugs });
+    check(result.valid.join() === ["course.json", "lessons/01-tensao.json", "diagrams/ohm-loop.js"].map((p) => `${origin}/courses/${SLUG}/${p}`).join(), "courseFile() aceita caminhos relativos limpos", result.valid);
+    check(!result.paths.length, `courseFile() recusa ${Object.keys(badPaths).length} caminhos inválidos: ${Object.keys(badPaths).join("  ")}`, result.paths);
+    check(!result.slugs.length, `courseFile() recusa ${badSlugs.length} slugs inválidos`, result.slugs);
+  });
+  // De ponta a ponta: um course.json hostil não faz o browser pedir nada fora do curso.
+  const outside = `scripts/fixtures/courses/${FIXTURE}/diagrams/counter.js`;
+  for (const diagramModule of [`../../${outside}`, `..%2f..%2f${outside}`, "https://example.com/x.js"]) {
+    await scenario(`diagramModule hostil: ${diagramModule}`, width, { url: `${app}#/${SLUG}/licao/1`, ...still, routes: { "**/course.json": withLesson({ diagramModule }) } }, async (page) => {
+      const requests = [];
+      page.on("request", (request) => requests.push(request.url()));
+      await page.reload({ waitUntil: "networkidle" });
+      await fallback(page);
+      await page.locator("[data-retry]").click();
+      await fallback(page);
+      const strays = requests.filter((url) => !/^\/(engine|assets|courses)\//.test(new URL(url).pathname) || /counter\.js|%2f/i.test(url));
+      check(requests.length > 5 && !strays.length, "fallback mostrado, sem nenhum pedido fora do curso", strays);
+      await restOfLessonWorks(page);
+    });
+  }
+  await scenario("file da lição hostil", width, { url: app, ...still, routes: { "**/course.json": withLesson({ file: "..%2f..%2fpackage.json" }) } }, async (page) => {
+    await page.waitForTimeout(500); // o pré-carregamento também não pode partir
+    await goTo(page, `#/${SLUG}/licao/1`, "Não foi possível carregar esta página");
+    check((await page.locator("[data-retry]").count()) === 1, "lição com caminho inválido → página de erro tratada");
   });
 
   for (const [label, init] of [["bloqueado", blockStorage], ["cheio", fullStorage]]) {
