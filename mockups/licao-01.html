@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição 1 · Tensão, Corrente e Resistência · micro-cursos</title>
+<meta name="description" content="Mockup da Lição 1 do curso Eletrónica & Sintetizadores, com o diagrama interativo Ohm Loop.">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="assets/mockup.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">MC</span><span class="brand-text">Eletrónica &amp; Sintetizadores</span></a>
+  <span class="spacer"></span>
+  <button class="btn" type="button" data-open-glossary>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg>
+    Glossário <span class="label-long">PT/EN</span>
+  </button>
+</header>
+
+<main class="wrap">
+  <article>
+    <header class="lesson-head reading">
+      <nav class="crumbs" aria-label="Localização"><a href="index.html">Índice</a><span aria-hidden="true">/</span><span>Fase 1 · Fundamentos</span><span aria-hidden="true">/</span><span>Lição 1 de 10</span></nav>
+      <h1>Tensão, Corrente e Resistência</h1>
+      <p class="lesson-en">Voltage, Current &amp; Resistance</p>
+      <div class="meta-row">
+        <span class="pill">≈ 12 min</span>
+        <span class="pill">Sem material: só o browser</span>
+        <span class="pill ok" id="done-pill" hidden>Concluída ✓</span>
+      </div>
+      <ol class="toc" aria-label="Blocos da lição">
+        <li><a href="#modelo"><b>1</b> Modelo mental</a></li>
+        <li><a href="#audio"><b>2</b> No áudio</a></li>
+        <li><a href="#diagrama"><b>3</b> Diagrama</a></li>
+        <li><a href="#verificacao"><b>4</b> Verificação</a></li>
+      </ol>
+    </header>
+
+    <!-- 1. Modelo mental -->
+    <section class="block reading" id="modelo" aria-labelledby="b1">
+      <div class="block-head"><span class="block-num" aria-hidden="true">1</span><div><div class="eyebrow">Bloco 1</div><h2 id="b1">Modelo mental</h2></div></div>
+      <p class="analogy">Pensa num órgão de tubos. O fole cria pressão de ar, e essa pressão é a <span class="term" data-term="voltage">Voltage</span>. Quando carregas numa tecla, o ar corre pelo tubo, e esse caudal é a <span class="term" data-term="current">Current</span>. Se o tubo for estreito, ou se o registo estiver meio fechado, passa menos ar com a mesma pressão: isso é a <span class="term" data-term="resistance">Resistance</span>. Sem nenhuma tecla carregada não há caminho e não sai som, por mais pressão que haja. Num <span class="term" data-term="circuit">Circuit</span> é igual: a pilha empurra, os fios são o caminho e o que estiver pelo meio decide quanto passa.</p>
+      <div class="keyterms">
+        <div class="keyterm"><div class="kt-en">Voltage <small>V · volt</small></div><div class="kt-pt">Tensão</div><p>A pressão elétrica entre dois pontos. A pilha de um pedal dá 9 V. Um rack Eurorack tem carris de +12 V e −12 V.</p></div>
+        <div class="keyterm"><div class="kt-en">Current <small>A · mA</small></div><div class="kt-pt">Corrente</div><p>Quanta carga passa por segundo. Nos pedais e nos módulos mede-se em miliamperes (mA).</p></div>
+        <div class="keyterm"><div class="kt-en">Resistance <small>Ω · ohm</small></div><div class="kt-pt">Resistência</div><p>Quanto o caminho se opõe à passagem. Com a mesma Voltage, mais Resistance quer dizer menos Current.</p></div>
+      </div>
+    </section>
+
+    <!-- 2. Nos sintetizadores e no áudio -->
+    <section class="block reading" id="audio" aria-labelledby="b2">
+      <div class="block-head"><span class="block-num" aria-hidden="true">2</span><div><div class="eyebrow">Bloco 2</div><h2 id="b2">Nos sintetizadores e no áudio</h2></div></div>
+      <div class="links">
+        <div class="link-card">
+          <div class="lc-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="15" r="2.5"/><path d="M9 7h6"/></svg></div>
+          <h3>A pilha de 9V do teu pedal</h3>
+          <p>Um pedal analógico simples consome 5–20 mA de <span class="term" data-term="current">Current</span>. Uma pilha alcalina de 9 V guarda cerca de 500 mAh: dá umas 50 horas a 10 mA, mas só umas 5 horas a um pedal digital que puxe 100 mA. A <span class="term" data-term="voltage">Voltage</span> diz-te se a pilha serve. A Current diz-te quanto tempo dura.</p>
+        </div>
+        <div class="link-card">
+          <div class="lc-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8v8M11 8v8M15 8v8M19 8v8"/></svg></div>
+          <h3>O orçamento de energia de um <span class="term" data-term="eurorack">Eurorack</span></h3>
+          <p>Cada módulo indica quantos mA puxa dos carris de +12 V e −12 V, e a <span class="term" data-term="power-supply">Power Supply</span> do rack tem um limite (por exemplo 1 A no +12 V). Antes de comprar um módulo novo, soma a Current de todos os módulos. Se passares o limite, a Voltage cai e os osciladores desafinam.</p>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <!-- 3. Diagrama interativo (mais largo que a coluna de leitura) -->
+  <section class="block diagram-wide" id="diagrama" aria-labelledby="b3">
+    <div class="reading">
+      <div class="block-head"><span class="block-num" aria-hidden="true">3</span><div><div class="eyebrow">Bloco 3 · Diagrama interativo</div><h2 id="b3">Simulador da malha de Ohm</h2></div></div>
+      <p>Mexe na <span class="term" data-term="voltage">Voltage</span> da pilha e na <span class="term" data-term="resistance">Resistance</span> do caminho. Repara na velocidade dos pontos (a <span class="term" data-term="current">Current</span>) e no brilho da <span class="term" data-term="load">Load</span>. Abre o interruptor para criar um <span class="term" data-term="open-circuit">Open Circuit</span>.</p>
+    </div>
+
+    <div class="diagram-card" id="ohm-loop" data-diagram="ohm-loop">
+      <div class="diagram-grid">
+        <div class="diagram-stage" data-stage></div>
+        <div class="diagram-controls">
+          <div class="readout">
+            <div class="r-label">Current (I)</div>
+            <div class="r-big" data-i>19,1 mA</div>
+            <div class="r-formula" data-formula>I = V / R</div>
+          </div>
+          <div class="control">
+            <label for="ol-v">Voltage (V) <output data-v-out for="ol-v">9,0 V</output></label>
+            <input id="ol-v" type="range" min="0" max="12" step="0.5" value="9" data-v>
+            <div class="hint">0–12 V · pilha de pedal = 9 V</div>
+          </div>
+          <div class="control">
+            <label for="ol-r">Resistance (R) <output data-r-out for="ol-r">470 Ω</output></label>
+            <input id="ol-r" type="range" data-r>
+            <div class="hint">100 Ω – 10 kΩ · escala logarítmica</div>
+          </div>
+          <div class="switch-row">
+            <button type="button" class="toggle" data-switch aria-pressed="true"><span class="dot" aria-hidden="true"></span><span>Interruptor fechado</span></button>
+            <button type="button" class="toggle sound" data-sound aria-pressed="false" title="Um tom cujo volume acompanha a corrente. Desligado por omissão."><span class="dot" aria-hidden="true"></span><span>Som desligado</span></button>
+            <button type="button" class="toggle" data-reset><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Repor</span></button>
+          </div>
+          <div class="diag-note" data-note></div>
+          <div class="sr-only" aria-live="polite" data-live></div>
+        </div>
+      </div>
+      <div class="diagram-caption">Simplificação: os pontos seguem o sentido convencional da corrente (do + para o −). Os eletrões andam ao contrário, e isso fica para a Lição 4. O som é opcional e começa sempre desligado.</div>
+
+      <!-- Fallback quando o componente não está registado / falha a montar -->
+      <div class="diagram-fallback" role="note">
+        <div class="fb-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+        <h3>Não foi possível carregar o diagrama</h3>
+        <p>O componente <code>ohm-loop</code> não está disponível neste momento. O resto da lição funciona normalmente.</p>
+        <div class="fb-alt"><b>O que o diagrama mostra:</b> uma pilha (Voltage) ligada a uma resistência e a uma lâmpada num circuito fechado. Ao subir a Voltage, a corrente e o brilho aumentam. Ao subir a Resistance, diminuem. Com o interruptor aberto, a corrente é zero. Fórmula: I = V / R. Exemplo: 9 V / 470 Ω = 19,1 mA.</div>
+        <button class="btn" type="button" onclick="location.reload()">Tentar outra vez</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Verificação prática -->
+  <section class="block reading" id="verificacao" aria-labelledby="b4">
+    <div class="block-head"><span class="block-num" aria-hidden="true">4</span><div><div class="eyebrow">Bloco 4</div><h2 id="b4">Verificação prática</h2></div></div>
+    <div class="scenario">
+      <div class="eyebrow" style="margin-bottom:8px">Cenário</div>
+      <p class="q">Estás a ensaiar com um pedal de fuzz a pilhas. O LED do pedal está mais fraco do que é costume e o som começa a "engasgar" nos ataques. Medes a pilha com o <span class="term" data-term="multimeter">Multimeter</span> e lês 7,2 V em vez de 9 V. Imagina que o ramo do LED tem uma <span class="term" data-term="resistance">Resistance</span> total de 1 kΩ. Porque está o LED mais fraco, e quanta <span class="term" data-term="current">Current</span> passa agora?</p>
+      <details class="answer">
+        <summary>Ver resposta</summary>
+        <div class="a-body">
+          <p>A Resistance não mudou. O que caiu foi a <b>Voltage</b>, e com ela cai a Current: I = V / R.</p>
+          <p>Com a pilha nova: 9 V / 1 kΩ = <b>9 mA</b>. Agora: 7,2 V / 1 kΩ = <b>7,2 mA</b>, cerca de 20% menos. O LED recebe menos Current e brilha menos. O circuito de áudio também fica sem margem e por isso "engasga".</p>
+          <p>Resolve-se trocando a pilha ou usando uma fonte de 9 V estável. (Simplificámos: um LED não se comporta como uma resistência fixa. Na Lição 2 fazemos a conta a sério.)</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer class="lesson-foot reading">
+    <a class="btn" href="index.html">← Índice</a>
+    <button class="btn done-btn" type="button" id="done-btn" aria-pressed="false">Marcar como concluída</button>
+    <a class="btn primary nav-next" href="#" id="next-btn"><span><small>Seguinte</small>Lição 2 · Lei de Ohm e LEDs →</span></a>
+  </footer>
+</main>
+
+<nav class="states" aria-label="Estados do mockup">
+  <span class="states-label">Mockup:</span>
+  <button type="button" data-state="real">Normal</button>
+  <button type="button" data-state="erro-diagrama">Erro de diagrama</button>
+</nav>
+
+<script src="assets/course-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ohm-loop.js"></script>
+<script src="assets/lesson.js"></script>
+</body>
+</html>

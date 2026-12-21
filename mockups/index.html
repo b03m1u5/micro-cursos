@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eletrónica & Sintetizadores · micro-cursos</title>
+<meta name="description" content="Mockup do índice do curso Eletrónica & Sintetizadores (Fase 0).">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="assets/mockup.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">MC</span><span class="brand-text">micro-cursos</span></a>
+  <span class="spacer"></span>
+  <button class="btn" type="button" data-open-glossary>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg>
+    Glossário <span class="label-long">PT/EN</span>
+  </button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Curso · 40 micro-lições · ao teu ritmo</div>
+      <h1 id="course-title">Eletrónica &amp; Sintetizadores</h1>
+      <p class="lede">Eletrónica a partir do zero, sempre ligada ao som. Cada lição demora 10–15 minutos e junta um modelo mental, ligações ao mundo dos pedais e dos sintetizadores, um diagrama para mexer e uma verificação prática.</p>
+    </div>
+    <aside class="progress-card" aria-labelledby="pg-label">
+      <div class="progress-top">
+        <div>
+          <div class="eyebrow" id="pg-label">O teu progresso · Fase 1</div>
+          <div class="progress-count"><span id="pg-done">0</span><small> / 10 lições</small></div>
+        </div>
+        <span class="pill" id="pg-pill">0%</span>
+      </div>
+      <div class="bar" role="progressbar" aria-labelledby="pg-label" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="pg-bar"><span style="width:0%"></span></div>
+      <a class="btn primary" id="pg-continue" href="licao-01.html">Começar pela Lição 1 →</a>
+      <div class="progress-note">Guardado só neste browser (localStorage). Sem conta, sem servidor.</div>
+    </aside>
+  </section>
+
+  <!-- Estado: primeira visita -->
+  <section class="welcome" aria-labelledby="welcome-title">
+    <div class="eyebrow">Bem-vindo</div>
+    <h2 id="welcome-title">Antes de começares: como funciona cada lição</h2>
+    <ol class="formats">
+      <li><b>Modelo mental</b>Uma analogia curta e 3 termos-chave em inglês.</li>
+      <li><b>Nos sintetizadores e no áudio</b>Duas ligações a pedais, sintetizadores e hardware.</li>
+      <li><b>Diagrama interativo</b>Mexes nos controlos e vês a causa e o efeito ao vivo.</li>
+      <li><b>Verificação prática</b>Um cenário real com a resposta escondida.</li>
+    </ol>
+    <p class="muted" style="margin:0 0 16px">Os termos técnicos ficam em inglês, como vais encontrá-los em datasheets e manuais, e estão todos no glossário. Todas as lições da Fase 1 já estão abertas.</p>
+    <a class="btn accent" href="licao-01.html">Começar pela Lição 1 →</a>
+  </section>
+
+  <!-- Estado: erro de diagrama (pré-visualização do fallback) -->
+  <section class="fallback-demo" aria-label="Pré-visualização do fallback de diagrama">
+    <div class="diagram-card">
+      <div class="diagram-fallback" style="display:block">
+        <div class="fb-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+        <div class="eyebrow">Pré-visualização · estado de erro</div>
+        <h3>O diagrama desta lição não carregou</h3>
+        <p>Quando o componente de uma lição não está registado (por exemplo <code>diagram: "led-budget"</code>), a lição continua legível: mostramos uma descrição em texto e os blocos restantes funcionam normalmente.</p>
+        <a class="btn" href="licao-01.html?estado=erro-diagrama">Ver na Lição 1 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="phase" aria-labelledby="ph1">
+    <div class="phase-head">
+      <h2 id="ph1">Fase 1 · Fundamentos <span>/ Foundations</span></h2>
+      <span class="pill ok">Disponível · 10 lições</span>
+    </div>
+    <ol class="lessons" id="lessons"></ol>
+  </section>
+
+  <section class="phase" aria-labelledby="ph-soon">
+    <div class="phase-head">
+      <h2 id="ph-soon">Próximas fases</h2>
+      <span class="pill soon">Em breve · 30 lições</span>
+    </div>
+    <div id="soon"></div>
+  </section>
+  <div style="height:80px"></div>
+</main>
+
+<nav class="states" aria-label="Estados do mockup">
+  <span class="states-label">Mockup:</span>
+  <button type="button" data-state="real">Real</button>
+  <button type="button" data-state="primeira-visita">Primeira visita</button>
+  <button type="button" data-state="progresso-demo">Com progresso</button>
+  <button type="button" data-state="erro-diagrama">Erro de diagrama</button>
+</nav>
+
+<script src="assets/course-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/index.js"></script>
+</body>
+</html>
