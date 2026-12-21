@@ -1,0 +1,49 @@
+{
+  "number": 1,
+  "slug": "tensao-corrente-resistencia",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa num órgão de tubos. O fole cria pressão de ar, e essa pressão é a [[voltage]]. Quando carregas numa tecla, o ar corre pelo tubo, e esse caudal é a [[current]]. Se o tubo for estreito, ou se o registo estiver meio fechado, passa menos ar com a mesma pressão: isso é a [[resistance]]. Sem nenhuma tecla carregada não há caminho e não sai som, por mais pressão que haja. Num [[circuit]] é igual: a pilha empurra, os fios são o caminho e o que estiver pelo meio decide quanto passa.",
+      "terms": [
+        { "term": "voltage", "text": "A pressão elétrica entre dois pontos. A pilha de um pedal dá 9 V. Um rack [[eurorack]] tem carris de +12 V e −12 V." },
+        { "term": "current", "text": "Quanta carga passa por segundo. Nos pedais e nos módulos mede-se em miliamperes (mA)." },
+        { "term": "resistance", "text": "Quanto o caminho se opõe à passagem. Com a mesma [[voltage]], mais [[resistance]] quer dizer menos [[current]]." }
+      ]
+    },
+    "applications": {
+      "title": "Nos sintetizadores e no áudio",
+      "shortTitle": "No áudio",
+      "items": [
+        {
+          "icon": "icons/pedal.svg",
+          "title": "A pilha de 9 V do teu pedal",
+          "text": "Um pedal analógico simples consome 5–20 mA de [[current]]. Uma pilha alcalina de 9 V guarda cerca de 500 mAh: dá umas 50 horas a 10 mA, mas menos de 5 horas a um pedal digital que puxe 100 mA. A [[voltage]] diz-te se a pilha serve. A [[current]] diz-te quanto tempo dura."
+        },
+        {
+          "icon": "icons/rack.svg",
+          "title": "O orçamento de energia de um [[eurorack]]",
+          "text": "Cada módulo indica quantos mA puxa dos carris de ±12 V, e a [[power-supply]] do rack tem um limite (por exemplo, 1 A no carril de +12 V). Antes de comprares um módulo novo, soma a [[current]] de todos os módulos. Se passares o limite, a [[voltage]] cai e os osciladores desafinam."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Simulador da malha de Ohm",
+      "shortTitle": "Diagrama",
+      "intro": "Mexe na [[voltage]] da pilha e na [[resistance]] do caminho. Repara na velocidade dos pontos (a [[current]]) e no brilho da [[load]]. Abre o interruptor para criar um [[open-circuit]].",
+      "caption": "Simplificação: os pontos seguem o sentido convencional da corrente (do + para o −). Os eletrões andam ao contrário, e isso fica para a Lição 4. O som é opcional e começa sempre desligado.",
+      "fallback": "uma pilha ([[voltage]]) ligada a uma resistência e a uma lâmpada num circuito fechado. Ao subir a [[voltage]], a [[current]] e o brilho aumentam. Ao subir a [[resistance]], diminuem. Com o interruptor aberto, a [[current]] é zero. Fórmula: I = V / R. Exemplo: 9 V / 470 Ω = 19,1 mA."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Estás a ensaiar com um pedal de fuzz a pilhas. O [[led]] do pedal está mais fraco do que é costume e o som começa a “engasgar” nos ataques. Medes a pilha com o [[multimeter]] e lês 7,2 V em vez de 9 V. Imagina que o ramo do [[led]] tem uma [[resistance]] total de 1 kΩ. Porque está o [[led]] mais fraco, e quanta [[current]] passa agora?",
+      "answer": [
+        "A [[resistance]] não mudou. O que caiu foi a [[voltage]], e com ela cai a [[current]]: I = V / R.",
+        "Com a pilha nova: 9 V / 1 kΩ = **9 mA**. Agora: 7,2 V / 1 kΩ = **7,2 mA**, ou seja, menos 20%. O [[led]] recebe menos [[current]] e brilha menos. O circuito de áudio também fica sem margem e por isso “engasga”.",
+        "Resolve-se trocando a pilha ou usando uma [[power-supply]] de 9 V estável. (Simplificámos: um [[led]] não se comporta como uma resistência fixa. Na Lição 2 fazemos a conta a sério.)"
+      ]
+    }
+  }
+}

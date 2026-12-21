@@ -1,0 +1,10 @@
+{
+  "courses": [
+    {
+      "slug": "eletronica-sintetizadores",
+      "title": "Eletrónica & Sintetizadores",
+      "summary": "Eletrónica a partir do zero, sempre ligada ao áudio, aos pedais e aos sintetizadores.",
+      "default": true
+    }
+  ]
+}

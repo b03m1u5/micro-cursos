@@ -1,0 +1,75 @@
+{
+  "title": "Eletrónica & Sintetizadores",
+  "lang": "pt-PT",
+  "intro": "Eletrónica a partir do zero, sempre ligada ao som. Cada lição demora 10–15 minutos e junta um modelo mental, ligações ao mundo dos pedais e dos sintetizadores, um diagrama para mexer e uma verificação prática.",
+  "welcome": {
+    "title": "Antes de começares: como funciona cada lição",
+    "format": [
+      {
+        "title": "Modelo mental",
+        "text": "Uma analogia curta e 3 termos-chave em inglês."
+      },
+      {
+        "title": "Nos sintetizadores e no áudio",
+        "text": "Duas ligações a pedais, sintetizadores e hardware."
+      },
+      {
+        "title": "Diagrama interativo",
+        "text": "Mexes nos controlos e vês a causa e o efeito ao vivo."
+      },
+      {
+        "title": "Verificação prática",
+        "text": "Um cenário real com a resposta escondida."
+      }
+    ],
+    "note": "Os termos técnicos ficam em inglês, como vais encontrá-los em datasheets e manuais, e estão todos no glossário. A Lição 1 já está aberta. As restantes lições da Fase 1 abrem à medida que ficarem prontas."
+  },
+  "phases": [
+    { "number": 1, "title": "Fundamentos", "titleEn": "Foundations" },
+    { "number": 2, "title": "Som Analógico & Sintetizadores", "titleEn": "Analog Sound & Synths" },
+    { "number": 3, "title": "Sensores & Tensão de Controlo", "titleEn": "Sensors & Control Voltage" },
+    { "number": 4, "title": "Microcontroladores & Caixas", "titleEn": "Microcontrollers & Enclosures" }
+  ],
+  "lessons": [
+    { "number": 1, "slug": "tensao-corrente-resistencia", "title": "Tensão, Corrente e Resistência", "titleEn": "Voltage, Current & Resistance", "phase": 1, "status": "published", "minutes": 12, "file": "lessons/01-tensao-corrente-resistencia.json", "diagramId": "ohm-loop", "diagramModule": "diagrams/ohm-loop.js" },
+    { "number": 2, "slug": "lei-de-ohm-e-leds", "title": "Lei de Ohm e LEDs", "titleEn": "Ohm's Law & LED Voltage Budget", "phase": 1, "status": "coming-soon", "minutes": 14, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 3, "slug": "serie-vs-paralelo", "title": "Série vs. Paralelo", "titleEn": "Series vs. Parallel", "phase": 1, "status": "coming-soon", "minutes": 12, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 4, "slug": "massa-polaridade-e-esquemas", "title": "Massa, Polaridade e Esquemas", "titleEn": "Ground, Polarity & Reading Schematics", "phase": 1, "status": "coming-soon", "minutes": 15, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 5, "slug": "sintese-1-dimmer-de-led-9-v-e-raio-x-da-breadboard", "title": "Síntese 1: Dimmer de LED 9 V e Raio-X da Breadboard", "titleEn": "9 V LED Dimmer & Breadboard X-Ray", "phase": 1, "status": "coming-soon", "minutes": 15, "synthesis": 1, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 6, "slug": "potenciometros-e-divisores-de-tensao", "title": "Potenciómetros e Divisores de Tensão", "titleEn": "Linear vs. Audio Taper & Voltage Dividers", "phase": 1, "status": "coming-soon", "minutes": 14, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 7, "slug": "condensadores-e-curvas-rc", "title": "Condensadores e curvas RC", "titleEn": "Capacitors & RC Curves", "phase": 1, "status": "coming-soon", "minutes": 14, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 8, "slug": "interruptores-botoes-e-switching-jacks", "title": "Interruptores, Botões e Switching Jacks", "titleEn": "Switches, Buttons & Switching Jacks", "phase": 1, "status": "coming-soon", "minutes": 12, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 9, "slug": "fontes-de-alimentacao-polaridade-e-reguladores", "title": "Fontes de Alimentação, Polaridade e Reguladores", "titleEn": "Power Supplies Without Magic Smoke", "phase": 1, "status": "coming-soon", "minutes": 15, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 10, "slug": "sintese-2-etapa-de-alimentacao-controlo-para-um-mini-modulo-de-som", "title": "Síntese 2: Etapa de Alimentação + Controlo para um mini-módulo de som", "titleEn": "Power + Control Stage for a Mini Sound Module", "phase": 1, "status": "coming-soon", "minutes": 15, "synthesis": 2, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 11, "slug": "sinais-de-audio-amplitude-frequencia-e-forma-de-onda-waveforms", "title": "Sinais de áudio: Amplitude, Frequência e Forma de onda (Waveforms)", "phase": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 12, "slug": "diodos-e-clipping", "title": "Díodos e Clipping", "phase": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 13, "slug": "transistores-interruptor-e-amplificador-transistors", "title": "Transístores: interruptor e amplificador (Transistors)", "phase": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 14, "slug": "op-amps-o-bloco-universal", "title": "Op-Amps: o bloco universal", "phase": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 15, "slug": "sintese-3-pedal-de-overdrive-simples", "title": "Síntese 3: Pedal de Overdrive simples", "phase": 2, "status": "coming-soon", "synthesis": 3, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 16, "slug": "osciladores-o-coracao-do-vco", "title": "Osciladores: o coração do VCO", "phase": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 17, "slug": "filtros-rc-passivos-low-pass-e-high-pass", "title": "Filtros RC passivos: Low-Pass e High-Pass", "phase": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 18, "slug": "ressonancia-e-filtros-ativos-vcf", "title": "Ressonância e filtros ativos (VCF)", "phase": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 19, "slug": "vca-e-envelopes-adsr", "title": "VCA e envelopes ADSR", "phase": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 20, "slug": "sintese-4-mini-voz-analogica-vco-vcf-vca", "title": "Síntese 4: Mini-voz analógica (VCO → VCF → VCA)", "phase": 2, "status": "coming-soon", "synthesis": 4, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 21, "slug": "control-voltage-e-gate-a-linguagem-dos-modulares", "title": "Control Voltage e Gate: a linguagem dos modulares", "phase": 3, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 22, "slug": "1v-oct-e-escalas-de-tensao", "title": "1V/Oct e escalas de tensão", "phase": 3, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 23, "slug": "sensores-de-luz-ldr-e-fototransistores", "title": "Sensores de luz: LDR e fototransístores", "phase": 3, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 24, "slug": "toque-pressao-e-piezo", "title": "Toque, pressão e Piezo", "phase": 3, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 25, "slug": "sintese-5-theremin-de-luz-ldr-vco", "title": "Síntese 5: Theremin de luz (LDR → VCO)", "phase": 3, "status": "coming-soon", "synthesis": 5, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 26, "slug": "lfo-modulacao-lenta", "title": "LFO: modulação lenta", "phase": 3, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 27, "slug": "sample-hold-e-ruido-noise", "title": "Sample & Hold e ruído (Noise)", "phase": 3, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 28, "slug": "comparadores-schmitt-triggers-e-clocks", "title": "Comparadores, Schmitt Triggers e Clocks", "phase": 3, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 29, "slug": "sequenciadores-analogicos-simples", "title": "Sequenciadores analógicos simples", "phase": 3, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 30, "slug": "sintese-6-mini-sequenciador-de-4-passos-com-cv-gate", "title": "Síntese 6: Mini-sequenciador de 4 passos com CV/Gate", "phase": 3, "status": "coming-soon", "synthesis": 6, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 31, "slug": "microcontroladores-arduino-e-raspberry-pi-pico", "title": "Microcontroladores: Arduino e Raspberry Pi Pico", "phase": 4, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 32, "slug": "entradas-digitais-adc-e-leitura-de-potenciometros", "title": "Entradas digitais, ADC e leitura de potenciómetros", "phase": 4, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 33, "slug": "pwm-e-dac-do-digital-para-cv", "title": "PWM e DAC: do digital para CV", "phase": 4, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 34, "slug": "midi-protocolo-din-e-usb-midi", "title": "MIDI: protocolo, DIN e USB-MIDI", "phase": 4, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 35, "slug": "sintese-7-conversor-midi-cv", "title": "Síntese 7: Conversor MIDI → CV", "phase": 4, "status": "coming-soon", "synthesis": 7, "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 36, "slug": "da-breadboard-a-stripboard-soldadura", "title": "Da breadboard à Stripboard: soldadura", "phase": 4, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 37, "slug": "pcb-ler-encomendar-e-montar", "title": "PCB: ler, encomendar e montar", "phase": 4, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 38, "slug": "caixas-enclosures-furacao-eurorack-hp-e-pedais", "title": "Caixas (Enclosures): furação, Eurorack HP e pedais", "phase": 4, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 39, "slug": "grounding-ruido-e-blindagem-shielding", "title": "Grounding, ruído e blindagem (Shielding)", "phase": 4, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 40, "slug": "sintese-8-modulo-final-montado-em-caixa", "title": "Síntese 8: Módulo final montado em caixa", "phase": 4, "status": "coming-soon", "synthesis": 8, "file": null, "diagramId": null, "diagramModule": null }
+  ]
+}

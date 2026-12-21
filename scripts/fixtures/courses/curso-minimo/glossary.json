@@ -1,0 +1,5 @@
+{
+  "terms": [
+    { "id": "sample-term", "en": "Sample <Term>", "pt": "Termo de exemplo", "lesson": 1, "definition": "Uma definição com <b>marcação</b> que tem de aparecer escapada." }
+  ]
+}

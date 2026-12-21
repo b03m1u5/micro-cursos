@@ -1,0 +1,33 @@
+{
+  "terms": [
+    { "id": "voltage", "en": "Voltage", "pt": "Tensão", "unit": "V · volt", "lesson": 1, "definition": "A “pressão” elétrica entre dois pontos. É o que empurra a carga pelo circuito. Uma pilha de pedal fornece 9 V." },
+    { "id": "current", "en": "Current", "pt": "Corrente", "unit": "A · mA", "lesson": 1, "definition": "A quantidade de carga que passa por segundo num ponto do circuito. Os pedais consomem tipicamente entre 5 e 100 mA." },
+    { "id": "resistance", "en": "Resistance", "pt": "Resistência", "unit": "Ω · ohm", "lesson": 1, "definition": "A oposição à passagem da corrente. Quanto maior a Resistance, menor a Current para a mesma Voltage." },
+    { "id": "ohms-law", "en": "Ohm's Law", "pt": "Lei de Ohm", "unit": "V = I × R", "lesson": 2, "definition": "Relação entre Voltage, Current e Resistance: I = V / R. É a ferramenta mais usada em todo o curso." },
+    { "id": "circuit", "en": "Circuit", "pt": "Circuito", "lesson": 1, "definition": "Um caminho fechado por onde a corrente sai da fonte, passa pela carga e regressa à fonte." },
+    { "id": "load", "en": "Load", "pt": "Carga", "lesson": 1, "definition": "O componente que “usa” a energia: um LED, uma lâmpada, um pedal inteiro ou um módulo Eurorack." },
+    { "id": "open-circuit", "en": "Open Circuit", "pt": "Circuito aberto", "lesson": 1, "definition": "Quando o caminho está interrompido (interruptor desligado, fio solto). Não passa corrente." },
+    { "id": "short-circuit", "en": "Short Circuit", "pt": "Curto-circuito", "lesson": 3, "definition": "Um caminho com Resistance quase nula entre os polos da fonte. A corrente dispara e liberta-se o famoso “fumo mágico”." },
+    { "id": "power-supply", "en": "Power Supply", "pt": "Fonte de alimentação", "lesson": 9, "definition": "O que fornece a Voltage ao circuito: uma pilha, um adaptador de 9 V para pedais ou o barramento ±12 V de um rack Eurorack." },
+    { "id": "led", "en": "LED", "pt": "Díodo emissor de luz", "lesson": 2, "definition": "Um díodo que acende quando atravessado por corrente no sentido certo. Precisa de uma resistência em série para limitar a corrente." },
+    { "id": "series", "en": "Series", "pt": "Série", "lesson": 3, "definition": "Componentes ligados um a seguir ao outro: a mesma Current passa por todos." },
+    { "id": "parallel", "en": "Parallel", "pt": "Paralelo", "lesson": 3, "definition": "Componentes ligados lado a lado: todos recebem a mesma Voltage." },
+    { "id": "ground", "en": "Ground", "pt": "Massa", "lesson": 4, "definition": "O ponto de referência de 0 V do circuito. Nos pedais é normalmente o polo negativo da alimentação." },
+    { "id": "polarity", "en": "Polarity", "pt": "Polaridade", "lesson": 4, "definition": "O sentido + / − de uma ligação. Inverter a polaridade pode danificar componentes." },
+    { "id": "schematic", "en": "Schematic", "pt": "Esquema", "lesson": 4, "definition": "O desenho simbólico de um circuito: mostra as ligações, não a posição física." },
+    { "id": "breadboard", "en": "Breadboard", "pt": "Placa de ensaio", "lesson": 5, "definition": "A placa com furos para montar circuitos sem soldar. As filas internas estão ligadas por tiras metálicas." },
+    { "id": "potentiometer", "en": "Potentiometer", "pt": "Potenciómetro", "lesson": 6, "definition": "Uma resistência variável com três terminais: é o “knob” do volume, do cutoff e do drive." },
+    { "id": "linear-taper", "en": "Linear Taper", "pt": "Curva linear", "lesson": 6, "definition": "O potenciómetro em que a resistência varia de forma proporcional à rotação (marcação “B”)." },
+    { "id": "audio-taper", "en": "Audio Taper", "pt": "Curva logarítmica", "lesson": 6, "definition": "O potenciómetro com uma curva que acompanha a perceção do ouvido. É o ideal para volume (marcação “A”)." },
+    { "id": "voltage-divider", "en": "Voltage Divider", "pt": "Divisor de tensão", "lesson": 6, "definition": "Duas resistências em série que entregam uma fração da Voltage de entrada no ponto do meio." },
+    { "id": "capacitor", "en": "Capacitor", "pt": "Condensador", "unit": "F (farad), µF, nF", "lesson": 7, "definition": "Um componente que armazena carga. Carrega e descarrega com uma curva definida por R e C." },
+    { "id": "rc-time-constant", "en": "RC Time Constant", "pt": "Constante de tempo RC", "unit": "τ = R × C", "lesson": 7, "definition": "O tempo que um condensador leva a carregar até cerca de 63%. Define os ataques, os filtros e os LFOs." },
+    { "id": "switching-jack", "en": "Switching Jack", "pt": "Jack com comutação", "lesson": 8, "definition": "Um jack com contactos extra que mudam de estado quando a ficha entra. É usado para ligar a pilha só com o cabo ligado." },
+    { "id": "voltage-regulator", "en": "Voltage Regulator", "pt": "Regulador de tensão", "lesson": 9, "definition": "Um componente que entrega uma Voltage estável (por exemplo 5 V) a partir de uma fonte maior e instável." },
+    { "id": "multimeter", "en": "Multimeter", "pt": "Multímetro", "lesson": 1, "definition": "O instrumento que mede Voltage, Current e Resistance. É a primeira ferramenta da bancada." },
+    { "id": "op-amp", "en": "Op-Amp", "pt": "Amplificador operacional", "lesson": 14, "definition": "Um circuito integrado amplificador muito versátil: buffers, filtros, misturadores e osciladores." },
+    { "id": "vco", "en": "VCO", "pt": "Oscilador controlado por tensão", "lesson": 16, "definition": "Voltage-Controlled Oscillator: gera a nota, e a sua frequência segue uma tensão de controlo." },
+    { "id": "vcf", "en": "VCF", "pt": "Filtro controlado por tensão", "lesson": 18, "definition": "Voltage-Controlled Filter: molda o timbre, e o cutoff segue uma tensão de controlo." },
+    { "id": "eurorack", "en": "Eurorack", "pt": "Eurorack", "lesson": 1, "definition": "O formato modular de sintetizadores com alimentação de ±12 V, em que cada módulo indica o seu consumo em mA." }
+  ]
+}

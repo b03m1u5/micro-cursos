@@ -9,7 +9,8 @@ Lê primeiro o `SPEC.md`. Este ficheiro é a versão curta e prática.
   *tu estás*. Não escrevas *tela*, *arquivo*, *usuário*, *capacitor* (em texto
   corrido) nem *você está*. Segue a grafia do AO90 (*elétrico*, *ativo*).
 - A **nomenclatura técnica fica em inglês** e aparece destacada:
-  `<span class="term" data-term="voltage">Voltage</span>`.
+  nos ficheiros de dados escreve-se `[[voltage]]`, e o motor gera
+  `<button class="term" data-term="voltage">Voltage</button>`.
 - Cada termo destacado tem de existir no glossário PT/EN.
 - Números em pt-PT: `19,1 mA`, `4,7 kΩ`.
 - O código, os commits e os nomes de ficheiros podem ser em inglês.
@@ -19,22 +20,59 @@ Lê primeiro o `SPEC.md`. Este ficheiro é a versão curta e prática.
 ```
 SPEC.md            especificação aprovada
 AGENTS.md          este guia
-engine/            motor reutilizável, sem conteúdo de curso (Fase 1+)
-courses/<slug>/    dados do curso: course.json, glossary.json, lessons/, diagrams/
+engine/            motor reutilizável, sem conteúdo de curso
+  index.html       shell da app
+  core/            app (arranque), router, data, progress, html (render seguro)
+  components/      índice, lição, contentor de diagrama, glossário, avisos
+  diagrams/registry.js   carrega o módulo do diagrama indicado pelo curso
+  styles/          tokens (Opção A · Manual), base e componentes
+  assets/fonts/    IBM Plex Sans/Mono locais
+  screenshots/     capturas 1440px e 390px geradas por verify-engine.mjs
+courses/index.json manifesto: slug, title, summary, default
+courses/<slug>/    course.json, glossary.json, lessons/, diagrams/, icons/
 mockups/           Fase 0: referência visual/UX que abre via file://
   index.html       índice do curso (estados: real, primeira visita, demo, erro)
   licao-01.html    Lição 1 completa com o diagrama ohm-loop
   assets/fonts/    IBM Plex Sans/Mono em woff2 (SIL OFL), sem CDN
   assets/          CSS/JS partilhados dos mockups (scripts clássicos, sem módulos)
   screenshots/     capturas 1440px e 390px
-scripts/verify-mockups.mjs   verificação headless (consola + screenshots)
+scripts/static-server.mjs    servidor estático local (127.0.0.1)
+scripts/verify-engine.mjs    verificação headless do motor e da Lição 1
+scripts/verify-mockups.mjs   verificação headless dos mockups
+scripts/fixtures/            curso mínimo usado só pelo verify-engine.mjs
+package.json                 sem dependências; "type": "module" faz o
+                             `node --check` validar mesmo os módulos ES
 ```
 
-- Nunca ponhas texto de curso dentro de `engine/`.
-- Um diagrama é um componente registado por id, com
-  `mount(el, opts) -> { destroy }`. Tem de ter um fallback se faltar.
+- Nunca ponhas texto, títulos, termos nem ids de curso dentro de `engine/`.
+- Um curso novo é uma pasta `courses/<slug>/` mais uma entrada em
+  `courses/index.json`. Não se altera o `engine/`.
+- A app precisa de um servidor estático (usa módulos ES):
+  `node scripts/static-server.mjs` → http://127.0.0.1:4173/engine/
 - Os mockups têm de continuar a abrir via `file://`. Por isso não uses ES
   modules nem `fetch()` de ficheiros locais, e não uses CDNs.
+
+## Dados de um curso
+
+- `course.json`: `title`, `lang`, `intro`, `welcome`, `phases[]`
+  (`number`, `title`, `titleEn`) e `lessons[]` com `number`, `slug`, `title`,
+  `titleEn`, `phase`, `minutes`, `synthesis` (número da Síntese, se for o
+  caso), `status`, `file`, `diagramId` e `diagramModule`. Os caminhos são
+  relativos à pasta do curso.
+- `status`: `"published"` (precisa de `file`) ou `"coming-soon"` (aparece como
+  "Em breve" e não é navegável). Uma fase sem lições publicadas vai para
+  "Próximas fases".
+- `glossary.json`: `terms[]` com `id`, `en`, `pt`, `unit` (opcional), `lesson`
+  e `definition`.
+- `lessons/*.json`: `blocks` com `mentalModel`, `applications`, `diagram` e
+  `check`. Usa a Lição 1 como modelo. Marcação permitida nos textos:
+  `[[id]]`, `[[id|texto]]` e `**negrito**`. Tudo o resto é escapado.
+- `diagrams/*.js`: módulo ES que exporta
+  `mount(element, { lang, reducedMotion, audio }) -> { destroy() }`.
+  `audio: true` quer dizer que o diagrama pode oferecer som, que começa sempre
+  desligado. `mount()` e `destroy()` são idempotentes e `destroy()` liberta
+  listeners, temporizadores, rAF e áudio. Se o id faltar ou `mount()` falhar,
+  o motor mostra o texto `blocks.diagram.fallback`.
 
 ## Formato de cada lição
 
@@ -46,13 +84,24 @@ com um mini-exercício opcional de 20 min.
 ## Verificação (obrigatória antes de dizer "feito")
 
 ```sh
-for f in mockups/assets/*.js scripts/*.mjs; do node --check "$f" || exit 1; done
-node scripts/verify-mockups.mjs     # usa playwright-core; ver o cabeçalho do script
+find engine courses scripts mockups -name '*.js' -o -name '*.mjs' | while read -r f; do node --check "$f" || exit 1; done
+node scripts/verify-engine.mjs      # motor, Lição 1 e fixture; atualiza engine/screenshots/
+node scripts/verify-mockups.mjs     # mockups da Fase 0
 ```
+
+Os dois verificadores usam `playwright-core`. Se o Node não o encontrar, indica
+o caminho:
+
+```sh
+PLAYWRIGHT_CORE=/caminho/para/node_modules/playwright-core node scripts/verify-engine.mjs
+```
+
+O `verify-mockups.mjs` reescreve `mockups/screenshots/`. Se não mexeste nos
+mockups, repõe as capturas com `git restore mockups/screenshots`.
 
 - Zero erros de consola e zero `pageerror` em todas as páginas e estados.
 - Sem scroll horizontal a 390px.
-- Atualiza as capturas em `mockups/screenshots/` quando a UI mudar.
+- Faz commit das capturas em `engine/screenshots/` quando a UI mudar.
 - Reporta com honestidade o que correu e o que não correu.
 
 ## Limites
@@ -60,5 +109,5 @@ node scripts/verify-mockups.mjs     # usa playwright-core; ver o cabeçalho do s
 - **Nunca** faças commit nem push para o `main`. Trabalha na branch da tarefa.
 - **Não** faças push, deploy nem publiques nada sem a aprovação explícita do
   Nuno.
-- Não avances para a fase seguinte sem a aprovação da anterior (a Fase 0
-  termina nos mockups).
+- Não avances para a fase seguinte do §10 do `SPEC.md` sem a aprovação da
+  anterior.

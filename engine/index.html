@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>micro-cursos</title>
+<meta name="description" content="Micro-cursos interativos, ao teu ritmo.">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/components.css">
+<script type="module" src="core/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" id="brand" href="#/"><span class="brand-mark" aria-hidden="true">MC</span><span class="brand-text" id="brand-text">micro-cursos</span></a>
+  <span class="spacer"></span>
+  <button class="btn" type="button" id="open-glossary" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg>
+    Glossário <span class="label-long">PT/EN</span>
+  </button>
+</header>
+
+<!-- O conteúdo inicial só fica visível se o JavaScript não arrancar (por exemplo, ao abrir via file://). -->
+<main class="wrap" id="app">
+  <div class="message">
+    <p>A carregar…</p>
+    <p class="muted">Se esta mensagem não desaparecer, confirma que o JavaScript está ativo e que abriste a página a partir de um servidor de ficheiros estáticos, e não diretamente do disco.</p>
+  </div>
+</main>
+
+<dialog class="drawer" id="glossary" aria-labelledby="gl-title"></dialog>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>
