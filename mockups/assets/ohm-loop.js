@@ -26,53 +26,53 @@
     '<desc id="ol-desc">Circuito fechado com uma pilha à esquerda, uma resistência em cima, uma lâmpada à direita e um interruptor em baixo. Pontos animados mostram a corrente a circular.</desc>' +
     '<defs>' +
     '  <radialGradient id="ol-glow"><stop offset="0" stop-color="#ffd36b" stop-opacity=".95"/><stop offset=".45" stop-color="#ffb84a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>' +
-    '  <marker id="ol-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--accent)"/></marker>' +
+    '  <marker id="ol-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--accent)"/></marker>' +
     '</defs>' +
     // fio base + "corrente" sobreposta
-    '<path id="ol-wire" d="M110 190 L110 80 L490 80 L490 300 L110 300 Z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>' +
-    '<path class="ol-flow" d="M110 190 L110 80 L490 80 L490 300 L110 300 Z" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linejoin="round" opacity="0"/>' +
+    '<path id="ol-wire" d="M110 190 L110 80 L490 80 L490 300 L110 300 Z" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke:var(--ink)"/>' +
+    '<path class="ol-flow" d="M110 190 L110 80 L490 80 L490 300 L110 300 Z" fill="none" stroke-width="7" stroke-linejoin="round" opacity="0" style="stroke:var(--accent)"/>' +
     '<g class="ol-dots"></g>' +
     // seta de sentido
-    '<path d="M180 62 L240 62" stroke="var(--accent)" stroke-width="2" marker-end="url(#ol-arrow)"/>' +
-    '<text x="176" y="58" text-anchor="end" font-size="12" fill="var(--ink-3)" font-family="var(--sans)">sentido convencional</text>' +
+    '<path d="M180 62 L240 62" stroke-width="2" marker-end="url(#ol-arrow)" style="stroke:var(--accent)"/>' +
+    '<text x="176" y="58" text-anchor="end" font-size="12" style="fill:var(--ink-3);font-family:var(--sans)">sentido convencional</text>' +
     // pilha
     '<g class="ol-battery">' +
-    '  <rect x="100" y="132" width="20" height="8" rx="2" fill="var(--ink)"/>' +
-    '  <rect x="76" y="138" width="68" height="112" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>' +
-    '  <rect x="76" y="138" width="68" height="30" rx="10" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2.5"/>' +
-    '  <text x="110" y="159" text-anchor="middle" font-size="16" font-weight="700" fill="var(--accent-ink)" font-family="var(--sans)">+</text>' +
-    '  <text class="ol-vtext" x="110" y="204" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)" font-family="var(--sans)">9 V</text>' +
-    '  <text x="110" y="238" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink-3)" font-family="var(--sans)">−</text>' +
-    '  <text x="62" y="196" text-anchor="end" font-size="13" fill="var(--ink-3)" font-family="var(--sans)">Voltage</text>' +
+    '  <rect x="100" y="132" width="20" height="8" rx="2" style="fill:var(--ink)"/>' +
+    '  <rect x="76" y="138" width="68" height="112" rx="10" stroke-width="2.5" style="fill:var(--surface);stroke:var(--ink)"/>' +
+    '  <rect x="76" y="138" width="68" height="30" rx="10" stroke-width="2.5" style="fill:var(--accent-soft);stroke:var(--ink)"/>' +
+    '  <text x="110" y="159" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--accent-ink);font-family:var(--sans)">+</text>' +
+    '  <text class="ol-vtext" x="110" y="204" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--ink);font-family:var(--sans)">9 V</text>' +
+    '  <text x="110" y="238" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--ink-3);font-family:var(--sans)">−</text>' +
+    '  <text x="62" y="196" text-anchor="end" font-size="13" style="fill:var(--ink-3);font-family:var(--sans)">Voltage</text>' +
     '</g>' +
     // resistência
     '<g class="ol-res">' +
-    '  <rect x="232" y="64" width="136" height="32" fill="var(--surface)"/>' +
-    '  <path class="ol-zig" d="M232 80 L248 80 L256 66 L272 94 L288 66 L304 94 L320 66 L336 94 L344 80 L368 80" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>' +
-    '  <text x="300" y="120" text-anchor="middle" font-size="13" fill="var(--ink-3)" font-family="var(--sans)">Resistance</text>' +
-    '  <text class="ol-rtext" x="300" y="139" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)" font-family="var(--sans)">470 Ω</text>' +
+    '  <rect x="232" y="64" width="136" height="32" style="fill:var(--surface)"/>' +
+    '  <path class="ol-zig" d="M232 80 L248 80 L256 66 L272 94 L288 66 L304 94 L320 66 L336 94 L344 80 L368 80" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke:var(--ink)"/>' +
+    '  <text x="300" y="120" text-anchor="middle" font-size="13" style="fill:var(--ink-3);font-family:var(--sans)">Resistance</text>' +
+    '  <text class="ol-rtext" x="300" y="139" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--ink);font-family:var(--sans)">470 Ω</text>' +
     '</g>' +
     // lâmpada (carga)
     '<g class="ol-lamp">' +
     '  <circle class="ol-glow" cx="490" cy="190" r="70" fill="url(#ol-glow)" opacity="0"/>' +
-    '  <circle class="ol-bulb" cx="490" cy="190" r="24" fill="#d9d3c7" stroke="var(--ink)" stroke-width="2.5"/>' +
-    '  <path d="M473 173 L507 207 M507 173 L473 207" stroke="var(--ink)" stroke-width="2"/>' +
-    '  <text x="456" y="244" text-anchor="end" font-size="13" fill="var(--ink-3)" font-family="var(--sans)">Load</text>' +
-    '  <text class="ol-btext" x="456" y="262" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink-2)" font-family="var(--sans)">brilho 0%</text>' +
+    '  <circle class="ol-bulb" cx="490" cy="190" r="24" fill="#d9d3c7" stroke-width="2.5" style="stroke:var(--ink)"/>' +
+    '  <path d="M473 173 L507 207 M507 173 L473 207" stroke-width="2" style="stroke:var(--ink)"/>' +
+    '  <text x="456" y="244" text-anchor="end" font-size="13" style="fill:var(--ink-3);font-family:var(--sans)">Load</text>' +
+    '  <text class="ol-btext" x="456" y="262" text-anchor="end" font-size="13" font-weight="600" style="fill:var(--ink-2);font-family:var(--sans)">brilho 0%</text>' +
     '</g>' +
     // interruptor
     '<g class="ol-switch" tabindex="-1" style="cursor:pointer">' +
-    '  <rect x="250" y="282" width="100" height="40" fill="var(--surface)"/>' +
+    '  <rect x="250" y="282" width="100" height="40" style="fill:var(--surface)"/>' +
     '  <rect x="250" y="270" width="100" height="60" fill="transparent"/>' +
-    '  <circle cx="268" cy="300" r="5" fill="var(--ink)"/><circle cx="332" cy="300" r="5" fill="var(--ink)"/>' +
-    '  <line class="ol-lever" x1="268" y1="300" x2="332" y2="300" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" style="transform-origin:268px 300px;transition:transform .18s"/>' +
-    '  <text class="ol-stext" x="300" y="345" text-anchor="middle" font-size="13" fill="var(--ink-3)" font-family="var(--sans)">Interruptor: fechado</text>' +
+    '  <circle cx="268" cy="300" r="5" style="fill:var(--ink)"/><circle cx="332" cy="300" r="5" style="fill:var(--ink)"/>' +
+    '  <line class="ol-lever" x1="268" y1="300" x2="332" y2="300" stroke-width="3.5" stroke-linecap="round" style="stroke:var(--ink);transform-origin:268px 300px;transition:transform .18s"/>' +
+    '  <text class="ol-stext" x="300" y="345" text-anchor="middle" font-size="13" style="fill:var(--ink-3);font-family:var(--sans)">Interruptor: fechado</text>' +
     '</g>' +
     // amperímetro ao centro
     '<g class="ol-meter">' +
-    '  <rect x="210" y="160" width="180" height="76" rx="12" fill="var(--paper)" stroke="var(--rule)"/>' +
-    '  <text x="300" y="183" text-anchor="middle" font-size="12" letter-spacing="1.2" fill="var(--ink-3)" font-family="var(--sans)">CURRENT · I</text>' +
-    '  <text class="ol-itext" x="300" y="219" text-anchor="middle" font-size="28" font-weight="700" fill="var(--signal)" font-family="var(--serif)">19,1 mA</text>' +
+    '  <rect x="210" y="160" width="180" height="76" rx="12" style="fill:var(--paper);stroke:var(--rule)"/>' +
+    '  <text x="300" y="183" text-anchor="middle" font-size="12" letter-spacing="1.2" style="fill:var(--ink-3);font-family:var(--sans)">CURRENT · I</text>' +
+    '  <text class="ol-itext" x="300" y="219" text-anchor="middle" font-size="28" font-weight="700" style="fill:var(--signal);font-family:var(--serif)">19,1 mA</text>' +
     '</g>' +
     '</svg>';
 
@@ -88,7 +88,7 @@
     var N = 22, dots = [];
     for (var i = 0; i < N; i++) {
       var c = document.createElementNS(NS, "circle");
-      c.setAttribute("r", "4.5"); c.setAttribute("fill", "var(--accent)");
+      c.setAttribute("r", "4.5"); c.style.fill = "var(--accent)";
       dotsG.appendChild(c); dots.push(c);
     }
     // a pilha e a resistência são desenhadas por cima dos pontos

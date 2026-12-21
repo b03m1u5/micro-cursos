@@ -24,6 +24,12 @@ const pages = [
   { name: "licao-01", file: "licao-01.html" },
   { name: "licao-01-erro-diagrama", file: "licao-01.html?estado=erro-diagrama" },
 ];
+// Opções de estilo (A/B/C) para revisão: capturas extra da lição e do índice
+for (const look of ["a", "b", "c"]) {
+  pages.push({ name: `estilo-${look}-licao-01`, file: `licao-01.html?estilo=${look}`, look });
+  pages.push({ name: `estilo-${look}-index`, file: `index.html?estilo=${look}`, look });
+}
+pages.push({ name: "estilos", file: "estilos.html" });
 const widths = [1440, 390];
 
 const browser = await pw.chromium.launch();
@@ -43,6 +49,9 @@ for (const w of widths) {
     await page.waitForTimeout(300);
     console.log(`${p.name} @ ${w}px`);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const fontOk = await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check(`16px "IBM Plex Sans"`) && [...document.fonts].some((f) => f.family.includes("Plex") && f.status === "loaded"); });
+    fontOk ? ok("IBM Plex carregada localmente") : fail("IBM Plex não carregou");
+    if (p.look) { const l = await page.evaluate(() => document.documentElement.dataset.look); l === p.look ? ok(`estilo ${l.toUpperCase()} aplicado`) : fail(`estilo ${l} ≠ ${p.look}`); }
     overflow > 0 ? fail(`scroll horizontal de ${overflow}px`) : ok("sem scroll horizontal");
 
     if (p.name === "licao-01") {

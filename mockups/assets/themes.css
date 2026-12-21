@@ -1,0 +1,212 @@
+/* micro-cursos — direção "livro técnico": IBM Plex, fundo branco, minimalista.
+   Carregado depois de mockup.css. Três variantes em <html data-look="a|b|c">:
+   A · Manual     — Plex Sans, azul, limpo (documentação técnica)
+   B · Livro      — Plex Serif no texto corrido, vermelho escuro, secções numeradas
+   C · Datasheet  — Plex Mono nos títulos, laranja de sinal, réguas finas e grelha
+   Fontes IBM Plex (SIL OFL 1.1) incluídas localmente em assets/fonts/. */
+
+@font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans-SemiBold.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("fonts/IBMPlexSerif-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("fonts/IBMPlexSerif-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("fonts/IBMPlexSerif-SemiBold.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
+
+/* ---------- Base comum: branco, réguas finas, sem sombras ---------- */
+:root[data-look] {
+  --paper: #ffffff; --surface: #ffffff; --surface-2: #f4f4f4;
+  --ink: #161616; --ink-2: #393939; --ink-3: #6f6f6f; --rule: #e0e0e0;
+  --ok: #198038; --ok-soft: #defbe6; --warn: #8e6a00; --warn-soft: #fcf4d6; --danger: #da1e28;
+  --shadow: none; --radius: 2px;
+  --sans: "IBM Plex Sans", ui-sans-serif, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --serif: "IBM Plex Serif", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --display: var(--sans);
+  --body: var(--sans);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look]:not([data-theme="light"]) {
+    --paper: #121212; --surface: #161616; --surface-2: #222222;
+    --ink: #f4f4f4; --ink-2: #c6c6c6; --ink-3: #8d8d8d; --rule: #393939;
+    --ok: #42be65; --ok-soft: #0e2a17; --warn: #f1c21b; --warn-soft: #2d2608;
+    color-scheme: dark;
+  }
+}
+
+[data-look] body { font-family: var(--body); font-size: 16.5px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+[data-look] h1, [data-look] h2, [data-look] h3 { font-family: var(--display); letter-spacing: -.01em; }
+[data-look] h1 { font-weight: 600; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.1; }
+[data-look] h2 { font-weight: 600; font-size: clamp(22px, 2.6vw, 26px); }
+[data-look] h3 { font-weight: 600; font-size: 18px; }
+[data-look] .eyebrow { font: 500 12px/1.3 var(--mono); letter-spacing: .04em; text-transform: none; color: var(--accent-ink); }
+[data-look] .lede, [data-look] .analogy, [data-look] .scenario .q { font-family: var(--body); font-size: 18px; line-height: 1.65; color: var(--ink-2); }
+[data-look] .lesson-en { font: 400 16px var(--mono); color: var(--ink-3); }
+
+/* Topo */
+[data-look] .topbar { background: color-mix(in srgb, var(--paper) 94%, transparent); padding-top: 10px; padding-bottom: 10px; }
+[data-look] .brand { font: 500 14px var(--mono); letter-spacing: 0; }
+[data-look] .brand-mark { border-radius: 0; background: var(--ink); color: var(--paper); font: 600 11px var(--mono); width: 26px; height: 26px; }
+
+/* Botões e etiquetas: retangulares, discretos */
+[data-look] .btn { border-radius: var(--radius); font-size: 14px; padding: 8px 14px; background: var(--paper); }
+[data-look] .btn.primary { background: var(--ink); color: var(--paper); }
+[data-look] .btn.primary:hover, [data-look] .btn.accent:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+[data-look] .btn.accent { background: var(--accent); border-color: var(--accent); }
+[data-look] .pill { border-radius: 0; background: transparent; border: 1px solid var(--rule); font: 500 11.5px/1 var(--mono); padding: 5px 8px; color: var(--ink-2); letter-spacing: 0; }
+[data-look] .pill.ok { color: var(--ok); border-color: currentColor; background: transparent; }
+[data-look] .pill.soon { color: var(--ink-3); border-style: dashed; background: transparent; }
+[data-look] .pill.synth { color: var(--accent-ink); border-color: currentColor; background: transparent; }
+
+/* Termos técnicos: mono, sem "chip" */
+[data-look] .term {
+  font: 500 .9em/1 var(--mono); background: transparent; color: var(--accent-ink);
+  padding: 0; border-radius: 0; text-decoration: underline; text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--accent-ink) 40%, transparent); text-underline-offset: 3px;
+}
+[data-look] .term:hover { background: var(--accent-soft); }
+
+/* Índice */
+[data-look] .progress-card { border-radius: 0; border: 1px solid var(--rule); border-top: 3px solid var(--ink); padding: 20px; }
+[data-look] .progress-count { font: 600 32px/1 var(--mono); }
+[data-look] .bar { height: 4px; border-radius: 0; margin: 14px 0 16px; }
+[data-look] .bar > span { background: var(--accent); border-radius: 0; }
+[data-look] .welcome { border-radius: 0; background: var(--surface-2); border: 0; border-left: 3px solid var(--accent); }
+[data-look] .formats li { border-radius: 0; background: var(--paper); border: 1px solid var(--rule); }
+[data-look] .formats li::before { border-radius: 0; background: none; color: var(--accent-ink); font: 600 13px var(--mono); content: counter(f, decimal-leading-zero); width: auto; height: auto; display: block; }
+[data-look] .phase-head { border-bottom: 1px solid var(--ink); }
+[data-look] .phase-head h2 span { font-weight: 400; }
+[data-look] .check { border-radius: 0; width: 28px; height: 28px; font: 500 12px var(--mono); border-color: var(--rule); background: var(--paper); }
+[data-look] .lesson-row.done .check { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+[data-look] .lesson-row.current .check { box-shadow: none; border: 2px solid var(--accent); }
+[data-look] .l-title { font-weight: 500; }
+[data-look] .l-en { font: 400 13px var(--mono); }
+[data-look] .l-meta { font: 400 12px var(--mono); }
+[data-look] details.phase-soon { border-radius: 0; background: transparent; border-width: 1px 0 0; margin: 0; }
+[data-look] details.phase-soon:last-child { border-bottom: 1px solid var(--rule); }
+[data-look] details.phase-soon summary { padding: 16px 0; }
+[data-look] details.phase-soon summary h3 { font-size: 17px; }
+[data-look] .soon-list { padding: 0 0 16px; }
+[data-look] .soon-list li { font-size: 14.5px; }
+
+/* Lição */
+[data-look] .toc a { border-radius: 0; font: 400 13px var(--mono); background: transparent; }
+[data-look] .toc a b { font-weight: 600; }
+[data-look] .block-num { display: inline-flex; align-items: baseline; border-radius: 0; background: none; color: var(--accent-ink); font: 600 18px var(--mono); width: auto; height: auto; min-width: 2.2em; }
+[data-look] .block-num::before { content: "§"; margin-right: 2px; }
+[data-look] .block-head { align-items: baseline; border-top: 1px solid var(--ink); padding-top: 14px; }
+[data-look] .keyterm, [data-look] .link-card { border-radius: 0; background: transparent; }
+[data-look] .keyterm .kt-en { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+[data-look] .keyterm .kt-pt { font: italic 14px var(--body); }
+[data-look] .link-card .lc-icon { border-radius: 0; background: none; border: 1px solid var(--rule); color: var(--ink); width: 34px; height: 34px; }
+[data-look] .link-card h3 { font-size: 17px; }
+[data-look] .diagram-card { border-radius: 0; border: 1px solid var(--ink); }
+[data-look] .diagram-stage { background: var(--paper); }
+[data-look] .readout { border-radius: 0; background: var(--surface-2); border: 0; }
+[data-look] .readout .r-label { font: 500 11px var(--mono); letter-spacing: .06em; }
+[data-look] .readout .r-big { font: 600 38px/1.1 var(--mono); color: var(--ink); letter-spacing: -.02em; }
+[data-look] .readout .r-formula { font-size: 13px; }
+[data-look] .control label { font-weight: 500; font-size: 14px; }
+[data-look] .control output { font-size: 14px; }
+[data-look] .control .hint { font-family: var(--mono); font-size: 12px; }
+[data-look] input[type="range"] { accent-color: var(--ink); }
+[data-look] .toggle { border-radius: 0; background: var(--paper); font-size: 13px; }
+[data-look] .toggle .dot { border-radius: 0; width: 8px; height: 8px; }
+[data-look] .diag-note { border-radius: 0; background: transparent; border-left: 2px solid var(--ink-3); padding: 4px 12px; font-size: 13.5px; }
+[data-look] .diag-note.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+[data-look] .diagram-caption { font: 400 12.5px/1.5 var(--mono); }
+[data-look] .scenario { border-radius: 0; border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+[data-look] details.answer summary { border-radius: var(--radius); font-size: 14px; }
+[data-look] details.answer .a-body { border-radius: 0; background: var(--surface-2); border-left: 3px solid var(--ok); }
+[data-look] .diagram-fallback .fb-icon { border-radius: 0; }
+[data-look] .diagram-fallback .fb-alt { border-radius: 0; }
+
+/* Glossário e barra de estados */
+[data-look] .drawer { box-shadow: -1px 0 0 var(--rule); }
+[data-look] .drawer-head h2 { font-size: 22px; }
+[data-look] .icon-btn { border-radius: 0; }
+[data-look] .search input { border-radius: 0; background: var(--surface-2); border-color: transparent; border-bottom: 1px solid var(--ink-3); }
+[data-look] .gl-en { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+[data-look] .gl-pt { font-family: var(--body); }
+[data-look] .states { border-radius: 0; box-shadow: 0 0 0 1px var(--rule), 0 4px 16px rgba(0,0,0,.06); border: 0; font: 12px var(--mono); flex-wrap: wrap; }
+[data-look] .states button { border-radius: 0; }
+[data-look] .states .sep { width: 1px; align-self: stretch; background: var(--rule); margin: 0 4px; }
+[data-look] .toast { border-radius: 0; font-family: var(--mono); font-size: 13px; }
+
+/* ===================== A · Manual ===================== */
+:root[data-look="a"] { --accent: #0f62fe; --accent-ink: #0043ce; --accent-soft: #edf5ff; --signal: #0f62fe; --signal-soft: #edf5ff; --term-ink: #0043ce; }
+@media (prefers-color-scheme: dark) { :root[data-look="a"]:not([data-theme="light"]) { --accent: #4589ff; --accent-ink: #78a9ff; --accent-soft: #001d6c; --signal: #78a9ff; --signal-soft: #001d6c; } }
+[data-look="a"] h1 { font-weight: 300; letter-spacing: -.02em; }
+[data-look="a"] h1 + .lesson-en, [data-look="a"] .hero h1 { font-weight: 300; }
+
+/* ===================== B · Livro técnico ===================== */
+:root[data-look="b"] { --paper: #fdfdfb; --surface: #fdfdfb; --accent: #a2191f; --accent-ink: #a2191f; --accent-soft: #fff1f1; --signal: #a2191f; --signal-soft: #fff1f1; --body: var(--serif); }
+@media (prefers-color-scheme: dark) { :root[data-look="b"]:not([data-theme="light"]) { --paper: #141414; --surface: #141414; --accent: #ff8389; --accent-ink: #ffb3b8; --accent-soft: #3a1214; --signal: #ffb3b8; --signal-soft: #3a1214; } }
+[data-look="b"] body { font-size: 17.5px; line-height: 1.7; }
+[data-look="b"] .lede, [data-look="b"] .analogy, [data-look="b"] .scenario .q { font-size: 19px; color: var(--ink); }
+/* UI e controlos ficam em Sans; o serif é só para leitura */
+[data-look="b"] .btn, [data-look="b"] .topbar, [data-look="b"] .diagram-controls, [data-look="b"] .lesson-row, [data-look="b"] .progress-card, [data-look="b"] .toc, [data-look="b"] .meta-row, [data-look="b"] .crumbs, [data-look="b"] .drawer-head, [data-look="b"] details.answer summary, [data-look="b"] .formats { font-family: var(--sans); }
+[data-look="b"] .block-num::before { content: "1."; }
+[data-look="b"] .block-num { font-size: 20px; font-family: var(--sans); }
+[data-look="b"] .block-head { border-top: 0; padding-top: 0; }
+[data-look="b"] .block-head h2 { font-size: 24px; }
+[data-look="b"] .lesson-head h1::before { content: "Capítulo 1"; display: block; font: 500 13px var(--mono); color: var(--accent-ink); margin-bottom: 10px; letter-spacing: .02em; }
+[data-look="b"] .keyterms { gap: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+[data-look="b"] .keyterm { border: 0; border-right: 1px solid var(--rule); padding: 14px 16px 14px 0; margin-left: 16px; }
+[data-look="b"] .keyterm:first-child { margin-left: 0; }
+[data-look="b"] .keyterm:last-child { border-right: 0; }
+[data-look="b"] .links { gap: 0; }
+[data-look="b"] .link-card { border: 0; border-top: 1px solid var(--rule); padding: 16px 20px 16px 0; }
+[data-look="b"] .link-card + .link-card { padding-left: 20px; border-left: 1px solid var(--rule); padding-right: 0; }
+[data-look="b"] .link-card .lc-icon { display: none; }
+[data-look="b"] .diagram-card { border: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+[data-look="b"] .diagram-caption::before { content: "Figura 1.1 — "; font-weight: 600; color: var(--ink); }
+[data-look="b"] .scenario { border: 0; border-left: 3px solid var(--accent); background: var(--surface-2); }
+@media (max-width: 640px) {
+  [data-look="b"] .keyterm { border-right: 0; border-bottom: 1px solid var(--rule); margin-left: 0; padding-right: 0; }
+  [data-look="b"] .link-card + .link-card { padding-left: 0; border-left: 0; }
+  [data-look="b"] .link-card { padding-right: 0; }
+}
+
+/* ===================== C · Datasheet ===================== */
+:root[data-look="c"] { --accent: #e8590c; --accent-ink: #b8430a; --accent-soft: #fff4ec; --signal: #161616; --signal-soft: #f4f4f4; --display: var(--mono); --rule: #d0d0d0; }
+@media (prefers-color-scheme: dark) { :root[data-look="c"]:not([data-theme="light"]) { --accent: #ff832b; --accent-ink: #ffa66b; --accent-soft: #3a1c08; --signal: #f4f4f4; --signal-soft: #222; --rule: #444; } }
+[data-look="c"] h1 { font-weight: 500; letter-spacing: -.03em; font-size: clamp(28px, 4vw, 42px); }
+[data-look="c"] h2 { font-weight: 500; letter-spacing: -.02em; font-size: clamp(20px, 2.3vw, 23px); text-transform: none; }
+[data-look="c"] h3 { font-weight: 500; font-size: 16px; }
+[data-look="c"] .eyebrow { text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
+[data-look="c"] .block-num::before { content: ""; }
+[data-look="c"] .block-num { background: var(--ink); color: var(--paper); padding: 3px 7px; font-size: 12px; min-width: 0; }
+[data-look="c"] .block-head { align-items: center; }
+[data-look="c"] .diagram-stage {
+  background:
+    linear-gradient(var(--surface-2) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--surface-2) 1px, transparent 1px) 0 0 / 20px 20px,
+    var(--paper);
+}
+[data-look="c"] .keyterms { gap: 0; border: 1px solid var(--ink); }
+[data-look="c"] .keyterm { border: 0; border-right: 1px solid var(--rule); }
+[data-look="c"] .keyterm:last-child { border-right: 0; }
+[data-look="c"] .links { gap: 0; border: 1px solid var(--ink); }
+[data-look="c"] .link-card { border: 0; }
+[data-look="c"] .link-card + .link-card { border-left: 1px solid var(--rule); }
+[data-look="c"] .lessons { column-gap: 0; border-top: 1px solid var(--ink); }
+[data-look="c"] .lesson-row { padding: 12px 8px; }
+[data-look="c"] .l-title { font-family: var(--mono); font-weight: 500; font-size: 15px; }
+[data-look="c"] .readout { background: var(--ink); color: var(--paper); }
+[data-look="c"] .readout .r-big, [data-look="c"] .readout .r-formula { color: var(--paper); }
+[data-look="c"] .readout .r-label { color: color-mix(in srgb, var(--paper) 65%, transparent); }
+@media (max-width: 640px) {
+  [data-look="c"] .keyterm { border-right: 0; border-bottom: 1px solid var(--rule); }
+  [data-look="c"] .keyterm:last-child { border-bottom: 0; }
+  [data-look="c"] .link-card + .link-card { border-left: 0; border-top: 1px solid var(--rule); }
+}
+
+/* SVG do diagrama: tipografia Plex */
+[data-look] .diagram-stage svg text { font-family: var(--sans) !important; }
+[data-look] .diagram-stage svg .ol-itext, [data-look] .diagram-stage svg .ol-vtext, [data-look] .diagram-stage svg .ol-rtext { font-family: var(--mono) !important; font-weight: 600; }
+[data-look="c"] .diagram-stage svg text { font-family: var(--mono) !important; }

@@ -114,8 +114,11 @@ Regras:
   `aria-live` com o resultado numérico e respeito por `prefers-reduced-motion`.
 - **Layout responsivo:** testado em desktop a 1440px e em telemóvel/iPad a
   390px.
-- **Direção visual:** calma, editorial, centrada no estudo. Dá prioridade à
-  legibilidade e à clareza dos diagramas. Ver `mockups/` como referência.
+- **Direção visual:** livro técnico. Usa a família IBM Plex (Sans, Serif e
+  Mono, incluída localmente sob a licença SIL OFL), fundo branco e um aspeto
+  minimalista com réguas finas, sem sombras e com uma só cor de destaque.
+  Há três variantes em revisão em `mockups/estilos.html` (A · Manual,
+  B · Livro, C · Datasheet). A escolhida passa a ser a única na Fase 1.
 
 ## 6. Currículo
 
