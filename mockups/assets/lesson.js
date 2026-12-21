@@ -3,14 +3,25 @@
   "use strict";
   var LESSON = 1;
 
+  /* Monta cada [data-diagram] pelo id registado. No estado "erro-diagrama" simulamos
+     um id não registado: o diagrama não é montado e aparece o fallback. */
   function mountDiagrams() {
+    var failed = false;
     document.querySelectorAll("[data-diagram]").forEach(function (el) {
+      if (el._instance) return; // já montado: nunca montar duas vezes
       var id = el.dataset.diagram;
-      // No estado "erro-diagrama" simulamos um id não registado.
       var comp = window.MC.getState() === "erro-diagrama" ? null : (window.MC_DIAGRAMS || {})[id];
-      if (!comp) { document.body.classList.add("state-error"); return; }
+      if (!comp) { failed = true; return; }
       try { el._instance = comp.mount(el, {}); }
-      catch (err) { console.error("Falha ao montar o diagrama " + id, err); document.body.classList.add("state-error"); }
+      catch (err) { console.error("Falha ao montar o diagrama " + id, err); failed = true; }
+    });
+    document.body.classList.toggle("state-error", failed);
+  }
+
+  /* Desmonta tudo: termina a animação e o som e liberta os listeners. */
+  function destroyDiagrams() {
+    document.querySelectorAll("[data-diagram]").forEach(function (el) {
+      if (el._instance) { el._instance.destroy(); el._instance = null; }
     });
   }
 
@@ -28,9 +39,13 @@
     renderDone();
     document.getElementById("done-btn").addEventListener("click", function () {
       var done = this.getAttribute("aria-pressed") !== "true";
-      window.MC.progress.toggle(LESSON, done);
+      var res = window.MC.progress.toggle(LESSON, done);
       renderDone();
-      window.MC.toast(done ? "Lição 1 marcada como concluída. O progresso fica guardado neste browser." : "Lição 1 marcada como por fazer.");
+      // A mensagem diz a verdade: guardado no browser, ou só nesta sessão.
+      var where = res.persisted
+        ? "O progresso fica guardado neste browser."
+        : "Atenção: o progresso fica só nesta sessão e não é guardado no browser.";
+      window.MC.toast((done ? "Lição 1 marcada como concluída. " : "Lição 1 marcada como por fazer. ") + where);
     });
     document.getElementById("next-btn").addEventListener("click", function (e) {
       e.preventDefault();
@@ -38,12 +53,16 @@
     });
   });
 
-  // Mudar de estado no seletor: o diagrama monta-se se ainda não estiver montado.
+  // Seletor de estados: entrar em "erro-diagrama" destrói o diagrama; voltar monta-o de novo.
   document.addEventListener("mc:state", function (e) {
-    if (e.detail !== "erro-diagrama") {
-      document.body.classList.remove("state-error");
-      var el = document.querySelector("[data-diagram]");
-      if (el && !el._instance) mountDiagrams();
+    if (e.detail === "erro-diagrama") {
+      destroyDiagrams();
+      document.body.classList.add("state-error");
+    } else {
+      mountDiagrams();
     }
+    renderDone();
   });
+
+  window.MC_LESSON = { mountDiagrams: mountDiagrams, destroyDiagrams: destroyDiagrams };
 })();

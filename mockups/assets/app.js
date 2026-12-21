@@ -28,34 +28,53 @@
     });
   }
 
-  /* ---------- Progresso (localStorage, com tolerância a falhas) ---------- */
+  /* ---------- Progresso ----------
+     Estado "real": localStorage. Se o localStorage falhar (modo privado, bloqueado, quota),
+     ou nos estados de demonstração, o progresso vive só em memória durante esta sessão.
+     write()/toggle() dizem sempre se o progresso ficou mesmo guardado no browser. */
   var empty = function () { return { completed: [], lastVisited: null, updatedAt: null }; };
+  var clone = function (p) { return { completed: p.completed.slice(), lastVisited: p.lastVisited, updatedAt: p.updatedAt }; };
+  var memory = {}; // estado -> progresso só desta sessão
+  function baseRead() {
+    if (state === "primeira-visita") return empty();
+    if (state === "progresso-demo") return { completed: [1, 2, 3], lastVisited: 4, updatedAt: null };
+    try {
+      if (forceNoStorage) return empty();
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return empty();
+      var p = JSON.parse(raw);
+      return { completed: Array.isArray(p.completed) ? p.completed.filter(function (n) { return typeof n === "number"; }) : [], lastVisited: p.lastVisited || null, updatedAt: p.updatedAt || null };
+    } catch (e) { return empty(); }
+  }
   var progress = {
-    read: function () {
-      if (state === "primeira-visita") return empty();
-      if (state === "progresso-demo") return { completed: [1, 2, 3], lastVisited: 4, updatedAt: null };
-      try {
-        var raw = localStorage.getItem(KEY);
-        if (!raw) return empty();
-        var p = JSON.parse(raw);
-        return { completed: Array.isArray(p.completed) ? p.completed : [], lastVisited: p.lastVisited || null, updatedAt: p.updatedAt || null };
-      } catch (e) { return empty(); }
-    },
+    read: function () { return memory[state] ? clone(memory[state]) : baseRead(); },
+    /* Devolve true se ficou guardado no localStorage; false se ficou só em memória. */
     write: function (p) {
-      if (state !== "real") return false; // estados de demonstração não escrevem
-      try { p.updatedAt = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(p)); return true; }
-      catch (e) { return false; }
+      p.updatedAt = new Date().toISOString();
+      if (state === "real" && !forceNoStorage) {
+        try { localStorage.setItem(KEY, JSON.stringify(p)); delete memory[state]; return true; }
+        catch (e) { /* cai para memória */ }
+      }
+      memory[state] = clone(p);
+      return false;
     },
     toggle: function (n, done) {
       var p = this.read();
       var set = p.completed.filter(function (x) { return x !== n; });
       if (done) set.push(n);
       p.completed = set.sort(function (a, b) { return a - b; });
-      this.write(p);
-      return p;
+      var persisted = this.write(p);
+      return { progress: p, persisted: persisted };
     },
-    visit: function (n) { var p = this.read(); p.lastVisited = n; this.write(p); }
+    visit: function (n) { var p = this.read(); p.lastVisited = n; return this.write(p); },
+    /* true quando, neste estado, o progresso pode ser guardado no browser */
+    canPersist: function () {
+      if (state !== "real" || forceNoStorage) return false;
+      try { var k = KEY + ":probe"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return true; } catch (e) { return false; }
+    }
   };
+  // ?sem-storage=1 simula um browser sem localStorage (para testes)
+  var forceNoStorage = params.get("sem-storage") === "1";
 
   /* ---------- Formatação pt-PT ---------- */
   function fmt(n, digits) {
@@ -112,13 +131,15 @@
     countEl.textContent = items.length === 1 ? (nq ? "1 termo encontrado" : "1 termo no glossário") : items.length + " termos" + (nq ? " encontrados" : " no glossário");
     if (!items.length) { list.innerHTML = '<li class="gl-empty">Nenhum termo encontrado para “' + escapeHtml(q) + '”.<br>Tenta o termo em inglês ou em português.</li>'; return; }
     list.innerHTML = items.map(function (t) {
-      return '<li class="gl-item" id="gl-' + t.id + '"><div class="gl-terms"><span class="gl-en">' + t.en + '</span>' +
-        (t.pt !== t.en ? '<span class="gl-pt">' + t.pt + '</span>' : "") +
-        (t.unit ? '<span class="gl-unit">' + t.unit + '</span>' : "") + '</div>' +
-        '<p class="gl-def">' + t.def + '</p><div class="gl-lesson">Introduzido na Lição ' + t.lesson + '</div></li>';
+      var e = escapeHtml;
+      return '<li class="gl-item" id="gl-' + e(t.id) + '"><div class="gl-terms"><span class="gl-en">' + e(t.en) + '</span>' +
+        (t.pt !== t.en ? '<span class="gl-pt">' + e(t.pt) + '</span>' : "") +
+        (t.unit ? '<span class="gl-unit">' + e(t.unit) + '</span>' : "") + '</div>' +
+        '<p class="gl-def">' + e(t.def) + '</p><div class="gl-lesson">Introduzido na Lição ' + e(t.lesson) + '</div></li>';
     }).join("");
   }
-  function escapeHtml(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  /* Todo o texto vindo dos dados do curso/glossário passa por aqui antes de ir para innerHTML. */
+  function escapeHtml(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function openGlossary(termId) {
     lastFocus = document.activeElement;
     input.value = ""; renderGlossary("");
@@ -186,5 +207,5 @@
     });
   });
 
-  window.MC = { course: COURSE, progress: progress, fmt: fmt, toast: toast, openGlossary: openGlossary, getState: function () { return state; }, setState: setState };
+  window.MC = { escapeHtml: escapeHtml, course: COURSE, progress: progress, fmt: fmt, toast: toast, openGlossary: openGlossary, getState: function () { return state; }, setState: setState };
 })();

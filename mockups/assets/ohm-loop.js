@@ -5,6 +5,7 @@
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
   var DEFAULTS = { V: 9, R: 470, closed: true };
+  var STATS = { mounted: 0, rafActive: 0, audioOpen: 0 };
   var R_MIN = 100, R_MAX = 10000, R_STEPS = 1000;
 
   function sliderToR(s) { return R_MIN * Math.pow(R_MAX / R_MIN, s / R_STEPS); }
@@ -104,7 +105,10 @@
     rIn.min = 0; rIn.max = R_STEPS; rIn.step = 1;
 
     var offset = 0, raf = 0, last = 0, liveT = 0;
-    var audio = null;
+    var audio = null, destroyed = false;
+    var listeners = [];
+    function on(el, type, fn) { el.addEventListener(type, fn); listeners.push([el, type, fn]); }
+    STATS.mounted++;
 
     function current() { return st.closed && st.R > 0 ? st.V / st.R * 1000 : 0; } // mA
 
@@ -132,13 +136,15 @@
       $(".ol-stext").textContent = "Interruptor: " + (st.closed ? "fechado" : "aberto");
       swBtn.setAttribute("aria-pressed", String(st.closed));
       swBtn.querySelector("span:last-child").textContent = st.closed ? "Interruptor fechado" : "Interruptor aberto";
+      sndBtn.setAttribute("aria-pressed", String(st.sound));
+      sndBtn.querySelector("span:last-child").textContent = st.sound ? "Som ligado" : "Som desligado";
 
       var msg, warn = false;
       if (!st.closed) msg = "Circuito aberto: sem caminho, a Current é 0 mA, por mais Voltage que a pilha tenha.";
       else if (st.V === 0) msg = "Sem Voltage não há nada a empurrar a carga: 0 mA, a lâmpada fica apagada.";
       else if (I > 40) { warn = true; msg = "Current alta (" + fmtI(I) + " mA). Um LED típico aguenta cerca de 20 mA. Na Lição 2 vais ver como escolher a Resistance certa."; }
       else if (I < 2) msg = "Pouca Current: a Resistance é grande para esta Voltage. A lâmpada mal acende.";
-      else msg = "Experimenta: dobra a Voltage e a Current dobra. Dobra a Resistance e a Current cai para metade.";
+      else msg = "Experimenta: duplica a Voltage e a Current duplica. Duplica a Resistance e a Current cai para metade.";
       note.textContent = msg;
       note.classList.toggle("warn", warn);
 
@@ -161,7 +167,7 @@
       var speed = clamp(current(), 0, 120) * 3; // px/s: 20 mA → 60 px/s
       offset = (offset + speed * dt) % L;
       placeDots();
-      raf = requestAnimationFrame(tick);
+      if (!destroyed) raf = requestAnimationFrame(tick);
     }
 
     function onV() { st.V = +vIn.value; update(); }
@@ -173,8 +179,6 @@
     }
     function onSound() {
       st.sound = !st.sound;
-      sndBtn.setAttribute("aria-pressed", String(st.sound));
-      sndBtn.querySelector("span:last-child").textContent = st.sound ? "Som ligado" : "Som desligado";
       if (st.sound && !audio) {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) { sndBtn.disabled = true; return; }
@@ -183,29 +187,46 @@
         lp.type = "lowpass"; lp.frequency.value = 700;
         gain.gain.value = 0;
         osc.connect(lp); lp.connect(gain); gain.connect(ctx.destination); osc.start();
-        audio = { ctx: ctx, osc: osc, gain: gain };
+        audio = { ctx: ctx, osc: osc, gain: gain, lp: lp };
+        STATS.audioOpen++;
       }
       if (audio && st.sound && audio.ctx.state === "suspended") audio.ctx.resume();
       update();
     }
 
     vIn.value = st.V; rIn.value = rToSlider(st.R);
-    vIn.addEventListener("input", onV); rIn.addEventListener("input", onR);
-    swBtn.addEventListener("click", onSwitch); $(".ol-switch").addEventListener("click", onSwitch);
-    resetBtn.addEventListener("click", onReset); sndBtn.addEventListener("click", onSound);
+    on(vIn, "input", onV); on(rIn, "input", onR);
+    on(swBtn, "click", onSwitch); on($(".ol-switch"), "click", onSwitch);
+    on(resetBtn, "click", onReset); on(sndBtn, "click", onSound);
     update();
-    if (reduced) placeDots(); else raf = requestAnimationFrame(tick);
+    if (reduced) placeDots(); else { raf = requestAnimationFrame(tick); STATS.rafActive++; }
 
     return {
+      // Idempotente: liberta listeners, timers, rAF e Web Audio, e repõe os controlos.
       destroy: function () {
-        cancelAnimationFrame(raf);
-        if (audio) { try { audio.osc.stop(); audio.ctx.close(); } catch (e) {} }
+        if (destroyed) return;
+        destroyed = true;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; STATS.rafActive--; }
+        clearTimeout(liveT);
+        listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2]); });
+        listeners = [];
+        if (audio) {
+          try { audio.gain.gain.value = 0; audio.osc.stop(); audio.osc.disconnect(); audio.lp.disconnect(); audio.gain.disconnect(); } catch (e) {}
+          try { audio.ctx.close(); } catch (e) {}
+          audio = null; STATS.audioOpen--;
+        }
+        st.sound = false;
+        sndBtn.setAttribute("aria-pressed", "false");
+        sndBtn.querySelector("span:last-child").textContent = "Som desligado";
+        live.textContent = "";
         stage.innerHTML = "";
+        STATS.mounted--;
       },
       _state: st
     };
   }
 
   window.MC_DIAGRAMS = window.MC_DIAGRAMS || {};
-  window.MC_DIAGRAMS["ohm-loop"] = { mount: mount };
+  // STATS: contadores para a verificação automática (instâncias, rAF e áudio ativos).
+  window.MC_DIAGRAMS["ohm-loop"] = { mount: mount, stats: STATS };
 })();

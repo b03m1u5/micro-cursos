@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var C = window.MC.course;
+  var e = window.MC.escapeHtml;
   var phase1 = C.phases[0];
   var CHEV = '<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   var TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
@@ -41,12 +42,12 @@
       var isDone = done.indexOf(l.n) > -1;
       var isCurrent = !isDone && l.n === next;
       var cls = "lesson-row" + (isDone ? " done" : "") + (isCurrent ? " current" : "");
-      var meta = (l.synth ? '<span class="pill synth">Síntese ' + l.synth + '</span>' : "") +
-        '<span>' + l.min + ' min</span>';
+      var meta = (l.synth ? '<span class="pill synth">Síntese ' + e(l.synth) + '</span>' : "") +
+        '<span>' + e(l.min) + ' min</span>';
       var status = isDone ? "concluída" : isCurrent ? "a seguir" : "por fazer";
-      return '<li><a class="' + cls + '" href="' + (l.href || "#") + '" data-lesson="' + l.n + '" aria-label="Lição ' + l.n + ': ' + l.title + ' (' + status + ')">' +
-        '<span class="check">' + (isDone ? TICK : l.n) + '</span>' +
-        '<span><span class="l-title">' + (l.synth ? "Síntese " + l.synth + ": " : "") + l.title + '</span><span class="l-en">' + l.en + '</span></span>' +
+      return '<li><a class="' + cls + '" href="' + e(l.href || "#") + '" data-lesson="' + e(l.n) + '" aria-label="Lição ' + e(l.n) + ': ' + e(l.title) + ' (' + status + ')">' +
+        '<span class="check">' + (isDone ? TICK : e(l.n)) + '</span>' +
+        '<span><span class="l-title">' + (l.synth ? "Síntese " + e(l.synth) + ": " : "") + e(l.title) + '</span><span class="l-en">' + e(l.en) + '</span></span>' +
         '<span class="l-meta">' + meta + '</span></a></li>';
     }).join("");
   }
@@ -54,10 +55,10 @@
   function renderSoon() {
     var n = 10;
     document.getElementById("soon").innerHTML = C.phases.slice(1).map(function (ph) {
-      var items = ph.lessons.map(function (t) { n++; return '<li><b>' + n + '</b><span>' + t + '</span></li>'; }).join("");
-      return '<details class="phase-soon"><summary><div><h3>Fase ' + ph.id + ' · ' + ph.title + '</h3><span class="l-en">' + ph.titleEn + ' · 10 lições</span></div>' +
+      var items = ph.lessons.map(function (t) { n++; return '<li><b>' + n + '</b><span>' + e(t) + '</span></li>'; }).join("");
+      return '<details class="phase-soon"><summary><div><h3>Fase ' + e(ph.id) + ' · ' + e(ph.title) + '</h3><span class="l-en">' + e(ph.titleEn) + ' · ' + ph.lessons.length + ' lições</span></div>' +
         '<span style="display:flex;gap:10px;align-items:center"><span class="pill soon">Em breve</span>' + CHEV + '</span></summary>' +
-        '<ol class="soon-list" aria-label="Lições da Fase ' + ph.id + ' (em breve)">' + items + '</ol></details>';
+        '<ol class="soon-list" aria-label="Lições da Fase ' + e(ph.id) + ' (em breve)">' + items + '</ol></details>';
     }).join("");
   }
 

@@ -127,10 +127,10 @@ Regras:
 | # | Lição | Diagrama interativo (id provisório) |
 |---|-------|-------------------------------------|
 | 1 | Tensão, Corrente e Resistência (*Voltage, Current & Resistance*) | `ohm-loop`: simulador de malha com sliders de V e R, I ao vivo, fluxo de carga e brilho |
-| 2 | Lei de Ohm e LEDs (*Ohm's Law & LED Voltage Budget*) | `led-budget`: fonte, resistor e LED com queda de tensão e corrente máxima |
+| 2 | Lei de Ohm e LEDs (*Ohm's Law & LED Voltage Budget*) | `led-budget`: fonte, resistência e LED com queda de tensão e corrente máxima |
 | 3 | Série vs. Paralelo (*Series vs. Parallel*) | `series-parallel`: alternar a topologia e ver as tensões e correntes em cada ramo |
 | 4 | Massa, Polaridade e Esquemas (*Ground, Polarity & Reading Schematics*) | `schematic-xray`: esquema ↔ montagem física, inverter a polaridade (avaria) |
-| 5 | **Síntese 1:** Dimmer de LED 9V e Raio-X da Breadboard | `breadboard-xray`: breadboard com as ligações internas visíveis e um dimmer |
+| 5 | **Síntese 1:** Dimmer de LED 9 V e Raio-X da Breadboard | `breadboard-xray`: breadboard com as ligações internas visíveis e um dimmer |
 | 6 | Potenciómetros (*Linear vs. Audio Taper*) e Divisores de Tensão (*Voltage Divider*) | `pot-taper`: rodar o pot e comparar as curvas linear e log, com Vout ao vivo |
 | 7 | Condensadores e curvas RC (*Capacitors & RC Curves*) | `rc-curve`: carga e descarga com R e C ajustáveis e τ = R·C |
 | 8 | Interruptores, Botões e *Switching Jacks* | `switching-jack`: inserir/retirar a ficha e ver a comutação (bypass da bateria) |
@@ -218,8 +218,8 @@ Regras:
 
 ## 10. Plano de fases de desenvolvimento
 
-- **Fase 0 (esta):** SPEC, AGENTS.md e mockups interativos. Pára para a
-  revisão do Nuno.
+- **Fase 0 (esta):** SPEC, AGENTS.md e mockups interativos. Para aqui
+  e aguarda a revisão do Nuno.
 - **Fase 1:** motor (`engine/`), modelo de dados e a Lição 1 com o `ohm-loop`
   em produção.
 - **Fase 2:** Lições 2–10 e os respetivos diagramas.
