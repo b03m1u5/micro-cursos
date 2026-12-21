@@ -160,7 +160,11 @@ for (const w of widths) {
       check((await doneState(page)) === "true" && /só nesta sessão/.test(await toastText(page)), "marcar como concluída funciona e avisa que é só da sessão");
       await page.locator("#done-btn").click();
       check((await doneState(page)) === "false", "desmarcar também funciona");
-      await page.evaluate(() => document.querySelector(".toast").classList.remove("show"));
+      // Recarregar antes da captura: sem scroll (topbar sticky) nem toast a meio do fade
+      await page.goto(mock(p.file), { waitUntil: "load" });
+      await page.waitForTimeout(300);
+      const clean = await page.evaluate(() => ({ y: window.scrollY, toast: !!document.querySelector(".toast.show"), glossary: document.body.classList.contains("glossary-open") }));
+      check(clean.y === 0 && !clean.toast && !clean.glossary, "página limpa antes da captura (topo, sem toast nem glossário)", JSON.stringify(clean));
     }
     if (p.name === "licao-01-sem-storage") {
       await page.locator("#done-btn").click();
