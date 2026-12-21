@@ -24,8 +24,7 @@ courses/<slug>/    dados do curso: course.json, glossary.json, lessons/, diagram
 mockups/           Fase 0: referência visual/UX que abre via file://
   index.html       índice do curso (estados: real, primeira visita, demo, erro)
   licao-01.html    Lição 1 completa com o diagrama ohm-loop
-  estilos.html     comparador das 3 opções de estilo (A/B/C), em revisão
-  assets/fonts/    IBM Plex em woff2 (SIL OFL), sem CDN
+  assets/fonts/    IBM Plex Sans/Mono em woff2 (SIL OFL), sem CDN
   assets/          CSS/JS partilhados dos mockups (scripts clássicos, sem módulos)
   screenshots/     capturas 1440px e 390px
 scripts/verify-mockups.mjs   verificação headless (consola + screenshots)

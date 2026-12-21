@@ -114,11 +114,12 @@ Regras:
   `aria-live` com o resultado numérico e respeito por `prefers-reduced-motion`.
 - **Layout responsivo:** testado em desktop a 1440px e em telemóvel/iPad a
   390px.
-- **Direção visual:** livro técnico. Usa a família IBM Plex (Sans, Serif e
-  Mono, incluída localmente sob a licença SIL OFL), fundo branco e um aspeto
-  minimalista com réguas finas, sem sombras e com uma só cor de destaque.
-  Há três variantes em revisão em `mockups/estilos.html` (A · Manual,
-  B · Livro, C · Datasheet). A escolhida passa a ser a única na Fase 1.
+- **Direção visual (escolhida: "A · Manual"):** livro técnico com o aspeto de
+  documentação técnica moderna. Usa IBM Plex Sans no texto e Plex Mono nos
+  números, nas etiquetas e nos termos em inglês. As fontes estão incluídas
+  localmente sob a licença SIL OFL. O fundo é branco e o aspeto minimalista:
+  réguas finas, sem sombras, cantos retos e um só azul de destaque (#0f62fe).
+  Os mockups em `mockups/` são a referência.
 
 ## 6. Currículo
 

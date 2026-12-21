@@ -157,30 +157,6 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  /* ---------- Estilo visual (opções A/B/C para revisão) ---------- */
-  var LOOKS = { a: "A · Manual", b: "B · Livro", c: "C · Datasheet" };
-  function setLook(l) {
-    document.documentElement.dataset.look = l;
-    try { localStorage.setItem("micro-cursos:look", l); } catch (e) {}
-    var url = new URL(location.href); url.searchParams.delete("estilo");
-    try { history.replaceState(null, "", url.toString()); } catch (e) {}
-    syncLook();
-  }
-  function syncLook() {
-    var cur = document.documentElement.dataset.look;
-    document.querySelectorAll(".states button[data-look]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.look === cur)); });
-  }
-  function buildLookSwitcher() {
-    var bar = document.querySelector(".states");
-    if (!bar) return;
-    var html = '<span class="sep" aria-hidden="true"></span><span class="states-label">Estilo:</span>';
-    Object.keys(LOOKS).forEach(function (k) { html += '<button type="button" data-look="' + k + '" title="Estilo ' + LOOKS[k] + '">' + LOOKS[k] + '</button>'; });
-    if (!/estilos\.html$/.test(location.pathname)) html += '<a href="estilos.html" style="padding:6px 10px;white-space:nowrap">Comparar ↗</a>';
-    bar.insertAdjacentHTML("beforeend", html);
-    bar.querySelectorAll("button[data-look]").forEach(function (b) { b.addEventListener("click", function () { setLook(b.dataset.look); }); });
-    syncLook();
-  }
-
   /* ---------- Arranque ---------- */
   document.addEventListener("DOMContentLoaded", function () {
     buildGlossary();
@@ -188,8 +164,7 @@
     document.querySelectorAll(".states button[data-state]").forEach(function (btn) {
       btn.addEventListener("click", function () { setState(btn.dataset.state); });
     });
-    buildLookSwitcher();
-    if (window.self !== window.top) { var sb = document.querySelector(".states"); if (sb) sb.hidden = true; } // dentro do comparador
+    if (window.self !== window.top) { var sb = document.querySelector(".states"); if (sb) sb.hidden = true; } // dentro de iframes (pré-visualizações)
     document.querySelectorAll("[data-open-glossary]").forEach(function (b) {
       b.addEventListener("click", function () { openGlossary(); });
     });
