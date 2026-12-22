@@ -33,7 +33,7 @@
       "shortTitle": "Diagrama",
       "intro": "Liga e desliga o [[gate]] e vê o [[capacitor]] a encher e a esvaziar. Muda R e C: a forma da curva é sempre a mesma, só muda o tempo que demora. Arrasta o instante t para leres qualquer ponto.",
       "caption": "fc é a [[cutoff-frequency]] deste par R e C usado como [[low-pass-filter]]: fc = 1 / (2π × R × C). Curvas mais lentas dão um corte mais grave. Simplificação: os componentes são ideais. O som é opcional e começa sempre desligado.",
-      "fallback": "um [[gate]] de 5 V que carrega um [[capacitor]] através de uma [[resistor]], com o gráfico da [[voltage]] ao longo de 3 s. A curva sobe depressa no início e abranda perto dos 5 V. Com R = 100 kΩ e C = 4,7 µF, τ = 470 ms: nesse instante o [[capacitor]] está a 3,16 V (63%), e ao fim de 5 τ (2,35 s) está praticamente cheio. Ao desligar o gate, a curva desce da mesma maneira: ao fim de 1 τ restam 37%. Fórmula: τ = R × C."
+      "fallback": "um [[gate]] de 5 V que carrega um [[capacitor]] através de uma [[resistor]], com o gráfico da [[voltage]] ao longo de 3 s. A curva sobe depressa no início e abranda perto dos 5 V. Com R = 100 kΩ e C = 4,7 µF, τ = 470 ms: nesse instante o [[capacitor]] está a 3,16 V (63%), e ao fim de 5 τ (2,35 s) está praticamente cheio. Ao desligar o [[gate]], a curva desce da mesma maneira: ao fim de 1 τ restam 37%. Fórmula: τ = R × C."
     },
     "check": {
       "title": "Verificação prática",

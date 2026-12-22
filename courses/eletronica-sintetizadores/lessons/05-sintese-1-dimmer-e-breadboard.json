@@ -69,7 +69,7 @@
       { "title": "Traz os 9 V para a coluna 3", "minutes": 3, "show": "coluna-3", "text": "Um [[jumper-wire]] vermelho vai do [[power-rail]] + ao furo a3. Todos os furos a3–e3 ficam a 9 V." },
       { "title": "Resistência (Resistor) e potenciómetro (Potentiometer)", "minutes": 4, "show": "coluna-8", "text": "Põe a [[resistor]] entre b3 e b8. Encaixa o [[potentiometer]] em e8, e10 e e12: só usas o pino da esquerda e o do meio. Se os pinos do teu ficarem noutras colunas, muda as peças para as mesmas colunas dos pinos." },
       { "title": "LED e regresso à massa (Ground)", "minutes": 3, "show": "coluna-14", "text": "Perna comprida do [[led]] em b10, perna curta em b14. Um [[jumper-wire]] preto liga a14 ao [[power-rail]] −." },
-      { "title": "Liga e mede", "minutes": 4, "show": "coluna-10", "text": "Compara com o diagrama antes de ligares a pilha. Roda o eixo: o [[led]] deve ir de fraco a forte (se for ao contrário, o [[potentiometer]] está só virado). Com o [[multimeter]] em V, ponta preta no [[power-rail]] −, conta com cerca de 9 V na coluna 3 e 2 V na coluna 10." },
+      { "title": "Liga e mede", "minutes": 4, "show": "coluna-10", "text": "Compara com o diagrama antes de ligares a pilha. Roda o eixo: o [[led]] deve ir de fraco a forte; se for ao contrário, o [[potentiometer]] está só virado. Com o [[multimeter]] em V, ponta preta no [[power-rail]] −, conta com cerca de 9 V na coluna 3 e 2 V na coluna 10." },
       { "title": "Provoca uma avaria", "minutes": 4, "show": "coluna-7", "text": "Desliga a pilha, passa a perna da [[resistor]] de b8 para b7 e volta a ligar. O [[led]] apaga-se. Explica porquê antes de carregares em “Coluna errada” no diagrama. No fim, desliga a pilha." }
     ],
     "answer": [

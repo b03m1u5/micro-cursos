@@ -21,7 +21,7 @@
       "items": [
         {
           "icon": "icons/mixer.svg",
-          "title": "O [[passive-mixer]]: resistências (Resistors) que juntam sinais",
+          "title": "O [[passive-mixer]]: [[resistor|resistências]] que juntam sinais",
           "text": "Se ligares duas saídas diretamente uma à outra, cada uma tenta impor a sua [[voltage]] e a [[current]] entre elas pode ser alta. Um [[passive-mixer]] põe uma [[resistor]], por exemplo 10 kΩ, em [[series]] com cada entrada. O preço é o volume: com duas entradas iguais, cada sinal chega à saída com metade da [[voltage]]."
         },
         {

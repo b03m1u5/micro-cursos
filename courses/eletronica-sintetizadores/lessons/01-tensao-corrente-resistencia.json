@@ -31,7 +31,7 @@
     "diagram": {
       "title": "Simulador da malha (Loop) de Ohm",
       "shortTitle": "Diagrama",
-      "intro": "Mexe na [[voltage]] da pilha e na [[resistance]] do caminho. Repara na velocidade dos pontos (a [[current]]) e no brilho da lâmpada, que é a [[load]]. Abre o [[switch]] para criar um [[open-circuit]].",
+      "intro": "Mexe na [[voltage]] da pilha e na [[resistance]] do caminho. Repara na velocidade dos pontos, que mostra a [[current]], e no brilho da lâmpada, que é a [[load]]. Abre o [[switch]] para criar um [[open-circuit]].",
       "caption": "Simplificação: os pontos seguem o [[conventional-current]], do + para o −. Os eletrões andam ao contrário, e isso fica para a Lição 4. O som é opcional e começa sempre desligado.",
       "fallback": "uma pilha, que dá a [[voltage]], ligada a uma [[resistor]] e a uma lâmpada num [[circuit]] fechado. Ao subir a [[voltage]], a [[current]] e o brilho aumentam. Ao subir a [[resistance]], diminuem. Com o [[switch]] aberto, a [[current]] é zero. Fórmula: I = V / R. Exemplo: 9 V / 470 Ω = 19,1 mA."
     },
@@ -42,7 +42,7 @@
       "answer": [
         "A [[resistance]] não mudou. O que caiu foi a [[voltage]], e com ela cai a [[current]]: I = V / R.",
         "Com a pilha nova: 9 V / 1 kΩ = **9 mA**. Agora: 7,2 V / 1 kΩ = **7,2 mA**, ou seja, menos 20%. O [[led]] recebe menos [[current]] e brilha menos. O [[circuit]] de áudio também fica sem margem e por isso “engasga”.",
-        "Resolve-se trocando a pilha ou usando uma [[power-supply]] estável de 9 V. (Simplificámos: um [[led]] não se comporta como uma [[resistor]] fixa. Na Lição 2 fazemos a conta a sério.)"
+        "Resolve-se trocando a pilha ou usando uma [[power-supply]] estável de 9 V. Simplificámos: um [[led]] não se comporta como uma [[resistor]] fixa. Na Lição 2 fazemos a conta a sério."
       ]
     }
   }

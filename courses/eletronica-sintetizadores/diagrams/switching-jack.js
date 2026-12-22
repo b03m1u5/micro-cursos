@@ -27,7 +27,7 @@ const template = ({ id, offerSound }) => `
   ${stage(id, {
     title: "Caminho do sinal com [[spdt]], [[switching-jack]], [[spst]] e [[kill-switch]]",
     desc: "Um [[vco]] interno passa por um [[spdt]] que escolhe a forma de onda (Waveform), pelo [[normal-contact]] de um [[switching-jack]], por um [[spst]] e por um [[kill-switch]] até à saída. Ao inserir a ficha, o [[normal-contact]] abre e entra o sinal do cabo.",
-    height: 402 + SHIFT,
+    height: 410 + SHIFT,
   }, `
     <defs><clipPath id="${id}-scope"><rect x="${SCOPE.x}" y="${SCOPE.y}" width="${SCOPE.w}" height="${SCOPE.h}"/></clipPath></defs>
     <g transform="translate(0 ${SHIFT})">

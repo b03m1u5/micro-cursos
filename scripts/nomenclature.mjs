@@ -44,6 +44,18 @@ export function nomenclature({ terms, names = [] }) {
   };
 }
 
+/* Parêntesis com palavras dentro de outros parêntesis: "(a corrente (Current))". Os das fórmulas, como (1 − e^(−t/τ)), não contam. */
+export function nestedParentheses(source) {
+  const text = String(source).replace(/\s+/g, " "), open = [], problems = [];
+  [...text].forEach((c, i, all) => {
+    if (c === "(") open.push(i);
+    if (c !== ")" || !open.length) return;
+    const start = open.pop(), inner = all.slice(start, i + 1).join("");
+    if (open.length && /\p{L}{2,}/u.test(inner)) problems.push(`parêntesis dentro de parêntesis: …${all.slice(Math.max(0, open.at(-1) - 20), i + 20).join("").trim()}…`);
+  });
+  return problems;
+}
+
 /* Corre no browser: todo o texto que o aluno vê ou ouve dentro de um elemento, um pedaço por linha. */
 export function readableText(root) {
   const attributes = ["aria-label", "aria-valuetext", "title", "alt", "placeholder"];
@@ -67,7 +79,7 @@ export function labelCollisions(svg) {
     }
   }
   labels.forEach((a, i) => {
-    if (a.box.left < frame.left - 1 || a.box.right > frame.right + 1 || a.box.top < frame.top - 1 || a.box.bottom > frame.bottom + 3) problems.push(`fora do desenho: ${a.name}`);
+    if (a.box.left < frame.left - 1 || a.box.right > frame.right + 1 || a.box.top < frame.top - 1 || a.box.bottom > frame.bottom + 0.5) problems.push(`fora do desenho: ${a.name}`);
     for (const b of labels.slice(i + 1)) {
       const x = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left), y = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
       if (a.text !== b.text && x > 1 && y > a.box.height * 0.28) problems.push(`sobrepostos: ${a.name} × ${b.name}`);

@@ -7,7 +7,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { labelCollisions, nomenclature, readableText } from "./nomenclature.mjs";
+import { labelCollisions, nestedParentheses, nomenclature, readableText } from "./nomenclature.mjs";
 import { root, startServer } from "./static-server.mjs";
 import { plainTerms } from "../engine/core/terms.js";
 
@@ -94,6 +94,8 @@ const samples = {
 };
 const misjudged = Object.entries(samples).filter(([sample, count]) => misnamed(sample).length !== count).map(([sample, count]) => ({ sample, count, found: misnamed(sample) }));
 check(!misjudged.length, `nomenclatura: o verificador acerta em ${Object.keys(samples).length} exemplos certos e errados`, misjudged);
+const nesting = { "Repara na corrente (Current), que sobe.": 0, "Vc = 5 V × (1 − e^(−t/τ))": 0, "(R1 × R2) / (R1 + R2)": 0, "a velocidade (a corrente (Current)) sobe": 1, "(o LED (Light) e a carga (Load))": 2 };
+check(Object.entries(nesting).every(([sample, count]) => nestedParentheses(sample).length === count), "parêntesis dentro de parêntesis: o verificador acerta nos exemplos e ignora fórmulas");
 // Campos que não são texto para o aluno, ou que são a própria tabela.
 const NOT_PROSE = new Set(["id", "slug", "file", "status", "lang", "diagramId", "diagramModule", "icon", "term", "show", "unit", "pt", "en", "enLong", "forms", "avoid", "names"]);
 const proseOf = (value, where = "") => (typeof value === "string" ? [[where, value]]
@@ -102,6 +104,8 @@ for (const file of ["courses/index.json", ...["course.json", "glossary.json", ..
   const prose = proseOf(readJson(file));
   const problems = prose.flatMap(([where, value]) => misnamed(plainTerms(value, byId).replaceAll("**", "")).map((problem) => `${where} ${problem}`));
   check(!problems.length, `nomenclatura: ${file} (${prose.length} textos)`, problems);
+  const nested = prose.flatMap(([where, value]) => nestedParentheses(plainTerms(value, byId)).map((problem) => `${where} ${problem}`));
+  check(!nested.length, `sem parêntesis dentro de parêntesis: ${file}`, nested);
 }
 
 const cardTitles = published.flatMap((l) => readJson(`courses/${SLUG}/${l.file}`).blocks.applications.items.map((item) => item.title));
@@ -1273,6 +1277,8 @@ const naming = async (page, where, selector) => {
   const lines = await page.locator(selector).evaluate((el) => window.readableText(el));
   const problems = lines.flatMap(misnamed);
   check(lines.length > 2 && !problems.length, `${where}: ${lines.length} textos, todos em “português (English)”`, problems);
+  const nested = lines.flatMap(nestedParentheses);
+  check(!nested.length, `${where}: sem parêntesis dentro de parêntesis`, nested);
 };
 await scenario("nomenclatura", 1440, { url: app, init: [NAMING_TOOLS], ...still }, async (page) => {
   await page.locator("details").evaluateAll((all) => all.forEach((el) => { el.open = true; }));
@@ -1304,6 +1310,8 @@ await scenario("nomenclatura", 1440, { url: app, init: [NAMING_TOOLS], ...still 
     });
     const problems = [...new Set(states.lines.flatMap(misnamed))];
     check(states.count > 5 && !problems.length, `${lesson.diagramId}: ${states.lines.length} textos em ${states.count} estados`, problems);
+    const nested = [...new Set(states.lines.flatMap(nestedParentheses))];
+    check(!nested.length, `${lesson.diagramId}: sem parêntesis dentro de parêntesis em nenhum estado`, nested);
   }
   await page.locator("#open-glossary").click();
   // “VCO = Voltage-Controlled Oscillator” é o significado da sigla, só no glossário.

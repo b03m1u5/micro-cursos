@@ -13,7 +13,7 @@
       "terms": [
         { "term": "ground", "text": "O ponto a que chamamos 0 V. Todos os símbolos de [[ground]] de um [[schematic]] estão ligados entre si, mesmo sem fio desenhado." },
         { "term": "polarity", "text": "O sentido + / −. Uma [[resistor]] não quer saber; um [[led]], uma pilha ou um [[integrated-circuit]] querem." },
-        { "term": "schematic", "text": "O desenho das ligações com símbolos normalizados. Lê-se ponto a ponto, seguindo os [[node|nós]], e não peça a peça." }
+        { "term": "schematic", "text": "O desenho das ligações com símbolos convencionais. Lê-se ponto a ponto, seguindo os [[node|nós]], e não peça a peça." }
       ]
     },
     "applications": {
