@@ -25,7 +25,7 @@
           "text": "Se ligares duas saídas diretamente uma à outra, cada uma tenta impor a sua [[voltage]] e a [[current]] entre elas pode ser alta. Um [[passive-mixer]] põe uma resistência, por exemplo 10 kΩ, em [[series]] com cada entrada. O preço é o volume: com duas entradas iguais, cada sinal chega à saída com metade da [[voltage]]."
         },
         {
-          "icon": "icons/jack.svg",
+          "icon": "icons/multiple.svg",
           "title": "O [[multiple]]: uma saída de [[control-voltage|CV]] para várias entradas",
           "text": "As entradas ligadas a um [[multiple]] ficam em [[parallel]]. Duas entradas de 100 kΩ valem 50 kΩ, três valem 33 kΩ. Quanto menor for a [[total-resistance]], mais [[current]] sai da fonte e mais [[voltage]] se perde na sua [[output-impedance]]. Para um [[lfo]] não faz mal. Para a afinação de um [[vco]], faz."
         }

@@ -30,6 +30,8 @@ engine/            motor reutilizável, sem conteúdo de curso
   screenshots/     capturas 1440px e 390px geradas por verify-engine.mjs
 courses/index.json manifesto: slug, title, summary, default
 courses/<slug>/    course.json, glossary.json, lessons/, diagrams/, icons/
+  diagrams/lib/    peças partilhadas pelos diagramas do curso (não exportam mount)
+  screenshots/     capturas das Lições 2–10 geradas por verify-engine.mjs
 mockups/           Fase 0: referência visual/UX que abre via file://
   index.html       índice do curso (estados: real, primeira visita, demo, erro)
   licao-01.html    Lição 1 completa com o diagrama ohm-loop
@@ -37,7 +39,7 @@ mockups/           Fase 0: referência visual/UX que abre via file://
   assets/          CSS/JS partilhados dos mockups (scripts clássicos, sem módulos)
   screenshots/     capturas 1440px e 390px
 scripts/static-server.mjs    servidor estático local (127.0.0.1)
-scripts/verify-engine.mjs    verificação headless do motor e das Lições 1–5
+scripts/verify-engine.mjs    verificação headless do motor e das Lições 1–10
 scripts/verify-mockups.mjs   verificação headless dos mockups
 scripts/fixtures/            curso mínimo usado só pelo verify-engine.mjs
 package.json                 sem dependências; "type": "module" faz o
@@ -92,7 +94,7 @@ com um mini-exercício opcional de 20 min.
 
 ```sh
 find engine courses scripts mockups -name '*.js' -o -name '*.mjs' | while read -r f; do node --check "$f" || exit 1; done
-node scripts/verify-engine.mjs      # motor, Lições 1–5 e fixture; atualiza engine/screenshots/
+node scripts/verify-engine.mjs      # motor, Lições 1–10 e fixture; atualiza engine/screenshots/
 node scripts/verify-mockups.mjs     # mockups da Fase 0
 ```
 

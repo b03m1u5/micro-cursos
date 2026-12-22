@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verificação headless do motor, das Lições 1–5 e dos seus diagramas, a 1440px e 390px.
+// Verificação headless do motor, das Lições 1–10 e dos seus diagramas, a 1440px e 390px.
 // Uso:  node scripts/verify-engine.mjs
 // Requer playwright-core + um Chromium do Playwright instalado.
 // Se o playwright-core não estiver resolúvel, define PLAYWRIGHT_CORE=/caminho/para/node_modules/playwright-core
@@ -15,8 +15,10 @@ const pw = require(process.env.PLAYWRIGHT_CORE || "playwright-core");
 const SLUG = "eletronica-sintetizadores";
 const KEY = `micro-cursos:${SLUG}:progress`;
 const FIXTURE = "curso-minimo";
+const PUBLISHED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // lições que devem estar publicadas
 const shots = path.join(root, "engine", "screenshots");
-fs.mkdirSync(shots, { recursive: true });
+const courseShots = path.join(root, "courses", SLUG, "screenshots"); // capturas das Lições 2–10
+for (const dir of [shots, courseShots]) fs.mkdirSync(dir, { recursive: true });
 
 let failures = 0;
 function check(condition, message, detail) {
@@ -38,10 +40,11 @@ console.log("dados do curso");
 check(manifest.courses.filter((c) => c.default).length === 1 && manifest.courses.every((c) => c.slug && c.title && c.summary), "courses/index.json: slug, title, summary e um só default");
 check(course.lessons.length === 40 && course.lessons.every((lesson, i) => lesson.number === i + 1), "40 lições numeradas de 1 a 40", course.lessons.map((l) => l.number));
 check([1, 2, 3, 4].every((n) => phase(n).length === 10), "4 fases com 10 lições cada");
-check(published.map((l) => l.number).join() === "1,2,3,4,5", "as Lições 1–5 estão publicadas", published.map((l) => l.number));
-check(course.lessons.slice(5).every((l) => l.status === "coming-soon" && l.file === null && l.diagramId === null && l.diagramModule === null), "as Lições 6–40 continuam “Em breve”, sem ficheiros");
-check(course.lessons.filter((l) => l.synthesis).every((l) => l.number === l.synthesis * 5) && course.lessons[4].synthesis === 1, "a Lição 5 é a Síntese 1");
-check(new Set(terms.map((t) => t.id)).size === terms.length && terms.every((t) => t.en && t.pt && t.definition), "glossário: ids únicos, com EN, PT e definição");
+check(published.map((l) => l.number).join() === PUBLISHED.join(), `publicadas: só as lições ${PUBLISHED.join(", ")}`, published.map((l) => l.number));
+check(course.lessons.slice(10).every((l) => l.status === "coming-soon" && l.file === null && l.diagramId === null && l.diagramModule === null), "as Lições 11–40 continuam “Em breve”, sem ficheiros");
+check(course.lessons.every((l) => l.status === "published" ? l.file && l.diagramId && l.diagramModule : !l.file && !l.diagramId && !l.diagramModule), "publicadas têm file, diagramId e diagramModule; as restantes não têm nenhum");
+check(course.lessons.filter((l) => l.synthesis).every((l) => l.number === l.synthesis * 5) && course.lessons[4].synthesis === 1 && course.lessons[9].synthesis === 2, "as Lições 5 e 10 são as Sínteses 1 e 2");
+check(new Set(terms.map((t) => t.id)).size === terms.length && new Set(terms.map((t) => t.en.toLowerCase())).size === terms.length && terms.every((t) => t.en && t.pt && t.definition), "glossário: ids e termos EN únicos, com EN, PT e definição");
 for (const lesson of published) {
   const raw = fs.readFileSync(path.join(root, "courses", SLUG, lesson.file), "utf8");
   const { blocks, ...meta } = JSON.parse(raw);
@@ -50,14 +53,20 @@ for (const lesson of published) {
   check(meta.number === lesson.number && meta.slug === lesson.slug, `Lição ${lesson.number}: ficheiro corresponde ao course.json`);
   check(Object.keys(blocks).join() === "mentalModel,applications,diagram,check" && blocks.mentalModel.terms.length === 3 && blocks.applications.items.length === 2 && blocks.diagram.fallback && blocks.check.answer.length, `Lição ${lesson.number}: 4 blocos completos (3 termos, 2 ligações, fallback, resposta)`);
   check(!missing.length, `Lição ${lesson.number}: todos os termos destacados existem no glossário`, missing);
-  const source = fs.readFileSync(path.join(root, "courses", SLUG, lesson.diagramModule), "utf8");
-  const inDiagram = [...source.matchAll(/\bterm\("([a-z0-9-]+)"/g)].map((m) => m[1]);
-  check(lesson.diagramModule === `diagrams/${lesson.diagramId}.js` && inDiagram.length && inDiagram.every((id) => terms.some((t) => t.id === id)), `Lição ${lesson.number}: ${lesson.diagramId} só usa termos do glossário`, inDiagram.filter((id) => !terms.some((t) => t.id === id)));
+  const module = fs.readFileSync(path.join(root, "courses", SLUG, lesson.diagramModule), "utf8");
+  const missingInDiagram = [...module.matchAll(/\bterm\("([^"]+)"/g)].map((m) => m[1]).filter((id) => !terms.some((t) => t.id === id));
+  check(lesson.diagramModule === `diagrams/${lesson.diagramId}.js` && /\bterm\("/.test(module) && !missingInDiagram.length, `Lição ${lesson.number}: ${lesson.diagramId} só usa termos do glossário`, missingInDiagram);
+  if (lesson.number === 10) {
+    const exercise = [blocks.check.scenario].flat().join("\n");
+    const minutes = [...exercise.matchAll(/^\*\*\d+\. .*?\((\d+) min\)/gm)].map((m) => Number(m[1]));
+    check(/Mini-exercício opcional · 20 min/.test(exercise) && minutes.length >= 3 && minutes.reduce((a, b) => a + b, 0) === 20, `Lição ${lesson.number}: Síntese com mini-exercício opcional, passos que somam 20 min`, minutes);
+  }
 }
 const courseText = filesIn(`courses/${SLUG}`).filter((f) => /\.(json|js)$/.test(f)).map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
 const badUnits = courseText.match(/\d(?:mA|kΩ|Ω|mAh)(?!\p{L})|\d\.\d+ (?:V|mA|kΩ|Ω)/gu);
 check(!badUnits, "números em pt-PT: espaço antes da unidade e vírgula decimal", badUnits);
-const brazilian = courseText.match(/(?<!\p{L})(?:tela|arquivo|usuário|você|capacitor(?!")|elétrons|registrar|contato)(?!\p{L})/giu)?.filter((w) => w !== "Capacitor");
+// Os ids em [[capacitor]] não são texto para o aluno: o motor mostra o nome do glossário.
+const brazilian = courseText.replace(/\[\[[a-z0-9-]+/g, "[[").match(/(?<!\p{L})(?:tela|arquivo|usuário|você|capacitor(?!")|elétrons|registrar|contato)(?!\p{L})/giu)?.filter((w) => w !== "Capacitor");
 check(!brazilian?.length, "sem formas pt-BR conhecidas", brazilian);
 
 // O motor não pode mencionar nada de um curso concreto: slugs, títulos, ids ou termos.
@@ -183,14 +192,15 @@ const glossaryOpen = (page) => page.locator("#glossary").evaluate((el) => el.ope
 const goTo = async (page, hash, title) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.locator("#app h1", { hasText: title }).waitFor(); };
 const ready = (page) => page.locator('[data-diagram-card][data-state="ready"]').waitFor();
 const fallback = (page) => page.locator('[data-diagram-card][data-state="fallback"]').waitFor();
-async function screenshot(page, name, width, options = { fullPage: true }) {
+async function screenshot(page, name, width, options = { fullPage: true }, dir = shots) {
   const clean = await page.evaluate(() => scrollY === 0 && !document.querySelector(".toast.show"));
   check(clean, `captura limpa: ${name}-${width}.png`);
-  await page.screenshot({ path: path.join(shots, `${name}-${width}.png`), ...options });
+  await page.screenshot({ path: path.join(dir, `${name}-${width}.png`), ...options });
 }
 // Capturas com movimento reduzido: os pontos ficam parados e as imagens são reprodutíveis.
 const still = { reducedMotion: "reduce" };
 const lessonTitle = published[0].title;
+const lessonShot = (lesson) => `licao-${String(lesson.number).padStart(2, "0")}`;
 
 // Caminhos que um course.json não pode usar, com o motivo.
 const badPaths = {
@@ -212,13 +222,16 @@ async function restOfLessonWorks(page) {
 
 /* ---------- Diagramas das Lições 2–5 ---------- */
 
+// Valores que nenhum diagrama pode mostrar, incluindo zeros negativos. innerHTML escreve o espaço inseparável como &nbsp;.
+const IMPOSSIBLE = String.raw`NaN|Infinity|undefined|null|∞|[-−]0(?:,0+)?(?:\s|&nbsp;)`;
+
 const click = (page, selector) => page.locator(selector).first().click();
 const offsets = (page) => page.evaluate(() => [...document.querySelectorAll("[data-flow]")].map((p) => p.getAttribute("stroke-dashoffset")).join("|"));
-const pressed = async (page, selector) => (await page.locator(selector).first().getAttribute("aria-pressed")) === "true";
+const pressed = (page, selector) => page.locator(selector).first().getAttribute("aria-pressed");
 const shown = (page, selector) => page.locator(selector).evaluate((el) => el.style.display !== "none");
 
 /* O que cada diagrama tem de mostrar: valores confirmados à mão com a Lei de Ohm. */
-const diagramChecks = {
+const flowChecks = {
   async "led-budget"(page) {
     const read = () => plain(page, "[data-i]");
     const resistor = (index) => setRange(page, "[data-r]", index); // 0 = sem R; depois a série E12 desde 47 Ω
@@ -233,7 +246,7 @@ const diagramChecks = {
     await click(page, "[data-pick]");
     check((await plain(page, "[data-r-out]")) === "1 kΩ" && (await read()) === "8,80 mA", "“Escolher R para 10 mA” → 1 kΩ (E12) → 8,80 mA", await read());
     await click(page, "[data-bypass]");
-    check((await read()) === "sem limite" && (await pressed(page, "[data-bypass]")) && /queima/.test(await text(page, "[data-note]")), "sem resistência → “sem limite” e aviso, sem dividir por zero", await read());
+    check((await read()) === "sem limite" && (await pressed(page, "[data-bypass]")) === "true" && /queima/.test(await text(page, "[data-note]")), "sem resistência → “sem limite” e aviso, sem dividir por zero", await read());
     await click(page, "[data-bypass]");
     check((await read()) === "8,80 mA", "voltar a pôr a resistência repõe o valor anterior", await read());
     await click(page, '[data-supply="24"]');
@@ -275,7 +288,7 @@ const diagramChecks = {
     await setRange(page, "[data-v]", 0);
     check((await read()) === "0,00 mA" && /Sem Voltage/.test(await text(page, "[data-note]")), "pilha a 0 V → 0,00 mA", await read());
     await click(page, "[data-reset]");
-    check((await read()) === "2,81 mA" && (await pressed(page, 'button[data-pick="series"]')), "Repor → série, 2,81 mA", await read());
+    check((await read()) === "2,81 mA" && (await pressed(page, 'button[data-pick="series"]')) === "true", "Repor → série, 2,81 mA", await read());
   },
 
   async "schematic-xray"(page) {
@@ -284,7 +297,7 @@ const diagramChecks = {
     check((await nodes()) === "9,0 V 2,0 V" && /7,00 mA/.test(await plain(page, "[data-note]")), "certo: nós a 9,0 V e 2,0 V, 7,00 mA", await nodes());
     for (const name of ["battery", "resistor", "led", "vcc", "mid", "gnd"]) {
       await click(page, `button[data-pick="${name}"]`);
-      check((await highlighted()) === `${name},${name}` && (await pressed(page, `button[data-pick="${name}"]`)), `“${await text(page, `button[data-pick="${name}"]`)}” fica destacado nos dois desenhos`, await highlighted());
+      check((await highlighted()) === `${name},${name}` && (await pressed(page, `button[data-pick="${name}"]`)) === "true", `“${await text(page, `button[data-pick="${name}"]`)}” fica destacado nos dois desenhos`, await highlighted());
     }
     const drawing = page.locator(".sx-pair figure:last-child svg");
     const scale = (await drawing.boundingBox()).width / 300; // viewBox de 300 de largura; a resistência está em (160, 70)
@@ -343,7 +356,7 @@ const diagramChecks = {
 };
 
 /* Leva todos os sliders aos extremos e carrega em todos os botões, à procura de valores impossíveis. */
-const sweep = (page) => page.evaluate(() => {
+const sweepFlow = (page) => page.evaluate((pattern) => {
   const element = document.querySelector("[data-diagram]");
   const ranges = [...element.querySelectorAll("input[type=range]")];
   const buttons = [...element.querySelectorAll("button:not(.term):not([data-reset])")];
@@ -351,7 +364,7 @@ const sweep = (page) => page.evaluate(() => {
   let states = 0, overflow = 0;
   const inspect = (label) => {
     states++;
-    const found = element.innerHTML.match(/NaN|Infinity|undefined|∞|[-−]0,0+ /);
+    const found = element.innerHTML.match(new RegExp(pattern));
     if (found) bad.add(`${label}: ${found[0]}`);
     overflow = Math.max(overflow, document.documentElement.scrollWidth - document.documentElement.clientWidth);
   };
@@ -367,7 +380,7 @@ const sweep = (page) => page.evaluate(() => {
   element.querySelector("[data-reset]").click();
   scrollTo(0, 0);
   return { bad: [...bad], states, overflow };
-});
+}, IMPOSSIBLE);
 
 const lifecycleOf = (page, module) => page.evaluate(async (url) => {
   const { mount } = await import(url);
@@ -404,6 +417,250 @@ const lifecycleOf = (page, module) => page.evaluate(async (url) => {
   return result;
 }, `${origin}/courses/${SLUG}/${module}`);
 
+/* ---------- Lições 6–10: controlos de cada diagrama ---------- */
+
+const main = (page) => text(page, "[data-main]");
+const expectMain = async (page, expected, message) => check((await main(page)) === expected, `${message} → ${expected}`, await main(page));
+const near = async (page, expected, tolerance, message) => {
+  const value = Number((await main(page)).replace(" V", "").replace(",", "."));
+  check(Math.abs(value - expected) <= tolerance, message, await main(page));
+};
+
+const loopChecks = {
+  async "pot-taper"(page) {
+    await expectMain(page, "2,50 V", "B, 50%, 5 V");
+    check(/66% \(−6,0 dB\)/.test(await text(page, "[data-svg-loud]")), "metade da tensão = −6,0 dB ≈ 66% do volume", await text(page, "[data-svg-loud]"));
+    await page.locator('[data-taper="A"]').click();
+    await expectMain(page, "0,50 V", "A, 50%, 5 V");
+    check(/25% \(−20,0 dB\)/.test(await text(page, "[data-svg-loud]")) && (await pressed(page, '[data-taper="A"]')) === "true" && (await pressed(page, '[data-taper="B"]')) === "false", "curva A: −20,0 dB ≈ 25%, e só um botão ativo");
+    await setRange(page, "[data-rotation]", 0);
+    check((await main(page)) === "0,00 V" && (await text(page, "[data-svg-loud]")) === "silêncio", "0% → 0,00 V e “silêncio”, sem −∞ dB", await text(page, "[data-svg-loud]"));
+    await setRange(page, "[data-rotation]", 100);
+    await setRange(page, "[data-vin]", 12);
+    await expectMain(page, "12,00 V", "100%, 12 V");
+    await setRange(page, "[data-vin]", 0);
+    check((await main(page)) === "0,00 V" && /não há nada para dividir/.test(await text(page, "[data-note]")), "Vin = 0 → 0,00 V com explicação");
+    await page.locator("[data-reset]").click();
+    await page.locator("[data-rotation]").focus();
+    await page.keyboard.press("ArrowRight");
+    await expectMain(page, "2,55 V", "Repor e seta do teclado (51%)");
+  },
+  async "rc-curve"(page) {
+    await expectMain(page, "3,16 V", "t = τ, 5 V");
+    check(/100 kΩ × 4,7 µF = 470 ms/.test(await plain(page, "[data-formula]")) && (await text(page, "[data-svg-fc]")) === "fc = 0,34 Hz", "τ = 470 ms e fc = 0,34 Hz", await plain(page, "[data-formula]"));
+    check((await frames(page)) === 0, "em repouso não gasta frames");
+    await setRange(page, "[data-t]", 3);
+    await expectMain(page, "4,99 V", "t = 3 s");
+    await page.locator("[data-gate]").click();
+    await page.waitForTimeout(500);
+    const falling = await main(page);
+    check((await pressed(page, "[data-gate]")) === "false" && /Release/.test(await text(page, "[data-note]")) && falling !== "4,99 V", "gate desligado → descarga animada", falling);
+    await page.locator('[data-note] .term[data-term="release"]').click();
+    check(await glossaryOpen(page), "os termos da nota abrem o glossário durante a animação");
+    await page.keyboard.press("Escape");
+    await setRange(page, "[data-t]", 0.47);
+    check((await main(page)) === "1,84 V" && (await frames(page)) === 0, "arrastar t para a animação: 37% → 1,84 V", await main(page));
+    await setRange(page, "[data-r]", 0);
+    await setRange(page, "[data-c]", 0);
+    check(/= 0,1 ms/.test(await plain(page, "[data-formula]")) && (await main(page)) === "0,00 V", "R e C mínimos → τ = 0,1 ms", await plain(page, "[data-formula]"));
+    await setRange(page, "[data-r]", 600);
+    await setRange(page, "[data-c]", 6);
+    check(/1 MΩ × 10 µF = 10 s/.test(await plain(page, "[data-formula]")), "R e C máximos → τ = 10 s", await plain(page, "[data-formula]"));
+    await page.locator("[data-reset]").click();
+    await expectMain(page, "3,16 V", "Repor");
+  },
+  async "switching-jack"(page) {
+    await expectMain(page, "Serra interna", "sem cabo, normalizado");
+    await page.locator('[data-wave="square"]').click();
+    await expectMain(page, "Quadrada", "SPDT na outra posição");
+    await page.locator("[data-plug]").click();
+    check((await main(page)) === "Sinal externo" && /contacto normal aberto/.test(await text(page, "[data-formula]")), "ficha inserida → sinal externo, contacto normal aberto", await main(page));
+    await page.locator("[data-external]").click();
+    check((await main(page)) === "Silêncio" && /outra ponta/.test(await text(page, "[data-note]")), "cabo solto na outra ponta → silêncio", await main(page));
+    await page.waitForTimeout(100);
+    check((await frames(page)) === 0, "em silêncio a animação para");
+    await page.locator("[data-svg-jack]").click();
+    await expectMain(page, "Quadrada", "clicar no jack do desenho retira a ficha");
+    await page.locator("[data-spst]").click();
+    await expectMain(page, "Silêncio", "SPST aberto");
+    await page.waitForTimeout(100);
+    check((await main(page)) === "Silêncio", "o SPST mantém a posição");
+    await page.locator("[data-spst]").click();
+    await page.locator("[data-kill]").hover();
+    await page.mouse.down();
+    const held = [await main(page), await pressed(page, "[data-kill]")];
+    await page.mouse.move(2, 2);
+    await page.mouse.up(); // largar fora do botão também conta
+    check(held.join() === "Silêncio,true" && (await main(page)) === "Quadrada" && (await pressed(page, "[data-kill]")) === "false", "botão momentâneo com o rato: só corta enquanto premido", held);
+    await page.locator("[data-kill]").focus();
+    for (const key of ["Space", "Enter"]) {
+      await page.keyboard.down(key);
+      const down = await main(page);
+      await page.keyboard.up(key);
+      check(down === "Silêncio" && (await main(page)) === "Quadrada", `botão momentâneo com ${key}`, down);
+    }
+    await page.locator("[data-reset]").click();
+    await expectMain(page, "Serra interna", "Repor");
+  },
+  async "power-stage"(page) {
+    const formula = () => plain(page, "[data-formula]"), note = () => text(page, "[data-note]");
+    check((await main(page)) === "5,0 V" && /0,58 W → 63 °C/.test(await formula()), "12 V, 7805, 100 mA → 5,0 V, 0,58 W, 63 °C", await formula());
+    await setRange(page, "[data-load]", 300);
+    await setRange(page, "[data-cap]", 4);
+    check((await main(page)) === "0,0 V" && /Quente demais/.test(await note()) && (await page.locator(".diag-note.warn").count()) === 1, "300 mA sem dissipador → proteção térmica", await note());
+    await page.locator("[data-heatsink]").click();
+    check((await main(page)) === "5,0 V", "com dissipador volta a regular", await main(page));
+    await page.locator("[data-reset]").click();
+    await setRange(page, "[data-vin]", 7);
+    check(/Fora de regulação/.test(await note()) && (await main(page)) === "3,3 V", "Vin = 7 V com díodo e ripple → fora de regulação", await main(page));
+    await page.locator("[data-reset]").click();
+    await page.locator('[data-regulator="7812"]').click();
+    check(/são precisos 14 V/.test((await note()).replaceAll("\u00a0", " ")), "7812 com 12 V avisa que precisa de 14 V", await note());
+    await setRange(page, "[data-vin]", 18);
+    await expectMain(page, "12,0 V", "7812 com 18 V");
+    await page.locator('[data-regulator="dual"]').click();
+    check((await main(page)) === "±12,0 V" && /por carril/.test(await formula()), "Eurorack → ±12,0 V, potência por carril", await main(page));
+    await page.locator("[data-reset]").click();
+    await setRange(page, "[data-load]", 500);
+    await setRange(page, "[data-cap]", 0);
+    check(/Ripple/.test(await note()), "condensador pequeno e muita corrente → aviso de ripple", await note());
+    await page.locator("[data-reset]").click();
+    await page.locator("[data-polarity]").click();
+    check((await main(page)) === "0,0 V" && /díodo bloqueia/.test(await note()), "polaridade invertida com díodo → 0,0 V, nada se estraga", await note());
+    await page.locator("[data-polarity]").click();
+    await expectMain(page, "5,0 V", "polaridade corrigida");
+    await page.locator('[data-diode="none"]').click();
+    await page.locator("[data-polarity]").click();
+    await page.locator("[data-polarity]").click();
+    check((await main(page)) === "0,0 V" && /Fumo mágico/.test(await note()), "invertida sem díodo → avaria que fica mesmo depois de corrigir", await note());
+    await page.locator("[data-reset]").click();
+    await expectMain(page, "5,0 V", "Repor troca os componentes");
+    await setRange(page, "[data-vin]", 0);
+    await expectMain(page, "0,0 V", "Vin = 0");
+  },
+  async "mini-module-power"(page) {
+    await near(page, 2.5, 0.01, "9 V, pot a 50% → 2,50 V");
+    const springLive = () => page.locator("[data-svg-spring]").evaluate((el) => el.classList.contains("live"));
+    await setRange(page, "[data-rotation]", 0);
+    check(!(await springLive()), "pot a 0%, sem cabo → mola do jack apagada");
+    await setRange(page, "[data-rotation]", 1);
+    check(await springLive(), "pot acima de 0%, sem cabo → mola do jack acesa");
+    await page.locator("[data-reset]").click();
+    await page.waitForTimeout(700); // τ = 100 ms: a saída volta a 2,50 V
+    await setRange(page, "[data-cap]", 4);
+    await setRange(page, "[data-rotation]", 100);
+    await near(page, 2.7, 0.35, "100 µF: a saída não salta quando o pot roda");
+    await setRange(page, "[data-cap]", 0);
+    await page.waitForTimeout(100);
+    check((await main(page)) === "5,00 V" && /τ = 0 s/.test(await plain(page, "[data-formula]")), "sem condensador (τ = 0) → 5,00 V de imediato", await main(page));
+    await setRange(page, "[data-vin]", 6.5);
+    await page.waitForTimeout(100);
+    check((await main(page)) === "4,20 V" && /pilha está fraca/.test(await text(page, "[data-note]")), "pilha a 6,5 V → 4,20 V, como na verificação prática", await main(page));
+    await setRange(page, "[data-vin]", 0);
+    await page.waitForTimeout(100);
+    await expectMain(page, "0,00 V", "pilha a 0 V");
+    await page.locator("[data-reset]").click();
+    await page.locator("[data-polarity]").click();
+    check(/Schottky bloqueia/.test(await text(page, "[data-note]")) && (await text(page, "[data-svg-rail]")) === "0,0 V", "pilha invertida → carril a 0,0 V");
+    await page.locator("[data-reset]").click();
+    await page.locator("[data-switch]").click();
+    await page.waitForTimeout(1000);
+    await near(page, 0, 0.05, "SPST desligado → o CV descarrega até perto de 0 V");
+    check((await text(page, "[data-svg-hertz]")) === "parado", "sem carril o VCO para", await text(page, "[data-svg-hertz]"));
+    await page.locator("[data-reset]").click();
+    await setRange(page, "[data-cap]", 0);
+    await page.locator("[data-plug]").click();
+    const steps = new Set();
+    for (let i = 0; i < 24; i++) { steps.add(await main(page)); await page.waitForTimeout(100); }
+    check(["1,00 V", "2,00 V", "3,00 V", "4,00 V"].every((step) => steps.has(step)), "cabo no jack → manda o sequenciador externo (1, 3, 2, 4 V)", [...steps]);
+    await page.locator("[data-reset]").click();
+  },
+};
+
+/* Percorre todas as opções com os sliders nos extremos: nada pode mostrar valores impossíveis. */
+const sweepLoop = (page) => page.evaluate((pattern) => {
+  const element = document.querySelector("[data-diagram]");
+  const ranges = [...element.querySelectorAll("input[type=range]")];
+  const buttons = [...element.querySelectorAll("button.toggle:not([data-sound]):not([data-reset])")];
+  const bad = new Set();
+  let states = 0;
+  const inspect = () => {
+    states++;
+    const found = element.innerHTML.match(new RegExp(pattern));
+    if (found) bad.add(`${found[0]}: ${element.querySelector("[data-formula]").textContent}`);
+  };
+  const extremes = () => {
+    for (let mask = 0; mask < 2 ** ranges.length; mask++) {
+      ranges.forEach((range, i) => { range.value = mask & (1 << i) ? range.max : range.min; range.dispatchEvent(new Event("input", { bubbles: true })); inspect(); });
+    }
+    if (!ranges.length) inspect();
+  };
+  extremes();
+  for (const first of buttons) {
+    for (const second of buttons) { first.click(); extremes(); second.click(); extremes(); }
+    element.querySelector("[data-reset]").click();
+  }
+  return { bad: [...bad], states };
+}, IMPOSSIBLE);
+
+/* Contrato do diagrama, com som ligado (se existir) e animação a correr. */
+async function checkLifecycle(page, lesson) {
+  const sound = page.locator("[data-sound]"), hasSound = (await sound.count()) === 1;
+  if (hasSound) {
+    check((await sound.getAttribute("aria-pressed")) === "false" && !(await audioStates(page)).length, "som desligado por omissão, sem AudioContext criado");
+    await sound.click();
+    await page.waitForFunction(() => window.__probe.audio[0]?.state === "running");
+    check((await sound.getAttribute("aria-pressed")) === "true", "o som só liga com um clique");
+  } else check(!(await audioStates(page)).length, "diagrama sem som: nenhum AudioContext");
+  const result = await page.evaluate(async (module) => {
+    const { mount } = await import(module);
+    const element = document.querySelector("[data-diagram]");
+    const options = { lang: "pt-PT", reducedMotion: false, audio: true };
+    const poke = (rootNodes) => {
+      for (const node of rootNodes.flatMap((n) => [...n.querySelectorAll("input, button")])) {
+        if (node.matches("input")) { node.value = node.min; node.dispatchEvent(new Event("input", { bubbles: true })); } else node.click();
+      }
+    };
+    const snapshot = (rootNodes) => rootNodes.map((n) => n.outerHTML).join("");
+    const instance = mount(element, options);
+    const out = { same: instance === mount(element, options) };
+    for (const button of element.querySelectorAll("button.toggle:not([data-sound])")) button.click(); // deixa animação e temporizador pendentes
+    const old = [...element.children];
+    instance.destroy();
+    instance.destroy();
+    out.empty = element.childNodes.length === 0;
+    out.frames = window.__probe.frames.size;
+    const before = snapshot(old);
+    poke(old);
+    window.dispatchEvent(new Event("pointerup"));
+    await new Promise((r) => setTimeout(r, 600));
+    out.deaf = snapshot(old) === before;
+    out.audio = window.__probe.audio.map((c) => c.state).join();
+    for (let i = 0; i < 3; i++) { const again = mount(element, options); mount(element, options); if (i < 2) { again.destroy(); again.destroy(); } }
+    instance.destroy(); // a instância antiga não pode afetar a nova
+    out.stages = element.querySelectorAll("svg.dk-svg").length;
+    out.framesRemounted = window.__probe.frames.size;
+    const muted = document.createElement("div");
+    const silent = mount(muted, { lang: "pt-PT", reducedMotion: true, audio: false });
+    out.noAudioOption = muted.querySelectorAll("[data-sound]").length === 0 && window.__probe.frames.size === out.framesRemounted;
+    silent.destroy();
+    return out;
+  }, `${origin}/courses/${SLUG}/${lesson.diagramModule}`);
+  check(result.same, "mount() repetido devolve a mesma instância", result);
+  check(result.empty && result.frames === 0 && result.deaf && result.audio === (hasSound ? "closed" : ""), "destroy() ×2 limpa DOM, rAF, listeners, temporizador e som", result);
+  check(result.stages === 1 && result.framesRemounted <= 1, "destroy() + mount() ×3 → uma só instância", result);
+  check(result.noAudioOption, "audio: false não oferece som; reducedMotion: true não anima", result);
+  if (hasSound) check((await sound.getAttribute("aria-pressed")) === "false", "após remontar, o som volta desligado");
+}
+
+async function checkMiniExercise(page) {
+  const steps = await page.locator(".scenario .q").allTextContents();
+  check(steps.some((step) => step.startsWith("Mini-exercício opcional · 20")) && steps.filter((step) => /^\d\. .*min\)/.test(step)).length === 4, "Síntese 2: mini-exercício opcional de 20 min com 4 passos", steps.map((s) => s.slice(0, 40)));
+  check(await page.locator(".scenario .q", { hasText: "Mini-exercício opcional" }).isVisible(), "o mini-exercício está visível sem abrir a resposta");
+}
+
+check(published.slice(1).every((l) => Boolean(flowChecks[l.diagramId]) !== Boolean(loopChecks[l.diagramId])), "cada lição a partir da 2 tem os seus testes de diagrama");
+
 for (const width of [1440, 390]) {
   await scenario("índice, primeira visita", width, { url: app, ...still }, async (page) => {
     check((await page.evaluate(() => location.hash)) === `#/${SLUG}`, "sem hash → curso por omissão do manifesto");
@@ -411,8 +668,9 @@ for (const width of [1440, 390]) {
     check(await page.locator(".welcome").isVisible(), "boas-vindas visíveis");
     check((await text(page, "#pg-done")) === "0" && /10 lições/.test(await text(page, ".progress-count")), "progresso 0 / 10 lições");
     check((await text(page, "#pg-continue")) === "Começar pela Lição 1 →", "“Começar pela Lição 1”");
-    check((await page.locator(".lessons .lesson-row").count()) === 10 && (await page.locator(".lessons a").count()) === published.length, "Fase 1: 10 lições, só as Lições 1–5 são links");
+    check((await page.locator(".lessons .lesson-row").count()) === 10 && (await page.locator(".lessons a").evaluateAll((links) => links.map((a) => a.dataset.lesson).join())) === PUBLISHED.join(), "Fase 1: 10 lições, só as publicadas são links");
     check((await text(page, '.lesson-row[data-lesson="5"] .synth')) === "Síntese 1", "a Lição 5 aparece marcada como Síntese 1");
+    check((await text(page, '.lesson-row[data-lesson="10"] .synth')) === "Síntese 2", "a Lição 10 aparece marcada como Síntese 2");
     check((await page.locator(".soon-list li").count()) === 30, "30 títulos “Em breve” nas fases 2–4");
     const soonTitles = await page.locator(".soon-list li span").allTextContents();
     check(soonTitles.join("|") === course.lessons.slice(10).map((l) => l.title).join("|"), "títulos 11–40 iguais aos do course.json");
@@ -420,9 +678,8 @@ for (const width of [1440, 390]) {
     await screenshot(page, "index-primeira-visita", width);
     await page.locator("details.phase-soon summary").first().click();
     await page.locator(".soon-list li").first().click();
-    await page.locator(".lesson-row.soon").first().click();
     check((await page.evaluate(() => location.hash)) === `#/${SLUG}`, "clicar num título “Em breve” não navega");
-    for (const n of [6, 11, 40]) {
+    for (const n of [11, 25, 40]) {
       await goTo(page, `#/${SLUG}/licao/${n}`, "Em breve");
       check((await page.locator(".block").count()) === 0 && (await stored(page)) === null, `#/…/licao/${n} mostra “Em breve” e não conta como visita`);
     }
@@ -539,18 +796,24 @@ for (const width of [1440, 390]) {
     await page.locator("#pg-done").waitFor();
     check((await frames(page)) === 0, "sair da lição destrói o diagrama (0 rAF pendentes)", await frames(page));
     check((await text(page, "#pg-done")) === "1" && (await page.locator(".lesson-row.done").count()) === 1 && !(await page.locator(".welcome").count()), "índice: 1/10, visto na Lição 1, sem boas-vindas");
-    check((await text(page, "#pg-continue")) === "Continuar · Lição 2 →", "Lição 1 feita → “Continuar · Lição 2”", await text(page, "#pg-continue"));
+    check((await text(page, "#pg-continue")) === `Continuar · Lição ${PUBLISHED[1]} →`, `Lição 1 feita → “Continuar · Lição ${PUBLISHED[1]}”`, await text(page, "#pg-continue"));
     await page.goBack();
     await ready(page);
     await page.locator("#done-btn").click();
     await goTo(page, `#/${SLUG}`, course.title);
     check((await text(page, "#pg-done")) === "0" && (await text(page, "#pg-continue")) === "Continuar · Lição 1 →", "desmarcar → 0/10 e “Continuar · Lição 1”");
+    await page.evaluate(([key, completed]) => localStorage.setItem(key, JSON.stringify({ completed, lastVisited: 1, updatedAt: null })), [KEY, PUBLISHED]);
+    await page.reload({ waitUntil: "networkidle" });
+    check((await text(page, "#pg-continue")) === "Rever a Lição 1 →" && (await text(page, "#pg-done")) === String(PUBLISHED.length), "tudo o que está publicado feito → “Rever a Lição 1”", await text(page, "#pg-continue"));
     await page.evaluate((key) => localStorage.setItem(key, '{"completed":"x","lastVisited":'), KEY);
     await page.reload({ waitUntil: "networkidle" });
     check((await text(page, "#pg-done")) === "0", "progresso corrompido no localStorage não parte a página");
-    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ completed: [1, 2, 3, 4, 5], lastVisited: 5, updatedAt: null })), KEY);
+    await page.evaluate(([key, completed]) => localStorage.setItem(key, JSON.stringify({ completed, lastVisited: 5, updatedAt: null })), [KEY, PUBLISHED.slice(0, 5)]);
     await page.reload({ waitUntil: "networkidle" });
-    check((await text(page, "#pg-done")) === "5" && (await text(page, "#pg-continue")) === "Rever a Lição 5 →", "tudo o que está publicado feito → 5/10 e “Rever a Lição 5”", await text(page, "#pg-continue"));
+    check((await text(page, "#pg-done")) === "5" && (await text(page, "#pg-continue")) === "Continuar · Lição 6 →", "Lições 1–5 feitas → 5/10 e “Continuar · Lição 6”", await text(page, "#pg-continue"));
+    await page.evaluate(([key, completed]) => localStorage.setItem(key, JSON.stringify({ completed, lastVisited: 10, updatedAt: null })), [KEY, PUBLISHED]);
+    await page.reload({ waitUntil: "networkidle" });
+    check((await text(page, "#pg-done")) === "10" && (await text(page, "#pg-continue")) === "Rever a Lição 10 →", "tudo o que está publicado feito → 10/10 e “Rever a Lição 10”", await text(page, "#pg-continue"));
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ completed: [1, 2], lastVisited: 3, updatedAt: null })), KEY);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload({ waitUntil: "networkidle" });
@@ -569,14 +832,13 @@ for (const width of [1440, 390]) {
     await page.keyboard.press("Escape");
   });
 
-  for (const lesson of published.slice(1)) {
+  for (const lesson of published.filter((l) => flowChecks[l.diagramId])) {
     const { number, diagramId, diagramModule } = lesson;
     const url = `${app}#/${SLUG}/licao/${number}`;
     await scenario(`Lição ${number}: ${diagramId}`, width, { url }, async (page) => {
       await ready(page);
       check((await heading(page)).replaceAll("\u00a0", " ") === lesson.title && (await page.locator(".block").count()) === 4 && (await page.locator(".keyterm").count()) === 3 && (await page.locator(".link-card").count()) === 2, "título, 4 blocos, 3 termos-chave e 2 ligações");
-      const next = page.locator("#next-lesson");
-      check(number < published.length ? (await next.getAttribute("href")) === `#/${SLUG}/licao/${number + 1}` : (await next.evaluate((el) => el.tagName)) === "DIV", number < published.length ? `“Seguinte” leva à Lição ${number + 1}` : "“Seguinte” não é navegável enquanto a Lição 6 está “Em breve”");
+      check((await page.locator("#next-lesson").getAttribute("href")) === `#/${SLUG}/licao/${number + 1}`, `“Seguinte” leva à Lição ${number + 1}`);
       const clipped = await page.locator("#app").evaluate((el) => [...el.querySelectorAll("*")].filter((n) => !(n instanceof SVGElement) && n.clientWidth && n.scrollWidth > n.clientWidth + 1).map((n) => n.className || n.tagName));
       check(!clipped.length, "nenhum texto sai da sua caixa", clipped);
       const moving = await offsets(page);
@@ -584,14 +846,14 @@ for (const width of [1440, 390]) {
       check(moving !== (await offsets(page)) && (await frames(page)) === 1, "pontos de corrente animados com um só rAF");
       check(!(await audioStates(page)).length && !(await page.locator("[data-sound]").count()), "sem som e sem AudioContext");
 
-      await diagramChecks[diagramId](page);
+      await flowChecks[diagramId](page);
       await page.waitForTimeout(500);
       check((await text(page, "[data-live]")).length > 20, "aria-live anuncia o resultado", await text(page, "[data-live]"));
       await click(page, "[data-diagram] .diag-note .term");
       check(await glossaryOpen(page), "termos dentro do diagrama abrem o glossário");
       await page.keyboard.press("Escape");
 
-      const extremes = await sweep(page);
+      const extremes = await sweepFlow(page);
       check(!extremes.bad.length && extremes.states > 5, `sem NaN, Infinity nem −0 em ${extremes.states} estados`, extremes.bad);
       check(extremes.overflow <= 0, "sem scroll horizontal em nenhum desses estados", `${extremes.overflow}px`);
 
@@ -615,13 +877,73 @@ for (const width of [1440, 390]) {
       const before = await offsets(page);
       await page.waitForTimeout(300);
       check(before === (await offsets(page)) && (await page.locator("[data-flow]").count()) > 0 && (await frames(page)) === 0, "prefers-reduced-motion: pontos visíveis mas parados, 0 rAF");
-      await screenshot(page, `licao-0${number}`, width);
+      await screenshot(page, lessonShot(lesson), width, { fullPage: true }, courseShots);
     });
   }
   await scenario("Lição 5 sem diagrama", width, { url: `${app}#/${SLUG}/licao/5`, ...still, routes: { "**/breadboard-xray.js*": (route) => route.fulfill({ contentType: "text/javascript", body: 'export function mount() { throw new Error("falha simulada"); }' }) } }, async (page) => {
     await fallback(page);
     check(/Mini-exercício opcional \(20.min\)/.test(await text(page, ".fb-alt")), "se o diagrama falhar, o mini-exercício continua disponível em texto");
   });
+
+  for (const lesson of published.filter((l) => loopChecks[l.diagramId])) {
+    await scenario(`Lição ${lesson.number} · ${lesson.diagramId}`, width, { url: app }, async (page) => {
+      await page.locator(`.lesson-row[data-lesson="${lesson.number}"]`).click();
+      await ready(page);
+      check((await page.evaluate(() => location.hash)) === `#/${SLUG}/licao/${lesson.number}` && (await heading(page)).replaceAll("\u00a0", " ") === lesson.title, "índice → lição por hash");
+      check((await page.locator(".block").count()) === 4 && (await page.locator(".keyterm .term").count()) >= 3 && (await page.locator(".link-card").count()) === 2, "4 blocos, 3 termos-chave e 2 ligações");
+      const next = published.find((l) => l.number === lesson.number + 1);
+      check((await page.locator("#next-lesson").evaluate((el) => el.tagName)) === (next ? "A" : "DIV"), next ? `“Seguinte” leva à Lição ${next.number}` : "“Seguinte” não é navegável: a próxima lição está “Em breve”");
+      await loopChecks[lesson.diagramId](page);
+      await page.waitForTimeout(500);
+      check((await text(page, "[data-live]")).length > 20, "aria-live anuncia o resultado", await text(page, "[data-live]"));
+      const extremes = await sweepLoop(page);
+      check(!extremes.bad.length && extremes.states >= 16, `${extremes.states} estados extremos sem NaN, Infinity nem undefined`, extremes);
+      await checkLifecycle(page, lesson);
+      await page.reload({ waitUntil: "networkidle" }); // volta a uma instância montada pelo motor
+      await ready(page);
+      check(!(await page.locator(".a-body").isVisible()), "resposta escondida por omissão");
+      if (lesson.synthesis) await checkMiniExercise(page);
+      await page.locator("details.answer summary").click();
+      check(await page.locator(".a-body").isVisible(), "“Ver resposta” mostra a resposta");
+      const broken = await page.locator("#app").evaluate((el) => el.innerText.match(/\[\[|\]\]|\*\*/)?.[0] ?? null);
+      check(broken === null, "sem marcação por interpretar no texto", broken);
+      await page.locator("#done-btn").click();
+      check((await stored(page)).completed.join() === String(lesson.number), "“Marcar como concluída” guarda a lição");
+      if (next) {
+        await page.locator("#next-lesson").click();
+        await page.locator("#app h1", { hasText: next.title }).waitFor();
+        await ready(page);
+      }
+      await goTo(page, `#/${SLUG}`, course.title);
+      check((await frames(page)) === 0, "sair da lição destrói o diagrama (0 rAF pendentes)", await frames(page));
+    });
+    await scenario(`Lição ${lesson.number}, movimento reduzido`, width, { url: `${app}#/${SLUG}/licao/${lesson.number}`, ...still }, async (page) => {
+      await ready(page);
+      await page.waitForTimeout(100);
+      check((await frames(page)) === 0, "prefers-reduced-motion: sem animação");
+      await screenshot(page, lessonShot(lesson), width, { fullPage: true }, courseShots);
+      const first = page.locator("[data-diagram] button.toggle").first();
+      const before = await page.locator("[data-diagram] svg").innerHTML();
+      await first.click();
+      if ((await page.locator("[data-diagram] svg").innerHTML()) === before) await page.locator("[data-diagram] button.toggle").nth(1).click();
+      check((await page.locator("[data-diagram] svg").innerHTML()) !== before && (await frames(page)) === 0, "os controlos continuam a atualizar o desenho, sem animar");
+    });
+    const own = `/courses/${SLUG}/${lesson.diagramModule}`;
+    let missing = true;
+    await scenario(`Lição ${lesson.number}: diagrama indisponível (404)`, width, {
+      url: `${app}#/${SLUG}/licao/${lesson.number}`, ...still,
+      expected: [(m) => /Failed to load resource.*404/.test(m.text()) && new URL(m.location().url).pathname === own],
+      routes: { [`**${own}*`]: (route) => (missing ? route.fulfill({ status: 404, body: "404" }) : route.continue()) },
+    }, async (page) => {
+      await fallback(page);
+      check((await text(page, ".fb-alt")).length > 200, "fallback com a descrição em texto");
+      if (lesson.synthesis) await checkMiniExercise(page);
+      missing = false;
+      await page.locator("[data-retry]").click();
+      await ready(page);
+      check((await main(page)).length > 0, "“Tentar outra vez” recupera o diagrama");
+    });
+  }
 
   await scenario("sem rede depois de carregar", width, { url: app }, async (page, context) => {
     await page.waitForTimeout(500); // pré-carregamento em segundo plano
@@ -637,7 +959,7 @@ for (const width of [1440, 390]) {
       await page.locator("#app h1", { hasText: lesson.title.replace("9 V", "9\u00a0V") }).waitFor();
       await ready(page);
       const loaded = await page.locator(".lc-icon img").evaluateAll((images) => Promise.all(images.map((i) => i.decode().then(() => true, () => false))));
-      check(loaded.length === 2 && loaded.every(Boolean), `Lição ${lesson.number} e ${lesson.diagramId} abrem sem rede`);
+      check(loaded.length === 2 && loaded.every(Boolean), `Lição ${lesson.number}, ícones e ${lesson.diagramId} abrem sem rede`);
     }
   });
 
@@ -726,6 +1048,11 @@ for (const width of [1440, 390]) {
     await page.locator("#app h1", { hasText: "Curso <mínimo>" }).waitFor();
     check((await heading(page)) === 'Curso <mínimo> & "seguro"' && (await page.locator("#app img").count()) === 0, "o curso novo abre e o texto dos dados aparece escapado");
     check((await page.locator(".lessons a").count()) === 3 && (await page.locator(".lesson-row.soon").count()) === 1, "3 lições publicadas e 1 “Em breve”");
+    await page.locator(".lesson-row.soon").click();
+    check((await page.evaluate(() => location.hash)) === `#/${FIXTURE}` && (await page.locator(".lesson-row.soon a, .lesson-row.soon button").count()) === 0, "uma lição “Em breve” numa fase aberta não navega");
+    await goTo(page, `#/${FIXTURE}/licao/4`, "Em breve");
+    check((await page.locator(".block").count()) === 0 && (await stored(page, `micro-cursos:${FIXTURE}:progress`)) === null, "…e o seu endereço mostra “Em breve” sem contar como visita");
+    await goTo(page, `#/${FIXTURE}`, "Curso <mínimo>");
     await page.locator('.lesson-row[data-lesson="1"]').click();
     await ready(page);
     await page.locator("#counter").click();
