@@ -1,12 +1,11 @@
 /* Diagrama "series-parallel": as mesmas duas resistências em série e em paralelo (Lição 3).
    Em série a corrente é partilhada e a tensão divide-se; em paralelo é ao contrário. */
-import { KIT_STYLE, battery, defineDiagram, e12Between, flowPath, flowSpeed, keepUnits, press, spokenOhms, term, toggle, wire, zigzag } from "./lib/kit.js";
+import { KIT_STYLE, battery, defineDiagram, e12Between, flowPath, flowSpeed, keepUnits, press, spokenOhms, toggle, wire, zigzag } from "./lib/kit.js";
+import { labels, plain, rich } from "./lib/terms.js";
 
 const RESISTORS = e12Between(100, 10000);
 const DEFAULTS = { topology: "series", volts: 9, r1: 1000, r2: 2200, open: false };
 const HIGH_MA = 100;
-
-const CURRENT = term("current", "Current"), VOLTAGE = term("voltage", "Voltage"), SERIES = term("series", "Series"), PARALLEL = term("parallel", "Parallel"), TOTAL = term("total-resistance", "Total Resistance");
 
 const resistor = (name, x, y) => `
   <g data-body="${name}">
@@ -18,7 +17,7 @@ const resistor = (name, x, y) => `
   <text class="kit-m" data-svg="${name}-v" x="${x + 26}" y="${y + 16}"></text>
   <text class="kit-m" data-svg="${name}-i" x="${x + 26}" y="${y + 41}"></text>`;
 
-const template = (id) => `
+const template = (id) => labels(`
 <style>${KIT_STYLE}
   .sp-group .toggle[aria-pressed="true"] { border-color: var(--ink); background: var(--surface-2); }
   .kit-svg .kit-m.sp-shared { fill: var(--accent); }
@@ -31,8 +30,8 @@ const template = (id) => `
 <div class="diagram-grid">
   <div class="diagram-stage">
     <svg class="kit-svg" viewBox="0 0 600 380" role="img" aria-labelledby="${id}-title ${id}-desc">
-      <title id="${id}-title">Duas resistências em série ou em paralelo</title>
-      <desc id="${id}-desc">Uma pilha alimenta as resistências R1 e R2. Junto de cada uma aparecem o valor, a tensão e a corrente. Pontos animados mostram a corrente em cada ramo.</desc>
+      <title id="${id}-title">Duas [[resistor|resistências]] em [[series]] ou em [[parallel]]</title>
+      <desc id="${id}-desc">Uma pilha alimenta as [[resistor|resistências]] R1 e R2. Junto de cada uma aparecem o valor, a [[voltage]] e a [[current]]. Pontos animados mostram o que passa em cada ramo.</desc>
       <g data-topology="series">
         ${wire("M80 134 V50 H380 V340 H80 V134")}
         ${flowPath('data-flow="loop"', "M80 134 V50 H380 V340 H80 V134")}
@@ -54,17 +53,17 @@ const template = (id) => `
     </svg>
   </div>
   <div class="diagram-controls">
-    <div class="toggle-row sp-group" role="group" aria-label="Ligação das resistências">
-      ${toggle('data-pick="series"', "Em série")}
-      ${toggle('data-pick="parallel"', "Em paralelo")}
+    <div class="toggle-row sp-group" role="group" aria-label="Ligação das [[resistor|resistências]]">
+      ${toggle('data-pick="series"', "Em [[series]]")}
+      ${toggle('data-pick="parallel"', "Em [[parallel]]")}
     </div>
     <div class="readout">
-      <div class="r-label">Current total (I)</div>
+      <div class="r-label">[[current]] total · I</div>
       <div class="r-big" data-i></div>
       <div class="r-formula" data-formula></div>
     </div>
     <div class="control">
-      <label for="${id}-v">Voltage da pilha <output for="${id}-v" data-out="volts"></output></label>
+      <label for="${id}-v"><span>[[voltage]] da pilha</span> <output for="${id}-v" data-out="volts"></output></label>
       <input id="${id}-v" type="range" min="0" max="12" step="0.5" data-v>
     </div>
     ${["r1", "r2"].map((name) => `
@@ -78,14 +77,14 @@ const template = (id) => `
     </div>
     <table class="sp-table">
       <caption>As mesmas peças, ligadas das duas formas</caption>
-      <tr><th scope="col"></th><th scope="col" data-col="series">Série</th><th scope="col" data-col="parallel">Paralelo</th></tr>
+      <tr><th scope="col"></th><th scope="col" data-col="series">[[series]]</th><th scope="col" data-col="parallel">[[parallel]]</th></tr>
       <tr><th scope="row">R total</th><td data-col="series" data-cell="series-r"></td><td data-col="parallel" data-cell="parallel-r"></td></tr>
       <tr><th scope="row">I total</th><td data-col="series" data-cell="series-i"></td><td data-col="parallel" data-cell="parallel-i"></td></tr>
     </table>
     <div class="diag-note" data-note></div>
     <div class="sr-only" aria-live="polite" data-live></div>
   </div>
-</div>`;
+</div>`);
 
 /* Tensões em V, correntes em mA e resistências em Ω. req = null quando não há caminho. */
 function solve({ volts: v, r1, r2, open }, topology) {
@@ -108,19 +107,19 @@ export const mount = defineDiagram("series-parallel", (element, { id, on, announ
   const flows = Object.fromEntries(all("[data-flow]").map((path) => [path.dataset.flow, flow(path)]));
 
   function explain(result) {
-    if (state.volts === 0) return `Sem ${VOLTAGE} não passa ${CURRENT} em nenhuma das ligações.`;
+    if (state.volts === 0) return "Sem [[voltage]] não passa [[current]] em nenhuma das ligações.";
     if (state.topology === "series") {
-      if (state.open) return `R2 saiu e a malha abriu: em ${SERIES} há um só caminho, por isso R1 também fica sem ${CURRENT}. É o que acontece com um mau contacto num cabo.`;
-      if (state.r1 === state.r2) return `Em ${SERIES} a ${CURRENT} é a mesma nas duas. Com valores iguais, cada resistência fica com metade da ${VOLTAGE}.`;
-      return `Em ${SERIES} a ${CURRENT} é a mesma nas duas (${milliamps(result.total)}). A ${VOLTAGE} divide-se: ${volts(result.r1.v)} + ${volts(result.r2.v)} = ${volts(state.volts)}, e a maior resistência fica com a maior parte.`;
+      if (state.open) return "R2 saiu e a [[loop]] abriu: em [[series]] há um só caminho, por isso R1 também fica sem [[current]]. É o que acontece com um mau contacto num cabo.";
+      if (state.r1 === state.r2) return "Em [[series]] a [[current]] é a mesma nas duas. Com valores iguais, cada [[resistor]] fica com metade da [[voltage]].";
+      return `Em [[series]] a [[current]] é a mesma nas duas (${milliamps(result.total)}). A [[voltage]] divide-se: ${volts(result.r1.v)} + ${volts(result.r2.v)} = ${volts(state.volts)}, e a de valor maior fica com a maior parte.`;
     }
-    if (state.open) return `R2 saiu, mas R1 continua ligada aos ${volts(state.volts)}: em ${PARALLEL} cada ramo é independente. Só a ${CURRENT} total diminuiu.`;
-    if (result.total > HIGH_MA) return `${milliamps(result.total)} no total: cada ramo novo em ${PARALLEL} pede mais ${CURRENT} à fonte. Uma pilha de 9 V esgota-se depressa assim.`;
-    return `Em ${PARALLEL} a ${VOLTAGE} é a mesma nas duas (${volts(state.volts)}). A ${CURRENT} divide-se: ${milliamps(result.r1.i)} + ${milliamps(result.r2.i)}. A ${TOTAL} é menor do que a mais pequena das duas.`;
+    if (state.open) return `R2 saiu, mas R1 continua ligada aos ${volts(state.volts)}: em [[parallel]] cada ramo é independente. Só a [[current]] total diminuiu.`;
+    if (result.total > HIGH_MA) return `${milliamps(result.total)} no total: cada ramo novo em [[parallel]] pede mais [[current]] à pilha. Uma de 9 V esgota-se depressa assim.`;
+    return `Em [[parallel]] a [[voltage]] é a mesma nas duas (${volts(state.volts)}). A [[current]] divide-se: ${milliamps(result.r1.i)} + ${milliamps(result.r2.i)}. A [[total-resistance]] é menor do que a mais pequena das duas.`;
   }
 
   function formula({ req }) {
-    if (req === null) return "Malha aberta → I = 0 mA";
+    if (req === null) return plain("[[open-circuit]] → I = 0 mA");
     if (state.open) return `R total = R1 = ${ohms(req)}`;
     return state.topology === "series"
       ? `R total = R1 + R2 = ${ohms(state.r1)} + ${ohms(state.r2)} = ${ohms(req)}`
@@ -169,14 +168,14 @@ export const mount = defineDiagram("series-parallel", (element, { id, on, announ
     $("[data-svg-req]").textContent = req(result.req);
     $("[data-i]").textContent = total;
     $("[data-formula]").textContent = keepUnits(formula(result));
-    $("[data-note]").innerHTML = keepUnits(explain(result)); // texto fixo deste módulo e números formatados
+    $("[data-note]").innerHTML = keepUnits(rich(explain(result))); // texto fixo deste módulo e números formatados
     $("[data-note]").classList.toggle("warn", result.total > HIGH_MA);
 
     flows.loop.speed = flowSpeed(results.series.total);
     flows.total.speed = flowSpeed(results.parallel.total);
     flows.r1.speed = flowSpeed(results.parallel.r1.i);
     flows.r2.speed = flowSpeed(results.parallel.r2.i);
-    if (!silent) announce(`${state.topology === "series" ? "Em série" : "Em paralelo"}. Current total: ${total.replace("mA", "miliamperes")}. ${$("[data-note]").textContent}`);
+    if (!silent) announce(plain(`Em [[${state.topology}]]. [[current]] total: ${total.replace("mA", "miliamperes")}. ${$("[data-note]").textContent}`));
   }
 
   const set = (changes) => { Object.assign(state, changes); update(); };

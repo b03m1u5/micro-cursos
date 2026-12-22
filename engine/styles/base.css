@@ -31,8 +31,9 @@ h1:focus, h2:focus { outline: none; }
 .pill.soon { color: var(--ink-3); border-style: dashed; }
 .pill.synth { color: var(--accent-ink); border-color: currentColor; }
 
-/* Termos técnicos em inglês: abrem a entrada do glossário */
-.term { font: 500 .9em/1 var(--mono); background: transparent; color: var(--accent-ink); padding: 0; border: 0; cursor: pointer; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--accent-ink) 40%, transparent); text-underline-offset: 3px; }
+/* Termos técnicos, "português (English)": abrem a entrada do glossário */
+.term { color: var(--accent-ink); font-weight: 500; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--accent-ink) 40%, transparent); text-underline-offset: 3px; }
+.term-en { font: 400 .84em/1 var(--mono); }
 .term:hover { background: var(--accent-soft); }
 
 @media (max-width: 520px) { .btn .label-long { display: none; } }

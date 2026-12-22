@@ -1,5 +1,6 @@
 /* Diagrama "pot-taper": potenciómetro como divisor de tensão, com curvas linear (B) e áudio (A) (Lição 6). */
-import { choice, clamp, createMount, feedback, ground, line, readout, slider, soundAndReset, stage, term } from "./lib/diagram-kit.js";
+import { choice, clamp, createMount, feedback, ground, line, readout, slider, soundAndReset, stage } from "./lib/diagram-kit.js";
+import { labels, svgText } from "./lib/terms.js";
 
 const DEFAULTS = { rotation: 50, vin: 5, taper: "B" };
 const POT_OHMS = 10000;
@@ -8,16 +9,15 @@ const CURVES = { B: (x) => x, A: (x) => (AUDIO_BASE ** x - 1) / (AUDIO_BASE - 1)
 const PLOT = { x: 320, y: 40, w: 260, h: 220 };
 const POT = { x: 115, top: 90, bottom: 270 };
 
-const VOLTAGE = term("voltage", "Voltage"), LINEAR = term("linear-taper", "Linear Taper"), AUDIO = term("audio-taper", "Audio Taper");
-
 const plotPoint = (x, y) => [PLOT.x + PLOT.w * x, PLOT.y + PLOT.h * (1 - y)];
 const curvePath = (taper) => line(Array.from({ length: 51 }, (_, i) => plotPoint(i / 50, CURVES[taper](i / 50))));
 
 const template = ({ id, offerSound }) => `
 <div class="diagram-grid">
   ${stage(id, {
-    title: "Potenciómetro como divisor de tensão, com as curvas linear e áudio",
-    desc: "À esquerda, um potenciómetro entre Vin e a massa: o cursor divide-o em R1 e R2 e entrega Vout. À direita, um gráfico de Vout em função da rotação para as curvas B e A, e uma barra com o volume percebido.",
+    title: "[[potentiometer]] como [[voltage-divider]], com as duas curvas",
+    desc: "À esquerda, um [[potentiometer]] entre Vin e a [[ground]]: o [[wiper]] divide-o em R1 e R2 e entrega Vout. À direita, um gráfico de Vout em função da rotação para as curvas B e A, e uma barra com o volume percebido.",
+    height: 430,
   }, `
     <text class="dk-v" data-svg-vin x="${POT.x}" y="34" text-anchor="middle"></text>
     <path class="dk-w" d="M${POT.x} 46 V${POT.top} M${POT.x} ${POT.bottom} V320"/>${ground(POT.x, 320)}
@@ -34,18 +34,19 @@ const template = ({ id, offerSound }) => `
       <text class="dk-v" data-svg-rotation x="34" y="7"></text>
     </g>
     <path class="dk-grid" d="M${PLOT.x} 150 H580 M450 40 V260"/><path class="dk-axis" d="M${PLOT.x} 40 V260 H580"/>
-    <text x="${PLOT.x}" y="28">Vout / Vin</text><text x="450" y="282" text-anchor="middle">rotação do cursor</text>
+    <text x="${PLOT.x}" y="28">Vout / Vin</text><text x="450" y="282" text-anchor="middle">Rotação do [[wiper]]</text>
     <path data-curve="B" d="${curvePath("B")}" fill="none"/><path data-curve="A" d="${curvePath("A")}" fill="none"/>
-    <text x="334" y="112">B · linear</text><text x="578" y="246" text-anchor="end">A · áudio</text>
+    <text x="425" y="146">B</text><text x="556" y="212">A</text>
+    ${svgText(20, 396, "B · [[linear-taper]]")}${svgText(20, 419, "A · [[audio-taper]]")}
     <path class="dk-guide" data-svg-guide/><circle data-svg-point r="6.5" style="fill:var(--accent)"/>
     <text x="${PLOT.x}" y="314">Volume percebido</text>
     <rect x="${PLOT.x}" y="324" width="260" height="14" style="fill:var(--surface-2)"/><rect data-svg-loudness x="${PLOT.x}" y="324" height="14" style="fill:var(--accent)"/>
     <text class="dk-v" data-svg-loud x="${PLOT.x}" y="364"></text>`)}
   <div class="diagram-controls">
-    ${readout("Vout no cursor")}
-    ${choice(id, "taper", "Curva do potenciómetro", { B: "B · Linear Taper", A: "A · Audio Taper" })}
-    ${slider(id, "rotation", { label: "Rotação do cursor", min: 0, max: 100, step: 1, hint: "0% = massa · 100% = Vin" })}
-    ${slider(id, "vin", { label: "Voltage de entrada (Vin)", min: 0, max: 12, step: 0.5, hint: "0–12 V · CV típico = 5 V" })}
+    ${readout("Vout no [[wiper]]")}
+    ${choice(id, "taper", "Curva do [[potentiometer]]", { B: "B · [[linear-taper]]", A: "A · [[audio-taper]]" })}
+    ${slider(id, "rotation", { label: "Rotação do [[wiper]]", min: 0, max: 100, step: 1, hint: "0% = [[ground]] · 100% = Vin" })}
+    ${slider(id, "vin", { label: "[[voltage]] de entrada · Vin", min: 0, max: 12, step: 0.5, hint: "0–12 V · [[control-voltage]] típica = 5 V" })}
     <div class="toggle-row">${soundAndReset(offerSound)}</div>
     ${feedback}
   </div>
@@ -53,7 +54,7 @@ const template = ({ id, offerSound }) => `
 
 export const mount = createMount("pot-taper", (kit) => {
   const { element, format, on, $ } = kit;
-  element.innerHTML = template(kit); // só texto fixo deste módulo
+  element.innerHTML = labels(template(kit)); // só texto fixo deste módulo
   const state = { ...DEFAULTS };
 
   const sound = kit.createSound((context, output) => {
@@ -65,11 +66,11 @@ export const mount = createMount("pot-taper", (kit) => {
   });
 
   function explain(fraction, loudness) {
-    if (state.vin === 0) return `Sem ${VOLTAGE} de entrada não há nada para dividir: Vout é 0 V em qualquer posição.`;
-    if (state.rotation === 0) return `O cursor está encostado à massa: R2 = 0 Ω, Vout = 0 V e silêncio.`;
-    if (state.rotation === 100) return `O cursor está encostado a Vin: Vout = Vin. As duas curvas coincidem no fim do curso.`;
-    if (state.taper === "B") return `${LINEAR}: ${state.rotation}% de rotação dá ${state.rotation}% da ${VOLTAGE}. É o ideal para CV, mas num volume o ouvido já percebe cerca de ${format.number(loudness * 100)}%.`;
-    return `${AUDIO}: ${state.rotation}% de rotação dá só ${format.number(fraction * 100, 1)}% da ${VOLTAGE}. O ouvido percebe cerca de ${format.number(loudness * 100)}%, e o volume sobe de forma gradual.`;
+    if (state.vin === 0) return "Sem [[voltage]] de entrada não há nada para dividir: Vout é 0 V em qualquer posição.";
+    if (state.rotation === 0) return "O [[wiper]] está encostado à [[ground]]: R2 = 0 Ω, Vout = 0 V e silêncio.";
+    if (state.rotation === 100) return "O [[wiper]] está encostado a Vin: Vout = Vin. As duas curvas coincidem no fim do curso.";
+    if (state.taper === "B") return `[[linear-taper]]: ${state.rotation}% de rotação dá ${state.rotation}% da [[voltage]]. É o ideal para uma [[control-voltage]], mas num volume o ouvido já percebe cerca de ${format.number(loudness * 100)}%.`;
+    return `[[audio-taper]]: ${state.rotation}% de rotação dá só ${format.number(fraction * 100, 1)}% da [[voltage]]. O ouvido percebe cerca de ${format.number(loudness * 100)}%, e o volume sobe de forma gradual.`;
   }
 
   function update({ announce = true } = {}) {

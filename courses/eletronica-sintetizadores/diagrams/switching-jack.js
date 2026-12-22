@@ -1,15 +1,16 @@
 /* Diagrama "switching-jack": SPDT, SPST, botão momentâneo e jack com normalização numa voz semi-modular (Lição 8). */
-import { choice, createMount, feedback, line, readout, soundAndReset, stage, term, toggle } from "./lib/diagram-kit.js";
+import { choice, createMount, feedback, line, readout, soundAndReset, stage, toggle } from "./lib/diagram-kit.js";
+import { labels, svgText } from "./lib/terms.js";
 
 const DEFAULTS = { wave: "saw", plugged: false, external: true, closed: true, killed: false };
 const SCOPE = { x: 425, y: 236, w: 160, h: 100, period: 40 };
 const PERIOD_SECONDS = 0.8; // só para o desenho: uma forma de onda lenta que se consegue ver
-const JACK = term("switching-jack", "Switching Jack"), NORMALLED = term("normalled", "Normalled");
+const SHIFT = 52; // espaço para os nomes por cima das peças
 
 /* Cada sinal: nome para o aluno, desenho de um período (x de 0 a 1, y de −1 a 1) e nota do som. */
 const SIGNALS = {
-  saw: { name: "Serra interna", shape: [[0, -1], [1, 1], [1, -1]], type: "sawtooth", frequency: 110 },
-  square: { name: "Quadrada", shape: [[0, 1], [0.5, 1], [0.5, -1], [1, -1], [1, 1]], type: "square", frequency: 110 },
+  saw: { name: "Onda em dente de serra (Sawtooth Wave)", shape: [[0, -1], [1, 1], [1, -1]], type: "sawtooth", frequency: 110 },
+  square: { name: "Onda quadrada (Square Wave)", shape: [[0, 1], [0.5, 1], [0.5, -1], [1, -1], [1, 1]], type: "square", frequency: 110 },
   external: { name: "Sinal externo", shape: [[0, -1], [0.5, 1], [1, -1]], type: "triangle", frequency: 220 },
 };
 const wavePath = (signal) => {
@@ -21,22 +22,25 @@ const wavePath = (signal) => {
 const node = (x, y) => `<circle class="dk-node" cx="${x}" cy="${y}" r="4.5"/>`;
 
 const template = ({ id, offerSound }) => `
-<div class="diagram-grid">
+<style>.sj .r-big { font-size: 21px; line-height: 1.3; letter-spacing: 0; min-height: 2.6em; }</style>
+<div class="diagram-grid sj">
   ${stage(id, {
-    title: "Caminho do sinal com SPDT, switching jack, SPST e botão momentâneo",
-    desc: "Um VCO interno passa por um SPDT que escolhe a forma de onda, pelo contacto normal de um switching jack, por um SPST e por um botão momentâneo até à saída. Ao inserir a ficha, o contacto normal abre e entra o sinal do cabo.",
+    title: "Caminho do sinal com [[spdt]], [[switching-jack]], [[spst]] e [[kill-switch]]",
+    desc: "Um [[vco]] interno passa por um [[spdt]] que escolhe a forma de onda (Waveform), pelo [[normal-contact]] de um [[switching-jack]], por um [[spst]] e por um [[kill-switch]] até à saída. Ao inserir a ficha, o [[normal-contact]] abre e entra o sinal do cabo.",
+    height: 402 + SHIFT,
   }, `
     <defs><clipPath id="${id}-scope"><rect x="${SCOPE.x}" y="${SCOPE.y}" width="${SCOPE.w}" height="${SCOPE.h}"/></clipPath></defs>
-    <rect class="dk-box" x="12" y="60" width="86" height="100"/><text x="55" y="48" text-anchor="middle">VCO interno</text>
+    <g transform="translate(0 ${SHIFT})">
+    <rect class="dk-box" x="12" y="60" width="86" height="100"/>${svgText(55, 48, "[[vco]]", { max: 11, up: true, attributes: 'text-anchor="middle"' })}
     <path d="M30 95 l14 -14 v14 l14 -14 v14 l14 -14 v14" fill="none" stroke-width="2" style="stroke:var(--ink)"/>
     <path d="M30 139 v-14 h10 v14 h10 v-14 h10 v14 h10 v-14" fill="none" stroke-width="2" style="stroke:var(--ink)"/>
     <path class="dk-w" data-svg-from="saw" d="M98 85 H132"/><path class="dk-w" data-svg-from="square" d="M98 135 H132"/>
     <line class="dk-w" data-svg-spdt x1="186" y1="110" x2="134"/>${node(132, 85)}${node(132, 135)}${node(186, 110)}
-    <text x="160" y="66" text-anchor="middle">SPDT</text>
+    ${svgText(164, 66, "[[spdt]]", { max: 13, up: true, attributes: 'text-anchor="middle"' })}
 
     <path class="dk-w" data-svg-normal d="M186 110 H268"/>
     <rect x="236" y="74" width="142" height="92" fill="none" stroke-width="1.5" stroke-dasharray="5 4" style="stroke:var(--ink-3)"/>
-    <text x="307" y="48" text-anchor="middle">Switching</text><text x="307" y="66" text-anchor="middle">Jack</text>
+    ${svgText(307, 66, "[[switching-jack]]", { max: 16, up: true, attributes: 'text-anchor="middle"' })}
     <g data-svg-jack style="cursor:pointer">
       <rect x="236" y="74" width="142" height="200" fill="transparent"/>
       <g class="dk-lever" data-svg-plug>
@@ -52,20 +56,21 @@ const template = ({ id, offerSound }) => `
 
     <path class="dk-w" data-svg-after="jack" d="M350 110 H410"/>
     <line class="dk-w dk-lever" data-svg-spst x1="410" y1="110" x2="456" y2="110" style="transform-origin:410px 110px"/>${node(410, 110)}${node(456, 110)}
-    <text x="433" y="142" text-anchor="middle">SPST</text>
+    ${svgText(434, 142, "[[spst]]", { max: 11, attributes: 'text-anchor="middle"' })}
     <path class="dk-w" data-svg-after="spst" d="M456 110 H500"/>
     <g class="dk-lever" data-svg-kill><path class="dk-w" data-svg-after="spst" d="M498 110 H548"/><path class="dk-w" d="M523 110 V84 M510 84 H536"/></g>
     ${node(500, 110)}${node(546, 110)}
-    <text x="523" y="66" text-anchor="middle">Kill</text>
+    ${svgText(523, 72, "[[kill-switch]]", { max: 8, up: true, attributes: 'text-anchor="middle"' })}
     <path class="dk-w" data-svg-after="kill" d="M546 110 H575 V${SCOPE.y}"/>
     <rect class="dk-box" x="${SCOPE.x}" y="${SCOPE.y}" width="${SCOPE.w}" height="${SCOPE.h}"/>
     <g clip-path="url(#${id}-scope)"><path data-svg-wave fill="none" stroke-width="3" style="stroke:var(--accent)"/></g>
-    <text x="${SCOPE.x}" y="${SCOPE.y - 10}">Saída</text><text class="dk-v" data-svg-out x="505" y="362" text-anchor="middle"></text>`)}
+    <text x="${SCOPE.x}" y="${SCOPE.y - 10}">Saída</text><g data-svg-out></g>
+    </g>`)}
   <div class="diagram-controls">
     ${readout("O que chega à saída")}
     <div class="toggle-row">${toggle("plug")}${toggle("external")}</div>
-    ${choice(id, "wave", "SPDT: escolhe uma de duas ondas", { saw: "Serra", square: "Quadrada" })}
-    <div class="dk-group"><span class="dk-name">SPST e botão momentâneo</span>${toggle("spst")}${toggle("kill")}</div>
+    ${choice(id, "wave", "[[spdt]]: escolhe uma de duas ondas", { saw: SIGNALS.saw.name, square: SIGNALS.square.name })}
+    <div class="dk-group"><span class="dk-name">[[spst]] e [[kill-switch]]</span>${toggle("spst")}${toggle("kill")}</div>
     <div class="toggle-row">${soundAndReset(offerSound)}</div>
     ${feedback}
   </div>
@@ -73,7 +78,7 @@ const template = ({ id, offerSound }) => `
 
 export const mount = createMount("switching-jack", (kit) => {
   const { element, on, $ } = kit;
-  element.innerHTML = template(kit); // só texto fixo deste módulo
+  element.innerHTML = labels(template(kit)); // só texto fixo deste módulo
   const state = { ...DEFAULTS };
   let phase = 0;
 
@@ -105,11 +110,11 @@ export const mount = createMount("switching-jack", (kit) => {
   });
 
   function explain() {
-    if (state.killed) return `Botão momentâneo: só atua enquanto carregas nele. Este é normalmente fechado e corta o sinal. Larga-o e o som volta.`;
-    if (!state.closed) return `O ${term("spst", "SPST")} está aberto: é um ${term("open-circuit", "Open Circuit")}. Fica assim até o voltares a fechar, ao contrário do botão momentâneo.`;
-    if (state.plugged && !state.external) return `A ficha está no jack, mas a outra ponta do ${term("patch-cable", "Patch Cable")} está solta. O contacto normal abriu na mesma, por isso não chega nem o sinal interno nem o externo.`;
-    if (state.plugged) return `A ficha empurrou a mola do ${JACK} e abriu o contacto normal. O VCO interno ficou desligado, e agora manda o sinal do cabo.`;
-    return `Sem ficha, o contacto normal está fechado: o VCO interno está ${NORMALLED} à entrada e há som sem nenhum cabo.`;
+    if (state.killed) return "O [[kill-switch]] é um [[momentary-switch]]: só atua enquanto carregas nele. Este é normalmente fechado (NC) e corta o sinal. Larga-o e o som volta.";
+    if (!state.closed) return "O [[spst]] está aberto: é um [[open-circuit]]. Fica assim até o voltares a fechar, ao contrário do [[kill-switch]].";
+    if (state.plugged && !state.external) return "A ficha está no jack, mas a outra ponta do [[patch-cable]] está solta. O [[normal-contact]] abriu na mesma, por isso não chega nem o sinal interno nem o externo.";
+    if (state.plugged) return "A ficha empurrou a mola do [[switching-jack]] e abriu o [[normal-contact]]. O [[vco]] interno ficou desligado, e agora manda o sinal do cabo.";
+    return "Sem ficha, o [[normal-contact]] está fechado: o [[vco]] interno está [[normalled]] à entrada e há som sem nenhum cabo.";
   }
 
   function update({ announce = true } = {}) {
@@ -118,12 +123,12 @@ export const mount = createMount("switching-jack", (kit) => {
     const live = (selector, active) => { for (const wire of element.querySelectorAll(selector)) wire.classList.toggle("live", Boolean(active)); };
 
     kit.text("[data-main]", name);
-    kit.formula(state.plugged ? "Ficha inserida → contacto normal aberto" : "Sem ficha → contacto normal fechado");
+    kit.formula(state.plugged ? "Ficha inserida → [[normal-contact]] aberto" : "Sem ficha → [[normal-contact]] fechado");
     kit.toggle("[data-plug]", state.plugged, state.plugged ? "Cabo no jack" : "Sem cabo no jack");
     kit.toggle("[data-external]", state.external, state.external ? "Outra ponta: ligada" : "Outra ponta: solta");
     kit.pick("wave", state.wave);
-    kit.toggle("[data-spst]", state.closed, state.closed ? "SPST fechado" : "SPST aberto");
-    kit.toggle("[data-kill]", state.killed, state.killed ? "Kill: a cortar" : "Kill: manter premido");
+    kit.toggle("[data-spst]", state.closed, state.closed ? "[[spst]]: fechado" : "[[spst]]: aberto");
+    kit.toggle("[data-kill]", state.killed, state.killed ? "[[kill-switch]]: a cortar" : "[[kill-switch]]: manter premido");
 
     kit.attr("[data-svg-spdt]", { y2: state.wave === "saw" ? 85 : 135 });
     live('[data-svg-from="saw"]', state.wave === "saw");
@@ -140,7 +145,7 @@ export const mount = createMount("switching-jack", (kit) => {
     $("[data-svg-spst]").style.transform = state.closed ? "" : "rotate(-28deg)";
     $("[data-svg-kill]").style.transform = state.killed ? "translateY(12px)" : "";
     kit.attr("[data-svg-wave]", { d: wavePath(signal) });
-    kit.text("[data-svg-out]", name);
+    $("[data-svg-out]").innerHTML = svgText(505, 358, name, { max: 15, attributes: 'text-anchor="middle"' });
 
     const note = kit.note(explain());
     if (announce) kit.announce(`À saída: ${name}. ${note}`);

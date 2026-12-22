@@ -5,11 +5,11 @@
   "blocks": {
     "mentalModel": {
       "title": "Modelo mental",
-      "analogy": "Pensa no saco de uma gaita de foles. Sopras por um tubo estreito e o saco vai enchendo: depressa no início, quando está vazio, e cada vez mais devagar à medida que a pressão lá dentro se aproxima da tua. Se parares de soprar, o ar guardado ainda mantém a nota durante um momento. Um [[capacitor]] é esse saco, e a [[resistance]] por onde passa a [[current]] é o tubo. Um saco maior ou um tubo mais estreito demoram mais a encher. É por isso que R e C, juntos, medem **tempo**.",
+      "analogy": "Pensa no saco de uma gaita de foles. Sopras por um tubo estreito e o saco vai enchendo: depressa no início, quando está vazio, e cada vez mais devagar à medida que a pressão lá dentro se aproxima da tua. Se parares de soprar, o ar guardado ainda mantém a nota durante um momento. Um [[capacitor]] é esse saco, e a [[resistor]] por onde passa a [[current]] é o tubo. Um saco maior ou um tubo mais estreito demoram mais a encher. É por isso que R e C, juntos, medem **tempo**.",
       "terms": [
-        { "term": "capacitor", "text": "Guarda carga entre duas placas. A sua [[voltage]] não salta: sobe e desce aos poucos." },
+        { "term": "capacitor", "text": "Guarda [[charge]] entre duas placas. A sua [[voltage]] não salta: sobe e desce aos poucos." },
         { "term": "rc-time-constant", "text": "O tempo para percorrer 63% do caminho. Ao fim de 5 τ, a curva está praticamente completa (99%)." },
-        { "term": "low-pass-filter", "text": "O mesmo par R e C visto como filtro: deixa passar o que é lento (graves) e alisa o que é rápido (agudos)." }
+        { "term": "low-pass-filter", "text": "O mesmo par R e C, visto de outra maneira: deixa passar o que é lento (graves) e alisa o que é rápido (agudos)." }
       ]
     },
     "applications": {
@@ -18,31 +18,31 @@
       "items": [
         {
           "icon": "icons/envelope.svg",
-          "title": "O ataque e a cauda de um [[envelope]]",
+          "title": "O início e a cauda de uma [[envelope]]",
           "text": "Quando carregas numa tecla, um [[gate]] começa a carregar um [[capacitor]] através do botão de [[attack]]. Quando a largas, ele descarrega através do botão de [[release]]. Rodar esses botões é mudar o R de τ = R × C. A curva resultante abre e fecha o [[vca]], e é isso que dá forma à nota."
         },
         {
           "icon": "icons/chip.svg",
-          "title": "O condensador de 100 nF ao lado de cada chip",
-          "text": "Nas placas de pedais e módulos há um pequeno [[capacitor]] encostado à alimentação de cada circuito integrado. Chama-se [[decoupling]]: é uma reserva local que responde aos picos rápidos de [[current]] e impede que o ruído de um chip chegue aos outros pela alimentação."
+          "title": "O [[capacitor]] de 100 nF ao lado de cada chip",
+          "text": "Nas placas de pedais e módulos há um pequeno [[capacitor]] encostado à alimentação de cada [[integrated-circuit]]. Chama-se [[decoupling]]: é uma reserva local que responde aos picos rápidos de [[current]] e impede que o [[noise]] de um chip chegue aos outros pela alimentação."
         }
       ]
     },
     "diagram": {
-      "title": "Carga e descarga de um condensador",
+      "title": "Um condensador (Capacitor) a encher e a esvaziar",
       "shortTitle": "Diagrama",
       "intro": "Liga e desliga o [[gate]] e vê o [[capacitor]] a encher e a esvaziar. Muda R e C: a forma da curva é sempre a mesma, só muda o tempo que demora. Arrasta o instante t para leres qualquer ponto.",
-      "caption": "fc é a [[cutoff-frequency]] deste par R e C usado como [[low-pass-filter]]: fc = 1 / (2π × R × C). Curvas mais lentas dão um corte mais grave. Simplificação: a fonte e o condensador são ideais. O som é opcional e começa sempre desligado.",
-      "fallback": "um [[gate]] de 5 V que carrega um [[capacitor]] através de uma resistência, com o gráfico da [[voltage]] ao longo de 3 s. A curva sobe depressa no início e abranda perto dos 5 V. Com R = 100 kΩ e C = 4,7 µF, τ = 470 ms: nesse instante o condensador está a 3,16 V (63%), e ao fim de 5 τ (2,35 s) está praticamente cheio. Ao desligar o gate, a curva desce da mesma maneira: ao fim de 1 τ restam 37%. Fórmula: τ = R × C."
+      "caption": "fc é a [[cutoff-frequency]] deste par R e C usado como [[low-pass-filter]]: fc = 1 / (2π × R × C). Curvas mais lentas dão um corte mais grave. Simplificação: os componentes são ideais. O som é opcional e começa sempre desligado.",
+      "fallback": "um [[gate]] de 5 V que carrega um [[capacitor]] através de uma [[resistor]], com o gráfico da [[voltage]] ao longo de 3 s. A curva sobe depressa no início e abranda perto dos 5 V. Com R = 100 kΩ e C = 4,7 µF, τ = 470 ms: nesse instante o [[capacitor]] está a 3,16 V (63%), e ao fim de 5 τ (2,35 s) está praticamente cheio. Ao desligar o gate, a curva desce da mesma maneira: ao fim de 1 τ restam 37%. Fórmula: τ = R × C."
     },
     "check": {
       "title": "Verificação prática",
       "shortTitle": "Verificação",
-      "scenario": "Estás a modificar um [[envelope]] simples. A [[release]] usa R = 100 kΩ e C = 1 µF, e as notas acabam depressa demais para um som de pad. Queres uma constante de tempo dez vezes maior. Qual é o τ atual, que duas mudanças simples chegam ao que queres, e quanto tempo demora então a nota a desaparecer quase por completo?",
+      "scenario": "Estás a modificar uma [[envelope]] simples. A [[release]] usa R = 100 kΩ e C = 1 µF, e as notas acabam depressa demais para um som de pad. Queres uma [[rc-time-constant]] dez vezes maior. Qual é o τ atual, que duas mudanças simples chegam ao que queres, e quanto tempo demora então a nota a desaparecer quase por completo?",
       "answer": [
         "Agora: τ = 100 kΩ × 1 µF = **0,1 s** (100 ms). Dez vezes mais é **1 s**.",
-        "Podes trocar o [[capacitor]] por um de **10 µF** e manter R, ou trocar a resistência por uma de **1 MΩ** e manter C. O produto R × C é o mesmo: 100 kΩ × 10 µF = 1 MΩ × 1 µF = 1 s.",
-        "A nota fica praticamente apagada ao fim de 5 τ, ou seja, **cerca de 5 s**. Atenção: um condensador de 10 µF costuma ser um [[electrolytic-capacitor]] e tem [[polarity]]. O terminal negativo fica do lado da [[ground]]."
+        "Podes trocar o [[capacitor]] por um de **10 µF** e manter R, ou trocar a [[resistor]] por uma de **1 MΩ** e manter C. O produto R × C é o mesmo: 100 kΩ × 10 µF = 1 MΩ × 1 µF = 1 s.",
+        "A nota fica praticamente apagada ao fim de 5 τ, ou seja, **cerca de 5 s**. Atenção: um [[capacitor]] de 10 µF costuma ser do tipo [[electrolytic-capacitor]] e tem [[polarity]]. O terminal negativo fica do lado da [[ground]]."
       ]
     }
   }

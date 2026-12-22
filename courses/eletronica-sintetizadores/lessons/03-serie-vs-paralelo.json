@@ -6,13 +6,13 @@
     "mentalModel": {
       "title": "Modelo mental",
       "analogy": [
-        "Pensa na tua cadeia de pedais. Guitarra, fuzz, delay, amplificador: um a seguir ao outro, com um só caminho. Se um cabo falhar a meio, cala-se tudo. Isso é [[series]]. A mesma [[current]] atravessa todos os componentes, e a [[voltage]] reparte-se entre eles.",
-        "Agora pensa na régua de tomadas que alimenta esses pedais. Cada um tem a sua ligação direta à fonte. Desligas um e os outros continuam. Isso é [[parallel]]. Todos recebem a mesma [[voltage]], e a [[current]] de cada ramo soma-se na fonte. Mais caminhos quer dizer menos [[resistance]] no total. O extremo é um fio direto de um polo ao outro: um [[short-circuit]]."
+        "Pensa na tua cadeia de pedais. Guitarra, fuzz, delay, [[amplifier]]: um a seguir ao outro, com um só caminho. Se um cabo falhar a meio, cala-se tudo. Isso é [[series]]. A mesma [[current]] atravessa todos os componentes, e a [[voltage]] reparte-se entre eles.",
+        "Agora pensa na régua de tomadas que alimenta esses pedais. Cada um tem a sua ligação direta à [[power-supply]]. Desligas um e os outros continuam. Isso é [[parallel]]. Todos recebem a mesma [[voltage]], e a [[current]] de cada ramo soma-se à dos outros. Mais caminhos quer dizer menos [[resistance]] no total. O extremo é um fio direto de um polo ao outro: um [[short-circuit]]."
       ],
       "terms": [
         { "term": "series", "text": "Um só caminho. A [[current]] é igual em todos e a [[voltage]] divide-se. R total = R1 + R2." },
         { "term": "parallel", "text": "Vários caminhos lado a lado. A [[voltage]] é igual em todos e a [[current]] divide-se." },
-        { "term": "total-resistance", "text": "A resistência única que faria o mesmo efeito. Em [[parallel]]: (R1 × R2) / (R1 + R2), sempre menor do que a mais pequena." }
+        { "term": "total-resistance", "text": "O valor único que faria o mesmo efeito. Em [[parallel]]: (R1 × R2) / (R1 + R2), sempre menor do que a mais pequena." }
       ]
     },
     "applications": {
@@ -21,31 +21,31 @@
       "items": [
         {
           "icon": "icons/mixer.svg",
-          "title": "O [[passive-mixer]]: resistências que juntam sinais",
-          "text": "Se ligares duas saídas diretamente uma à outra, cada uma tenta impor a sua [[voltage]] e a [[current]] entre elas pode ser alta. Um [[passive-mixer]] põe uma resistência, por exemplo 10 kΩ, em [[series]] com cada entrada. O preço é o volume: com duas entradas iguais, cada sinal chega à saída com metade da [[voltage]]."
+          "title": "O [[passive-mixer]]: resistências (Resistors) que juntam sinais",
+          "text": "Se ligares duas saídas diretamente uma à outra, cada uma tenta impor a sua [[voltage]] e a [[current]] entre elas pode ser alta. Um [[passive-mixer]] põe uma [[resistor]], por exemplo 10 kΩ, em [[series]] com cada entrada. O preço é o volume: com duas entradas iguais, cada sinal chega à saída com metade da [[voltage]]."
         },
         {
           "icon": "icons/multiple.svg",
-          "title": "O [[multiple]]: uma saída de [[control-voltage|CV]] para várias entradas",
-          "text": "As entradas ligadas a um [[multiple]] ficam em [[parallel]]. Duas entradas de 100 kΩ valem 50 kΩ, três valem 33 kΩ. Quanto menor for a [[total-resistance]], mais [[current]] sai da fonte e mais [[voltage]] se perde na sua [[output-impedance]]. Para um [[lfo]] não faz mal. Para a afinação de um [[vco]], faz."
+          "title": "O [[multiple]]: uma saída de [[control-voltage]] para várias entradas",
+          "text": "As entradas ligadas a um [[multiple]] ficam em [[parallel]]. Duas entradas de 100 kΩ valem 50 kΩ, três valem 33 kΩ. Quanto menor for a [[total-resistance]], mais [[current]] sai da origem do sinal e mais [[voltage]] se perde na sua [[output-impedance]]. Para um [[lfo]] não faz mal. Para a afinação de um [[vco]], faz."
         }
       ]
     },
     "diagram": {
       "title": "As mesmas peças, duas ligações",
       "shortTitle": "Diagrama",
-      "intro": "Alterna entre [[series]] e [[parallel]] sem mudar as resistências. O valor a azul junto de cada uma é o que as duas partilham. Depois desliga R2 e vê o que acontece a R1.",
-      "caption": "Simplificação: a pilha é ideal e mantém sempre a mesma tensão. Os pontos andam mais depressa quando a corrente é maior.",
-      "fallback": "uma pilha de 9 V com duas resistências, R1 = 1 kΩ e R2 = 2,2 kΩ. Em [[series]]: [[total-resistance]] de 3,2 kΩ e 2,81 mA nas duas, com 2,8 V em R1 e 6,2 V em R2. Em [[parallel]]: 688 Ω, 9 V nas duas, com 9,00 mA em R1 e 4,09 mA em R2, 13,1 mA no total. Se R2 se desligar, em [[series]] para tudo; em [[parallel]] R1 continua igual."
+      "intro": "Alterna entre [[series]] e [[parallel]] sem mudar as [[resistor|resistências]]. O valor a azul junto de cada uma é o que as duas partilham. Depois desliga R2 e vê o que acontece a R1.",
+      "caption": "Simplificação: a pilha é ideal e mantém sempre a mesma [[voltage]]. Os pontos andam mais depressa quando a [[current]] é maior.",
+      "fallback": "uma pilha de 9 V com duas [[resistor|resistências]], R1 = 1 kΩ e R2 = 2,2 kΩ. Em [[series]]: [[total-resistance]] de 3,2 kΩ e 2,81 mA nas duas, com 2,8 V em R1 e 6,2 V em R2. Em [[parallel]]: 688 Ω, 9 V nas duas, com 9,00 mA em R1 e 4,09 mA em R2, 13,1 mA no total. Se R2 se desligar, em [[series]] para tudo; em [[parallel]] R1 continua igual."
     },
     "check": {
       "title": "Verificação prática",
       "shortTitle": "Verificação",
-      "scenario": "O teu sequenciador envia 5 V para afinar um [[vco]]. A saída tem 1 kΩ de [[output-impedance]] e a entrada do [[vco]] tem 100 kΩ. Está tudo afinado. Ligas um segundo [[vco]] igual com um [[multiple]] passivo e os dois descem de tom. Porquê, e quanto? (Nestes módulos, 1 V corresponde a uma oitava, ou seja, um semitom são cerca de 83 mV.)",
+      "scenario": "O teu [[sequencer]] envia 5 V para afinar um [[vco]]. A saída tem 1 kΩ de [[output-impedance]] e a entrada do [[vco]] tem 100 kΩ. Está tudo afinado. Ligas um segundo [[vco]] igual com um [[multiple]] sem buffer e os dois descem de tom. Porquê, e quanto? (Nestes módulos, 1 V corresponde a uma oitava, ou seja, um semitom são cerca de 83 mV.)",
       "answer": [
         "Com um [[vco]], 1 kΩ e 100 kΩ estão em [[series]]. A entrada recebe 5 V × 100 / 101 = **4,95 V**, e foi assim que afinaste.",
         "Com dois, as entradas ficam em [[parallel]]: 100 kΩ e 100 kΩ valem 50 kΩ. Agora chegam 5 V × 50 / 51 = **4,90 V**. São menos 49 mV, **mais de meio semitom** abaixo, nos dois ao mesmo tempo.",
-        "Resolve-se com um [[multiple]] com buffer, que dá a cada [[vco]] uma saída própria. Para gates e [[lfo|LFOs]], o passivo chega bem."
+        "Resolve-se com um [[multiple]] com buffer, que dá a cada [[vco]] uma saída própria. Para [[gate|gates]] e para um [[lfo]], a versão sem buffer chega bem."
       ]
     }
   }

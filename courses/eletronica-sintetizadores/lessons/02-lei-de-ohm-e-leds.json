@@ -6,13 +6,13 @@
     "mentalModel": {
       "title": "Modelo mental",
       "analogy": [
-        "Pensa num orçamento. A fonte dá-te uma quantia fixa de [[voltage]] e o [[led]] cobra sempre o mesmo preço para acender: cerca de 2 V se for vermelho, cerca de 3,2 V se for azul ou branco. Esse preço é a [[forward-voltage]]. O que sobra tem de ser gasto noutro sítio, até ao último volt.",
-        "É aí que entra uma resistência em [[series|série]]. Ela fica com a [[voltage]] que sobra, e a [[ohms-law]] diz quanta [[current]] passa. O [[led]] não trava a [[current]] sozinho: sem a resistência, pequenos aumentos de [[voltage]] fazem a [[current]] disparar, e ele queima."
+        "Pensa num orçamento. A [[power-supply]] dá-te uma quantia fixa de [[voltage]] e o [[led]] cobra sempre o mesmo preço para acender: cerca de 2 V se for vermelho, cerca de 3,2 V se for azul ou branco. Esse preço é a [[forward-voltage]]. O que sobra tem de ser gasto noutro sítio, até ao último volt.",
+        "É aí que entra uma [[resistor]] em [[series]]. Ela fica com a [[voltage]] que sobra, e a [[ohms-law]] diz quanta [[current]] passa. O [[led]] não a trava sozinho: sem essa proteção, pequenos aumentos de [[voltage]] fazem a [[current]] disparar, e ele queima."
       ],
       "terms": [
         { "term": "ohms-law", "text": "V = I × R. Se souberes dois valores, tens o terceiro: I = V / R ou R = V / I." },
-        { "term": "forward-voltage", "text": "A [[voltage]] que o [[led]] gasta quando conduz. Muda com a cor e quase não muda com a [[current]]." },
-        { "term": "series-resistor", "text": "Fica com a [[voltage]] que sobra e fixa a [[current]]: R = (Vs − Vf) / I. Vs é a fonte e Vf é a [[forward-voltage]]." }
+        { "term": "forward-voltage", "text": "O que o [[led]] gasta quando conduz. Muda com a cor e quase não muda com a [[current]]." },
+        { "term": "series-resistor", "text": "Fica com a [[voltage]] que sobra e fixa a [[current]]: R = (Vs − Vf) / I. Vs é o que a [[power-supply]] dá e Vf é a [[forward-voltage]]." }
       ]
     },
     "applications": {
@@ -32,20 +32,20 @@
       ]
     },
     "diagram": {
-      "title": "O orçamento de tensão de um LED",
+      "title": "O orçamento de tensão (Voltage) de um LED",
       "shortTitle": "Diagrama",
-      "intro": "Escolhe a fonte, a cor do [[led]] e a resistência. A barra mostra quem fica com cada volt. Tenta queimar o [[led]] e depois usa “Escolher R para 10 mA” para o salvar.",
-      "caption": "Simplificação: a Forward Voltage é fixa para cada cor (valores típicos; confirma no datasheet). “±12 V” é um LED ligado entre os dois carris de um Eurorack: 24 V no total. A escolha automática usa o valor E12 igual ou acima do ideal.",
-      "fallback": "uma fonte, uma resistência em [[series|série]] e um [[led]] numa malha. O [[led]] fica com a sua [[forward-voltage]] e a resistência com o resto. Fórmula: I = (Vs − Vf) / R. Exemplo: (9 V − 2 V) / 470 Ω = 14,9 mA. Acima de 20 mA o [[led]] aquece; acima de 30 mA, ou sem resistência, queima."
+      "intro": "Escolhe a [[power-supply]], a cor do [[led]] e a [[resistor]]. A barra mostra quem fica com cada volt. Tenta queimar o [[led]] e depois usa “Escolher R para 10 mA” para o salvar.",
+      "caption": "Simplificação: a [[forward-voltage]] é fixa para cada cor (valores típicos; confirma na [[datasheet]]). “±12 V” é um LED ligado entre os dois [[power-rail|carris]] de um Eurorack: 24 V no total. A escolha automática usa o valor E12 igual ou acima do ideal.",
+      "fallback": "uma [[power-supply]], uma [[resistor]] em [[series]] e um [[led]] numa [[loop]]. O [[led]] fica com a sua [[forward-voltage]] e a [[resistor]] com o resto. Fórmula: I = (Vs − Vf) / R. Exemplo: (9 V − 2 V) / 470 Ω = 14,9 mA. Acima de 20 mA o [[led]] aquece; acima de 30 mA, ou sem nada que limite a [[current]], queima."
     },
     "check": {
       "title": "Verificação prática",
       "shortTitle": "Verificação",
-      "scenario": "Queres pôr um [[led]] azul (3,2 V) num módulo alimentado pelo carril de +12 V. Na gaveta encontras uma resistência de 220 Ω que sobrou de um projeto a 5 V, onde o mesmo [[led]] funcionava bem. Podes reutilizá-la? E que resistência usarias para ter cerca de 5 mA?",
+      "scenario": "Queres pôr um [[led]] azul (3,2 V) num módulo alimentado pelo [[power-rail]] de +12 V. Na gaveta encontras uma [[resistor]] de 220 Ω que sobrou de um projeto a 5 V, onde o mesmo [[led]] funcionava bem. Podes reutilizá-la? E que valor usarias para ter cerca de 5 mA?",
       "answer": [
-        "Não. A 5 V sobravam 1,8 V para a resistência: 1,8 V / 220 Ω = **8,2 mA**. A 12 V sobram 8,8 V: 8,8 V / 220 Ω = **40 mA**, o dobro do que o [[led]] aguenta. Queima.",
+        "Não. A 5 V sobravam 1,8 V para a [[resistor]]: 1,8 V / 220 Ω = **8,2 mA**. A 12 V sobram 8,8 V: 8,8 V / 220 Ω = **40 mA**, o dobro do que o [[led]] aguenta. Queima.",
         "Para 5 mA: R = (12 V − 3,2 V) / 5 mA = 8,8 V / 0,005 A = **1760 Ω**. O valor comum logo acima é **1,8 kΩ**, que dá 4,9 mA.",
-        "Repara que a fonte passou de 5 V para 12 V (2,4 vezes mais), mas a [[current]] ficou quase 5 vezes maior. O preço do [[led]] é fixo, por isso todo o aumento vai para a resistência. Confirma no diagrama."
+        "Repara que a [[voltage]] passou de 5 V para 12 V (2,4 vezes mais), mas a [[current]] ficou quase 5 vezes maior. O preço do [[led]] é fixo, por isso todo o aumento vai para a [[resistor]]. Confirma no diagrama."
       ]
     }
   }

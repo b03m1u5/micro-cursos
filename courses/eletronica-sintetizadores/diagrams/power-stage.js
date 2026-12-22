@@ -1,8 +1,9 @@
 /* Diagrama "power-stage": fonte → díodo de proteção → condensador de filtragem → regulador linear (Lição 9). */
-import { choice, clamp, createMount, feedback, ground, line, readout, slider, stage, term, toggle } from "./lib/diagram-kit.js";
+import { choice, clamp, createMount, feedback, ground, line, readout, slider, stage, toggle } from "./lib/diagram-kit.js";
+import { labels, svgText } from "./lib/terms.js";
 
 const DEFAULTS = { vin: 12, reversed: false, diode: "silicon", regulator: "7805", load: 100, cap: 3, heatsink: false, burnt: false };
-const DIODES = { none: { drop: 0, label: "sem díodo" }, silicon: { drop: 0.7, label: "−0,7 V" }, schottky: { drop: 0.3, label: "−0,3 V" } };
+const DIODES = { none: { drop: 0, label: "retirado" }, silicon: { drop: 0.7, label: "−0,7 V" }, schottky: { drop: 0.3, label: "−0,3 V" } };
 const REGULATORS = { 7805: { volts: 5, name: "7805" }, 7812: { volts: 12, name: "7812" }, dual: { volts: 12, name: "7812", mirror: "+ 7912" } };
 const CAPS = [10, 100, 470, 1000, 2200]; // µF
 const DROPOUT = 2; // V que um 78xx precisa a mais do que a saída
@@ -13,10 +14,9 @@ const VIN_MAX = 24;
 const PLOT = { x: 52, y: 214, w: 320, h: 130, cycles: 4 };
 const HEAT = { y: 214, h: 130 };
 
-const REGULATOR = term("voltage-regulator", "Voltage Regulator"), DROPOUT_TERM = term("dropout-voltage", "Dropout Voltage"), DISSIPATION = term("power-dissipation", "Power Dissipation");
-const RIPPLE = term("ripple", "Ripple"), POLARITY = term("polarity", "Polarity");
+const SHIFT = 52; // espaço para os nomes por cima das peças
 
-/* Um ciclo de ripple em amostras: o condensador descarrega durante 80% do tempo e volta a carregar em 20%. */
+/* Um ciclo da ondulação residual em amostras: o condensador descarrega durante 80% do tempo e volta a carregar em 20%. */
 const SHAPE = Array.from({ length: 21 }, (_, i) => { const t = i / 20; return [t, t <= 0.8 ? 1 - t / 0.8 : (t - 0.8) / 0.2]; });
 
 /* Modelo da etapa. Valores por carril; nunca devolve NaN nem Infinity. */
@@ -45,38 +45,41 @@ const wavePath = (wave, key) => line(Array.from({ length: PLOT.cycles }, (_, n) 
 const template = ({ id }) => `
 <div class="diagram-grid">
   ${stage(id, {
-    title: "Etapa de alimentação: fonte, díodo de proteção, condensador e regulador linear",
-    desc: "Em cima, o circuito: fonte, díodo em série, condensador para a massa, regulador e carga. Em baixo, a tensão antes e depois do regulador ao longo do tempo, e a temperatura do regulador.",
+    title: "Etapa de alimentação: [[power-supply]], [[diode]] de proteção, [[capacitor]] e [[voltage-regulator]] linear",
+    desc: "Em cima, o [[circuit]]: [[power-supply]], [[diode]] em [[series]], [[capacitor]] para a [[ground]], [[voltage-regulator]] e [[load]]. Em baixo, a [[voltage]] antes e depois do [[voltage-regulator]] ao longo do tempo, e o calor que ele gera.",
+    height: 404 + SHIFT,
   }, `
+    <g transform="translate(0 ${SHIFT})">
     <path class="dk-w" d="M60 116 V166 H532 V104 M222 134 V166 M336 104 V166"/>
     <path class="dk-w" data-svg-flow d="M106 74 H280 M222 74 V120"/><path class="dk-w" data-svg-out-wire d="M392 74 H472"/>
     ${ground(120, 166)}
-    <rect class="dk-box" x="14" y="44" width="92" height="72"/><text x="60" y="32" text-anchor="middle">Fonte</text>
+    <rect class="dk-box" x="14" y="44" width="92" height="72"/>${svgText(60, 32, "[[power-supply]]", { max: 11, up: true, attributes: 'text-anchor="middle"' })}
     <text class="dk-v" data-svg-vin x="60" y="76" text-anchor="middle"></text><text data-svg-polarity x="60" y="102" text-anchor="middle"></text>
     <g data-svg-diode><rect x="146" y="60" width="32" height="28" style="fill:var(--paper)"/><path d="M148 60 L174 74 L148 88z" style="fill:var(--ink)"/><path class="dk-w" d="M176 59 V89"/></g>
-    <text data-svg-diode-label x="164" y="44" text-anchor="middle"></text>
+    ${svgText(164, 22, "[[diode]]", { max: 8, up: true, attributes: 'text-anchor="middle"' })}<text data-svg-diode-label x="164" y="44" text-anchor="middle"></text>
     <path class="dk-w" d="M202 121 H242 M202 133 H242"/><text class="dk-v" data-svg-cap x="194" y="152" text-anchor="end"></text>
-    <rect class="dk-box" data-svg-regulator x="280" y="44" width="112" height="60"/><text x="336" y="32" text-anchor="middle">Regulador</text>
+    <rect class="dk-box" data-svg-regulator x="280" y="44" width="112" height="60"/>${svgText(336, 32, "[[voltage-regulator]]", { max: 11, up: true, attributes: 'text-anchor="middle"' })}
     <text class="dk-v" data-svg-name x="336" y="80" text-anchor="middle"></text><text data-svg-mirror x="336" y="94" text-anchor="middle"></text>
-    <rect class="dk-box" x="472" y="44" width="114" height="60"/><text x="529" y="32" text-anchor="middle">Carga</text>
+    <rect class="dk-box" x="472" y="44" width="114" height="60"/>${svgText(529, 32, "[[load]]", { attributes: 'text-anchor="middle"' })}
     <text class="dk-v dk-hot" data-svg-vout x="529" y="71" text-anchor="middle"></text><text data-svg-load x="529" y="94" text-anchor="middle"></text>
 
     <path class="dk-grid" d="M${PLOT.x} ${plotY(12)} H${PLOT.x + PLOT.w} M${PLOT.x} ${plotY(24)} H${PLOT.x + PLOT.w}"/><path class="dk-axis" d="M${PLOT.x} ${PLOT.y} V${PLOT.y + PLOT.h} H${PLOT.x + PLOT.w}"/>
     ${[0, 12, 24].map((v) => `<text x="${PLOT.x - 6}" y="${plotY(v) + 5}" text-anchor="end">${v} V</text>`).join("")}
     <path data-svg-input fill="none" stroke-width="2.5" style="stroke:var(--ink)"/><path data-svg-output fill="none" stroke-width="3.5" style="stroke:var(--accent)"/>
     <path d="M${PLOT.x} 366 h22" stroke-width="2.5" style="stroke:var(--ink)"/><text x="${PLOT.x + 28}" y="372">antes</text>
-    <path d="M${PLOT.x + 110} 366 h22" stroke-width="3.5" style="stroke:var(--accent)"/><text x="${PLOT.x + 138}" y="372">depois do regulador</text>
+    <path d="M${PLOT.x} 388 h22" stroke-width="3.5" style="stroke:var(--accent)"/><text x="${PLOT.x + 28}" y="394">depois do [[voltage-regulator]]</text>
 
     <rect x="412" y="${HEAT.y}" width="18" height="${HEAT.h}" style="fill:var(--surface-2)"/><rect data-svg-heat x="412" width="18"/>
-    <text x="446" y="226">Regulador</text><text class="dk-v" data-svg-watts x="446" y="256"></text><text class="dk-v" data-svg-celsius x="446" y="284"></text>
-    <text data-svg-heatsink x="446" y="312"></text>`)}
+    <text x="446" y="226">Calor</text><text class="dk-v" data-svg-watts x="446" y="256"></text><text class="dk-v" data-svg-celsius x="446" y="284"></text>
+    <g data-svg-heatsink></g>
+    </g>`)}
   <div class="diagram-controls">
-    ${readout("Voltage na carga (Vout)")}
-    ${slider(id, "vin", { label: "Voltage da fonte (Vin)", min: 0, max: VIN_MAX, step: 0.5, hint: "0–24 V · valor de pico" })}
-    ${choice(id, "regulator", "Regulador", { 7805: "7805 · 5 V", 7812: "7812 · 12 V", dual: "±12 V Eurorack" })}
-    ${choice(id, "diode", "Díodo de proteção", { none: "Sem díodo", silicon: "1N4007", schottky: "Schottky" })}
-    ${slider(id, "load", { label: "Corrente da carga (I)", min: 0, max: 500, step: 10, hint: "0–500 mA por carril" })}
-    ${slider(id, "cap", { label: "Condensador de filtragem", min: 0, max: CAPS.length - 1, step: 1, hint: "10–2200 µF · mais C = menos ripple" })}
+    ${readout("[[voltage]] na [[load]] · Vout")}
+    ${slider(id, "vin", { label: "[[voltage]] da [[power-supply]] · Vin", min: 0, max: VIN_MAX, step: 0.5, hint: "0–24 V · valor de pico" })}
+    ${choice(id, "regulator", "[[voltage-regulator]]", { 7805: "7805 · 5 V", 7812: "7812 · 12 V", dual: "±12 V Eurorack" })}
+    ${choice(id, "diode", "[[diode]] de proteção", { none: "Sem [[diode]]", silicon: "1N4007", schottky: "[[schottky-diode]]" })}
+    ${slider(id, "load", { label: "[[current]] da [[load]] · I", min: 0, max: 500, step: 10, hint: "0–500 mA por [[power-rail]]" })}
+    ${slider(id, "cap", { label: "[[capacitor]] de filtragem", min: 0, max: CAPS.length - 1, step: 1, hint: "10–2200 µF · mais C = menos [[ripple]]" })}
     <div class="toggle-row">${toggle("polarity")}${toggle("heatsink")}<button type="button" class="toggle" data-reset>Repor</button></div>
     ${feedback}
   </div>
@@ -84,22 +87,22 @@ const template = ({ id }) => `
 
 export const mount = createMount("power-stage", (kit) => {
   const { element, format, on, $ } = kit;
-  element.innerHTML = template(kit); // só texto fixo deste módulo
+  element.innerHTML = labels(template(kit)); // só texto fixo deste módulo
   const state = { ...DEFAULTS };
 
   /* Devolve [texto, é aviso?]. A ordem vai da avaria mais grave para a situação normal. */
   function explain(stageNow) {
     const { peak, ripple, watts, celsius, shutdown, regulated, nominal, output } = stageNow;
-    if (state.burnt) return [`Fumo mágico! A ${POLARITY} esteve invertida sem díodo de proteção, e o regulador e o condensador queimaram. Corrigir os fios já não chega: carrega em “Repor” para trocar os componentes.`, true];
-    if (state.reversed) return [`${POLARITY} invertida, mas o díodo bloqueia a corrente: Vout = 0 V e nada se estraga. Basta corrigir a ligação.`, true];
-    if (peak === 0) return ["A fonte não chega para vencer o díodo: não há nada para regular.", false];
-    if (shutdown) return [`Quente demais: ${format.number(watts, 1)} W levariam o ${REGULATOR} a mais de ${SHUTDOWN} °C. A proteção térmica desliga a saída. Baixa Vin, baixa a corrente ou monta um dissipador.`, true];
+    if (state.burnt) return ["Fumo mágico! A [[polarity]] esteve invertida sem [[diode]] de proteção, e o [[voltage-regulator]] e o [[capacitor]] queimaram. Corrigir os fios já não chega: carrega em “Repor” para trocar os componentes.", true];
+    if (state.reversed) return ["[[polarity]] invertida, mas o [[diode]] bloqueia a [[current]]: Vout = 0 V e nada se estraga. Basta corrigir a ligação.", true];
+    if (peak === 0) return ["A [[voltage]] de entrada não chega para vencer o [[diode]]: não há nada para regular.", false];
+    if (shutdown) return [`Quente demais: ${format.number(watts, 1)} W levariam o [[voltage-regulator]] a mais de ${SHUTDOWN} °C. A [[thermal-shutdown]] desliga a saída. Baixa Vin, baixa a [[current]] ou monta um [[heatsink]].`, true];
     if (!regulated) {
-      const cause = peak - DROPOUT >= nominal ? `o ${RIPPLE} é tão grande que, nos vales, a entrada desce abaixo desse mínimo. Aumenta o condensador` : "a fonte não chega. Sobe Vin";
-      return [`Fora de regulação: a saída cai até ${format.volts(output)}. Com ${format.volts(DROPOUT, 0)} de ${DROPOUT_TERM}, são precisos ${format.volts(nominal + DROPOUT, 0)} na entrada, e ${cause}.`, true];
+      const cause = peak - DROPOUT >= nominal ? "a [[ripple]] é tão grande que, nos vales, a entrada desce abaixo desse mínimo. Aumenta o [[capacitor]]" : "a [[power-supply]] não chega. Sobe Vin";
+      return [`Fora de regulação: a saída cai até ${format.volts(output)}. Com ${format.volts(DROPOUT, 0)} de [[dropout-voltage]], são precisos ${format.volts(nominal + DROPOUT, 0)} na entrada, e ${cause}.`, true];
     }
-    if (celsius > 80) return [`Regula bem, mas aquece: ${format.number(watts, 1)} W de ${DISSIPATION}. Toda a diferença entre a entrada e a saída sai em calor. Um dissipador ou uma fonte mais baixa resolvem.`, true];
-    return [`Tudo em ordem: a entrada varia ${format.volts(ripple)} (${RIPPLE}), e mesmo assim a saída fica em ${format.volts(nominal, 0)}. O que sobra transforma-se em calor.`, false];
+    if (celsius > 80) return [`Regula bem, mas aquece: ${format.number(watts, 1)} W de [[power-dissipation]]. Toda a diferença entre a entrada e a saída sai em calor. Um [[heatsink]] ou uma [[power-supply]] mais baixa resolvem.`, true];
+    return [`Tudo em ordem: a entrada varia ${format.volts(ripple)}, que é a [[ripple]], e mesmo assim a saída fica em ${format.volts(nominal, 0)}. O que sobra transforma-se em calor.`, false];
   }
 
   function update({ announce = true } = {}) {
@@ -117,12 +120,12 @@ export const mount = createMount("power-stage", (kit) => {
     kit.value("cap", cap);
     kit.pick("regulator", state.regulator);
     kit.pick("diode", state.diode);
-    kit.toggle("[data-polarity]", state.reversed, state.reversed ? "Polaridade invertida" : "Polaridade correta");
-    kit.toggle("[data-heatsink]", state.heatsink, state.heatsink ? "Com dissipador" : "Sem dissipador");
+    kit.toggle("[data-polarity]", state.reversed, state.reversed ? "[[polarity]] invertida" : "[[polarity]] correta");
+    kit.toggle("[data-heatsink]", state.heatsink, state.heatsink ? "Com [[heatsink]]" : "Sem [[heatsink]]");
     kit.text("[data-main]", vout);
-    kit.formula(state.burnt || state.reversed ? "Sem corrente útil → P = 0 W"
-      : now.shutdown ? `Proteção térmica: P seria ${watts}${mirror ? " por carril" : ""}`
-      : `P = (V antes − V depois) × I = ${watts}${mirror ? " por carril" : ""} → ${celsius}`);
+    kit.formula(state.burnt || state.reversed ? "Sem [[current]] útil → P = 0 W"
+      : now.shutdown ? `[[thermal-shutdown]]: P seria ${watts}${mirror ? " por [[power-rail]]" : ""}`
+      : `P = (V antes − V depois) × I = ${watts}${mirror ? " por [[power-rail]]" : ""} → ${celsius}`);
 
     kit.text("[data-svg-vin]", `${sign}${format.volts(state.vin, state.vin % 1 ? 1 : 0)}`);
     kit.text("[data-svg-polarity]", state.reversed ? "− / +" : "+ / −");
@@ -146,10 +149,10 @@ export const mount = createMount("power-stage", (kit) => {
     $("[data-svg-heat]").style.fill = now.celsius > 80 ? "var(--warn)" : "var(--accent)";
     kit.text("[data-svg-watts]", watts);
     kit.text("[data-svg-celsius]", celsius);
-    kit.text("[data-svg-heatsink]", state.heatsink ? "com dissipador" : "sem dissipador");
+    $("[data-svg-heatsink]").innerHTML = svgText(446, 312, `${state.heatsink ? "Com" : "Sem"} [[heatsink]]`, { max: 14 });
 
     const note = kit.note(...explain(now));
-    if (announce) kit.announce(`Vout: ${vout}. Regulador: ${watts}, ${celsius.replace(">", "mais de")}. ${note}`);
+    if (announce) kit.announce(`Vout: ${vout}. [[voltage-regulator]]: ${watts}, ${celsius.replace(">", "mais de")}. ${note}`);
   }
 
   function reset() {

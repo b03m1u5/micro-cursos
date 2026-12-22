@@ -8,10 +8,19 @@ Lê primeiro o `SPEC.md`. Este ficheiro é a versão curta e prática.
   Escreve *ecrã*, *ficheiro*, *utilizador*, *condensador*, *potenciómetro* e
   *tu estás*. Não escrevas *tela*, *arquivo*, *usuário*, *capacitor* (em texto
   corrido) nem *você está*. Segue a grafia do AO90 (*elétrico*, *ativo*).
-- A **nomenclatura técnica fica em inglês** e aparece destacada:
-  nos ficheiros de dados escreve-se `[[voltage]]`, e o motor gera
-  `<button class="term" data-term="voltage">Voltage</button>`.
-- Cada termo destacado tem de existir no glossário PT/EN.
+- Cada termo técnico aparece **sempre** como "português (English)", em todas as
+  ocorrências: lições, títulos, diagramas, botões e textos para leitores de ecrã.
+  A tabela canónica é o `glossary.json` do curso; acrescenta lá o termo antes de o
+  usares e nunca escrevas uma segunda tradução.
+  - Escreve `[[voltage]]` → "tensão (Voltage)". Para plurais e outras flexões,
+    `[[voltage|tensões]]` → "tensões (Voltages)". A maiúscula no início da frase é
+    automática. Escreve à volta o artigo certo: "a `[[voltage]]`".
+  - Os campos sem marcação (`title` de `course.json`, `title` e `shortTitle` dos
+    blocos, `materials` da lição, `title` do exercício e dos passos) levam o nome
+    por extenso, à mão: "Tensão (Voltage)".
+  - Palavra igual nas duas línguas (LED, jack, gate): só a palavra. Sigla: português
+    por extenso e sigla entre parêntesis, "oscilador controlado por tensão (VCO)".
+  - Unidades, símbolos, fórmulas e palavras comuns (pilha, fio, cabo) não mudam.
 - Números em pt-PT: `19,1 mA`, `4,7 kΩ`.
 - O código, os commits e os nomes de ficheiros podem ser em inglês.
 
@@ -22,7 +31,7 @@ SPEC.md            especificação aprovada
 AGENTS.md          este guia
 engine/            motor reutilizável, sem conteúdo de curso
   index.html       shell da app
-  core/            app (arranque), router, data, progress, html (render seguro)
+  core/            app (arranque), router, data, progress, terms (nome dos termos), html (render seguro)
   components/      índice, lição, contentor de diagrama, glossário, avisos
   diagrams/registry.js   carrega o módulo do diagrama indicado pelo curso
   styles/          tokens (Opção A · Manual), base e componentes
@@ -40,6 +49,7 @@ mockups/           Fase 0: referência visual/UX que abre via file://
   screenshots/     capturas 1440px e 390px
 scripts/static-server.mjs    servidor estático local (127.0.0.1)
 scripts/verify-engine.mjs    verificação headless do motor e das Lições 1–10
+scripts/nomenclature.mjs     regra "português (English)" usada pelo verify-engine.mjs
 scripts/verify-mockups.mjs   verificação headless dos mockups
 scripts/fixtures/            curso mínimo usado só pelo verify-engine.mjs
 package.json                 sem dependências; "type": "module" faz o
@@ -57,8 +67,8 @@ package.json                 sem dependências; "type": "module" faz o
 ## Dados de um curso
 
 - `course.json`: `title`, `lang`, `intro`, `welcome`, `phases[]`
-  (`number`, `title`, `titleEn`) e `lessons[]` com `number`, `slug`, `title`,
-  `titleEn`, `phase`, `minutes`, `synthesis` (número da Síntese, se for o
+  (`number`, `title`) e `lessons[]` com `number`, `slug`, `title`,
+  `phase`, `minutes`, `synthesis` (número da Síntese, se for o
   caso), `status`, `file`, `diagramId` e `diagramModule`. O `slug` do curso só
   pode ter `a-z`, `0-9` e `-`. Os caminhos são relativos à pasta do curso, só com
   letras sem acentos, algarismos, `.`, `_`, `-` e `/`: o motor recusa `..`, `%`,
@@ -66,8 +76,11 @@ package.json                 sem dependências; "type": "module" faz o
 - `status`: `"published"` (precisa de `file`) ou `"coming-soon"` (aparece como
   "Em breve" e não é navegável). Uma fase sem lições publicadas vai para
   "Próximas fases".
-- `glossary.json`: `terms[]` com `id`, `en`, `pt`, `unit` (opcional), `lesson`
-  e `definition`.
+- `glossary.json`: `terms[]` com `id`, `pt` (em minúsculas), `en`, `lesson` e
+  `definition`. Opcionais: `unit`, `forms` (`{ "tensões": "Voltages" }`), `enLong`
+  (significado da sigla) e `avoid` (formas proibidas, como "regulador"). `names[]`
+  tem os pares sem entrada própria; `everyday: true` marca uma palavra que também é
+  comum em português (caixa).
 - `lessons/*.json`: `blocks` com `mentalModel`, `applications`, `diagram` e
   `check`. Usa a Lição 1 como modelo. Marcação permitida nos textos:
   `[[id]]`, `[[id|texto]]` e `**negrito**`. Tudo o resto é escapado.
@@ -88,11 +101,14 @@ package.json                 sem dependências; "type": "module" faz o
   diagrama e envia o valor ao elemento do `mount()` no evento `diagram:show`
   (`event.detail`). Ouvi-lo é opcional; `destroy()` tem de o largar. Exemplo:
   `breadboard-xray.js`.
-- `diagrams/lib/`: há duas bibliotecas, ambas com ciclo de vida e números em
+- `diagrams/lib/`: há duas bibliotecas de base, ambas com ciclo de vida e números em
   pt-PT. `kit.js` (`defineDiagram()`, Lições 2–5) tem pontos de corrente e
   símbolos de componentes. `diagram-kit.js` (`createMount()`, Lições 6–10) tem
   som, ciclo de animação e controlos prontos. Usa a que servir melhor o novo
   diagrama e não mistures as duas no mesmo.
+- `diagrams/lib/terms.js` serve as duas e lê o glossário: `labels()` para o template,
+  `plain()` para texto simples, `rich()` para notas com termos clicáveis e `svgText()`
+  para rótulos em várias linhas. Nos diagramas usa `[[id]]`, nunca o nome à mão.
 
 ## Formato de cada lição
 

@@ -7,7 +7,9 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { labelCollisions, nomenclature, readableText } from "./nomenclature.mjs";
 import { root, startServer } from "./static-server.mjs";
+import { plainTerms } from "../engine/core/terms.js";
 
 const require = createRequire(import.meta.url);
 const pw = require(process.env.PLAYWRIGHT_CORE || "playwright-core");
@@ -32,7 +34,8 @@ const filesIn = (dir) => fs.readdirSync(path.join(root, dir), { recursive: true 
 
 const manifest = readJson("courses/index.json");
 const course = readJson(`courses/${SLUG}/course.json`);
-const terms = readJson(`courses/${SLUG}/glossary.json`).terms;
+const glossary = readJson(`courses/${SLUG}/glossary.json`);
+const { terms } = glossary;
 const published = course.lessons.filter((lesson) => lesson.status === "published");
 const phase = (n) => course.lessons.filter((lesson) => lesson.phase === n);
 
@@ -54,8 +57,8 @@ for (const lesson of published) {
   check(Object.keys(blocks).join() === "mentalModel,applications,diagram,check" && blocks.mentalModel.terms.length === 3 && blocks.applications.items.length === 2 && blocks.diagram.fallback && blocks.check.answer.length, `Lição ${lesson.number}: 4 blocos completos (3 termos, 2 ligações, fallback, resposta)`);
   check(!missing.length, `Lição ${lesson.number}: todos os termos destacados existem no glossário`, missing);
   const module = fs.readFileSync(path.join(root, "courses", SLUG, lesson.diagramModule), "utf8");
-  const missingInDiagram = [...module.matchAll(/\bterm\("([^"]+)"/g)].map((m) => m[1]).filter((id) => !terms.some((t) => t.id === id));
-  check(lesson.diagramModule === `diagrams/${lesson.diagramId}.js` && /\bterm\("/.test(module) && !missingInDiagram.length, `Lição ${lesson.number}: ${lesson.diagramId} só usa termos do glossário`, missingInDiagram);
+  const missingInDiagram = [...module.matchAll(/\[\[([a-z][a-z0-9-]*)[\]|]/g)].map((m) => m[1]).filter((id) => !terms.some((t) => t.id === id));
+  check(lesson.diagramModule === `diagrams/${lesson.diagramId}.js` && /from "\.\/lib\/terms\.js"/.test(module) && module.includes("[[") && !missingInDiagram.length, `Lição ${lesson.number}: ${lesson.diagramId} só usa termos do glossário`, missingInDiagram);
   const { exercise } = meta;
   check(Boolean(exercise) === Boolean(lesson.synthesis) && !/mini-exercício opcional ·/i.test(JSON.stringify(blocks)), `Lição ${lesson.number}: ${lesson.synthesis ? "Síntese com mini-exercício no bloco próprio" : "sem mini-exercício"}`);
   if (exercise) {
@@ -80,19 +83,39 @@ check(!brazilian?.length, "sem formas pt-BR conhecidas", brazilian);
 
 // "carril" é a palavra do curso; "barramento" só existe como sinónimo no glossário.
 const busbars = filesIn(`courses/${SLUG}`).filter((f) => /\.(json|js|svg)$/.test(f)).flatMap((f) => fs.readFileSync(path.join(root, f), "utf8").split("\n").filter((line) => /barramento/i.test(line)));
-check(busbars.length === 1 && busbars[0].includes('"id": "power-rail"') && terms.find((t) => t.id === "power-rail").pt === "Carril de alimentação", "“carril” em todo o curso; “barramento” só na definição de power-rail", busbars);
+check(busbars.length === 1 && busbars[0].includes('"id": "power-rail"') && terms.find((t) => t.id === "power-rail").pt === "carril", "“carril” em todo o curso; “barramento” só na definição de power-rail", busbars);
+
+/* Nomenclatura: cada termo da tabela (glossary.json) aparece sempre como "português (English)". */
+const misnamed = nomenclature(glossary);
+const byId = new Map(terms.map((term) => [term.id, term]));
+const samples = {
+  "A tensão (Voltage) sobe e as resistências (Resistors) aquecem. Tensão de Controlo (CV): 5 V no LED e no jack.": 0,
+  "A tensão sobe.": 1, "A Voltage sobe.": 1, "Tensão (Current)": 2, "O LED (LED) acende.": 1, "O CV do VCO": 2, "Reguladores de Tensão": 1, "O pot e o regulador": 2, "Liga a fonte.": 1, "Placa de Ensaio (breadboard)": 2,
+};
+const misjudged = Object.entries(samples).filter(([sample, count]) => misnamed(sample).length !== count).map(([sample, count]) => ({ sample, count, found: misnamed(sample) }));
+check(!misjudged.length, `nomenclatura: o verificador acerta em ${Object.keys(samples).length} exemplos certos e errados`, misjudged);
+// Campos que não são texto para o aluno, ou que são a própria tabela.
+const NOT_PROSE = new Set(["id", "slug", "file", "status", "lang", "diagramId", "diagramModule", "icon", "term", "show", "unit", "pt", "en", "enLong", "forms", "avoid", "names"]);
+const proseOf = (value, where = "") => (typeof value === "string" ? [[where, value]]
+  : Object.entries(value ?? {}).filter(([key]) => !NOT_PROSE.has(key)).flatMap(([key, inner]) => proseOf(inner, `${where}.${key}`)));
+for (const file of ["courses/index.json", ...["course.json", "glossary.json", ...published.map((l) => l.file)].map((f) => `courses/${SLUG}/${f}`)]) {
+  const prose = proseOf(readJson(file));
+  const problems = prose.flatMap(([where, value]) => misnamed(plainTerms(value, byId).replaceAll("**", "")).map((problem) => `${where} ${problem}`));
+  check(!problems.length, `nomenclatura: ${file} (${prose.length} textos)`, problems);
+}
+
 const cardTitles = published.flatMap((l) => readJson(`courses/${SLUG}/${l.file}`).blocks.applications.items.map((item) => item.title));
 check(new Set(cardTitles).size === cardTitles.length, `${cardTitles.length} ligações ao áudio sem títulos repetidos`, cardTitles);
 
 // O motor não pode mencionar nada de um curso concreto: slugs, títulos, ids ou termos.
 const engineFiles = filesIn("engine").filter((f) => /\.(js|css|html)$/.test(f));
 const words = [
-  ...manifest.courses.flatMap((c) => [c.slug, c.title]), ...course.phases.flatMap((p) => [p.title, p.titleEn]),
-  ...course.lessons.flatMap((l) => [l.slug, l.title, l.titleEn, l.diagramId, l.diagramModule, l.file]),
-  ...terms.flatMap((t) => [t.en, t.pt]), "sintetizador", "sintetizadores", "Sintetizadores", "eletrónica", "pedal", "pilha",
+  ...manifest.courses.flatMap((c) => [c.slug, c.title]), ...course.phases.map((p) => p.title),
+  ...course.lessons.flatMap((l) => [l.slug, l.title, l.diagramId, l.diagramModule, l.file]),
+  ...[...terms, ...glossary.names].flatMap((t) => [t.en, t.pt]), "sintetizador", "sintetizadores", "Sintetizadores", "eletrónica", "pedal", "pilha",
 ].filter(Boolean);
 const leaks = engineFiles.flatMap((file) => {
-  const text = fs.readFileSync(path.join(root, file), "utf8");
+  const text = fs.readFileSync(path.join(root, file), "utf8").replace(/\bcursor:/g, ""); // a propriedade CSS não é um termo do curso
   return [...new Set(words)].filter((w) => new RegExp(`(?<![\\p{L}\\d-])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\d-])`, "u").test(text)).map((w) => `${file}: ${w}`);
 });
 check(engineFiles.length > 10 && !leaks.length, `§7.12: nenhum dos ${engineFiles.length} ficheiros do motor menciona conteúdo de curso`, leaks);
@@ -252,7 +275,7 @@ const flowChecks = {
     const read = () => plain(page, "[data-i]");
     const resistor = (index) => setRange(page, "[data-r]", index); // 0 = sem R; depois a série E12 desde 47 Ω
     check((await read()) === "14,9 mA" && /\(9,0 V − 2,0 V\) \/ 470 Ω = 14,9 mA/.test(await plain(page, "[data-formula]")), "(9 V − 2 V) / 470 Ω = 14,9 mA", await read());
-    check((await plain(page, "[data-budget]")) === "9,0 V = 7,0 V na resistência + 2,0 V no LED", "a barra reparte 9 V = 7 V + 2 V", await plain(page, "[data-budget]"));
+    check((await plain(page, "[data-budget]")) === "9,0 V = 7,0 V na resistência (Resistor) + 2,0 V no LED", "a barra reparte 9 V = 7 V + 2 V", await plain(page, "[data-budget]"));
     await click(page, '[data-supply="12"]');
     await click(page, '[data-led="blue"]');
     await resistor(9);
@@ -273,7 +296,7 @@ const flowChecks = {
     await setRange(page, "[data-v]", 2);
     check((await read()) === "0,00 mA" && /não ultrapassa/.test(await text(page, "[data-note]")) && (await page.locator("[data-pick]").isDisabled()), "fonte ≤ Forward Voltage → apagado e sem R a sugerir", await read());
     await setRange(page, "[data-v]", 0);
-    check((await read()) === "0,00 mA" && /Sem Voltage/.test(await text(page, "[data-note]")), "fonte a 0 V → 0,00 mA", await read());
+    check((await read()) === "0,00 mA" && /Sem tensão \(Voltage\)/.test(await text(page, "[data-note]")), "fonte a 0 V → 0,00 mA", await read());
     await click(page, "[data-reset]");
     check((await read()) === "14,9 mA", "Repor → 14,9 mA", await read());
     await page.locator("[data-v]").focus();
@@ -302,7 +325,7 @@ const flowChecks = {
     await setRange(page, "[data-v]", 12);
     check((await read()) === "240 mA" && (await plain(page, "[data-svg-req]")) === "50 Ω" && (await page.locator(".diag-note.warn").count()) === 1, "100 Ω ∥ 100 Ω a 12 V → 50 Ω, 240 mA com aviso", await read());
     await setRange(page, "[data-v]", 0);
-    check((await read()) === "0,00 mA" && /Sem Voltage/.test(await text(page, "[data-note]")), "pilha a 0 V → 0,00 mA", await read());
+    check((await read()) === "0,00 mA" && /Sem tensão \(Voltage\)/.test(await text(page, "[data-note]")), "pilha a 0 V → 0,00 mA", await read());
     await click(page, "[data-reset]");
     check((await read()) === "2,81 mA" && (await pressed(page, 'button[data-pick="series"]')) === "true", "Repor → série, 2,81 mA", await read());
   },
@@ -340,19 +363,19 @@ const flowChecks = {
     check((await read()) === "0,67 mA" && (await plain(page, "[data-k-out]")) === "10 kΩ", "mínimo: 10 kΩ → 0,67 mA", await read());
     await setRange(page, "[data-k]", 50);
     const strips = await page.locator("[data-strip]").count();
-    check(strips === 38 && /coluna 8, a–e/.test(await text(page, "[data-s-out]")) && /cerca de 8,4 V/.test(await plain(page, "[data-s-info]")), "38 tiras (2 carris + 18 colunas × 2); coluna 8 a 8,4 V", await plain(page, "[data-s-info]"));
+    check(strips === 38 && /Coluna 8, a–e/.test(await text(page, "[data-s-out]")) && /cerca de 8,4 V/.test(await plain(page, "[data-s-info]")), "38 tiras (2 carris + 18 colunas × 2); coluna 8 a 8,4 V", await plain(page, "[data-s-info]"));
     await page.locator("[data-s]").focus();
     await page.keyboard.press("ArrowRight");
-    check(/coluna 9, a–e/.test(await text(page, "[data-s-out]")) && /Nada ligado/.test(await text(page, "[data-s-info]")), "tiras exploráveis pelo teclado");
+    check(/Coluna 9, a–e/.test(await text(page, "[data-s-out]")) && /Nada ligado/.test(await text(page, "[data-s-info]")), "tiras exploráveis pelo teclado");
     await page.locator('[data-hit="0"]').click({ position: { x: 100, y: 5 } });
-    check((await text(page, "[data-s-out]")) === "carril +" && (await page.locator(".bx-on").getAttribute("data-strip")) === "0", "clicar num furo examina a tira", await text(page, "[data-s-out]"));
+    check((await text(page, "[data-s-out]")) === "Carril (Power Rail) +" && (await page.locator(".bx-on").getAttribute("data-strip")) === "0", "clicar num furo examina a tira", await text(page, "[data-s-out]"));
     await click(page, "[data-xray]");
     check((await page.locator("[data-strip]").evaluateAll((s) => s.filter((r) => getComputedStyle(r).display !== "none").length)) === 1, "Raio-X desligado: só fica a tira examinada");
     await click(page, "[data-xray]");
     check((await page.locator("[data-strip]").evaluateAll((s) => s.filter((r) => getComputedStyle(r).display !== "none").length)) === strips, "Raio-X ligado: vêem-se todas as tiras");
     await click(page, '[data-fault="open"]');
     await setRange(page, "[data-s]", 8);
-    check((await read()) === "0,00 mA" && /Open Circuit/.test(await text(page, "[data-note]")) && /9,0 V/.test(await plain(page, "[data-s-info]")), "coluna errada → 0,00 mA, 9 V na coluna 7 (cenário da lição)", await plain(page, "[data-s-info]"));
+    check((await read()) === "0,00 mA" && /circuito aberto \(Open Circuit\)/i.test(await text(page, "[data-note]")) && /9,0 V/.test(await plain(page, "[data-s-info]")), "coluna errada → 0,00 mA, 9 V na coluna 7 (cenário da lição)", await plain(page, "[data-s-info]"));
     await click(page, '[data-fault="short"]');
     check((await read()) === "0,00 mA" && /1,65 mA/.test(await plain(page, "[data-formula]")) && (await shown(page, '[data-led="short"]')) && !(await shown(page, '[data-led="none"]')), "LED numa só coluna → apagado, 1,65 mA na pilha", await plain(page, "[data-formula]"));
     await click(page, "[data-reset]");
@@ -382,7 +405,7 @@ const flowChecks = {
       const focused = await buttons.nth(i).evaluate((el) => document.activeElement === el);
       shownStrips.push(`${await text(page, "[data-s-out]")}${seen && focused ? "" : " (fora do ecrã ou foco perdido)"}`);
     }
-    check(shownStrips.join(" | ") === "carril + | coluna 3, a–e | coluna 8, a–e | coluna 14, a–e | coluna 10, a–e | coluna 7, a–e", "“Ver no diagrama” mostra a tira de cada passo e mantém o foco no botão", shownStrips);
+    check(shownStrips.join(" | ") === "Carril (Power Rail) + | Coluna 3, a–e | Coluna 8, a–e | Coluna 14, a–e | Coluna 10, a–e | Coluna 7, a–e", "“Ver no diagrama” mostra a tira de cada passo e mantém o foco no botão", shownStrips);
   },
 };
 
@@ -486,7 +509,7 @@ const loopChecks = {
     await page.locator("[data-gate]").click();
     await page.waitForTimeout(500);
     const falling = await main(page);
-    check((await pressed(page, "[data-gate]")) === "false" && /Release/.test(await text(page, "[data-note]")) && falling !== "4,99 V", "gate desligado → descarga animada", falling);
+    check((await pressed(page, "[data-gate]")) === "false" && /libertação \(Release\)/.test(await text(page, "[data-note]")) && falling !== "4,99 V", "gate desligado → descarga animada", falling);
     await page.locator('[data-note] .term[data-term="release"]').click();
     check(await glossaryOpen(page), "os termos da nota abrem o glossário durante a animação");
     await page.keyboard.press("Escape");
@@ -502,17 +525,17 @@ const loopChecks = {
     await expectMain(page, "3,16 V", "Repor");
   },
   async "switching-jack"(page) {
-    await expectMain(page, "Serra interna", "sem cabo, normalizado");
+    await expectMain(page, "Onda em dente de serra (Sawtooth Wave)", "sem cabo, normalizado");
     await page.locator('[data-wave="square"]').click();
-    await expectMain(page, "Quadrada", "SPDT na outra posição");
+    await expectMain(page, "Onda quadrada (Square Wave)", "SPDT na outra posição");
     await page.locator("[data-plug]").click();
-    check((await main(page)) === "Sinal externo" && /contacto normal aberto/.test(await text(page, "[data-formula]")), "ficha inserida → sinal externo, contacto normal aberto", await main(page));
+    check((await main(page)) === "Sinal externo" && /contacto normal \(Normal Contact\) aberto/.test(await text(page, "[data-formula]")), "ficha inserida → sinal externo, contacto normal aberto", await main(page));
     await page.locator("[data-external]").click();
     check((await main(page)) === "Silêncio" && /outra ponta/.test(await text(page, "[data-note]")), "cabo solto na outra ponta → silêncio", await main(page));
     await page.waitForTimeout(100);
     check((await frames(page)) === 0, "em silêncio a animação para");
     await page.locator("[data-svg-jack]").click();
-    await expectMain(page, "Quadrada", "clicar no jack do desenho retira a ficha");
+    await expectMain(page, "Onda quadrada (Square Wave)", "clicar no jack do desenho retira a ficha");
     await page.locator("[data-spst]").click();
     await expectMain(page, "Silêncio", "SPST aberto");
     await page.waitForTimeout(100);
@@ -523,16 +546,16 @@ const loopChecks = {
     const held = [await main(page), await pressed(page, "[data-kill]")];
     await page.mouse.move(2, 2);
     await page.mouse.up(); // largar fora do botão também conta
-    check(held.join() === "Silêncio,true" && (await main(page)) === "Quadrada" && (await pressed(page, "[data-kill]")) === "false", "botão momentâneo com o rato: só corta enquanto premido", held);
+    check(held.join() === "Silêncio,true" && (await main(page)) === "Onda quadrada (Square Wave)" && (await pressed(page, "[data-kill]")) === "false", "botão momentâneo com o rato: só corta enquanto premido", held);
     await page.locator("[data-kill]").focus();
     for (const key of ["Space", "Enter"]) {
       await page.keyboard.down(key);
       const down = await main(page);
       await page.keyboard.up(key);
-      check(down === "Silêncio" && (await main(page)) === "Quadrada", `botão momentâneo com ${key}`, down);
+      check(down === "Silêncio" && (await main(page)) === "Onda quadrada (Square Wave)", `botão momentâneo com ${key}`, down);
     }
     await page.locator("[data-reset]").click();
-    await expectMain(page, "Serra interna", "Repor");
+    await expectMain(page, "Onda em dente de serra (Sawtooth Wave)", "Repor");
   },
   async "power-stage"(page) {
     const formula = () => plain(page, "[data-formula]"), note = () => text(page, "[data-note]");
@@ -551,14 +574,14 @@ const loopChecks = {
     await setRange(page, "[data-vin]", 18);
     await expectMain(page, "12,0 V", "7812 com 18 V");
     await page.locator('[data-regulator="dual"]').click();
-    check((await main(page)) === "±12,0 V" && /por carril/.test(await formula()), "Eurorack → ±12,0 V, potência por carril", await main(page));
+    check((await main(page)) === "±12,0 V" && /por carril \(Power Rail\)/.test(await formula()), "Eurorack → ±12,0 V, potência por carril", await main(page));
     await page.locator("[data-reset]").click();
     await setRange(page, "[data-load]", 500);
     await setRange(page, "[data-cap]", 0);
-    check(/Ripple/.test(await note()), "condensador pequeno e muita corrente → aviso de ripple", await note());
+    check(/ondulação residual \(Ripple\)/.test(await note()), "condensador pequeno e muita corrente → aviso de ripple", await note());
     await page.locator("[data-reset]").click();
     await page.locator("[data-polarity]").click();
-    check((await main(page)) === "0,0 V" && /díodo bloqueia/.test(await note()), "polaridade invertida com díodo → 0,0 V, nada se estraga", await note());
+    check((await main(page)) === "0,0 V" && /díodo \(Diode\) bloqueia/.test(await note()), "polaridade invertida com díodo → 0,0 V, nada se estraga", await note());
     await page.locator("[data-polarity]").click();
     await expectMain(page, "5,0 V", "polaridade corrigida");
     await page.locator('[data-diode="none"]').click();
@@ -593,7 +616,7 @@ const loopChecks = {
     await expectMain(page, "0,00 V", "pilha a 0 V");
     await page.locator("[data-reset]").click();
     await page.locator("[data-polarity]").click();
-    check(/Schottky bloqueia/.test(await text(page, "[data-note]")) && (await text(page, "[data-svg-rail]")) === "0,0 V", "pilha invertida → carril a 0,0 V");
+    check(/díodo Schottky \(Schottky Diode\) bloqueia/.test(await text(page, "[data-note]")) && (await text(page, "[data-svg-rail]")) === "0,0 V", "pilha invertida → carril a 0,0 V");
     await page.locator("[data-reset]").click();
     await page.locator("[data-switch]").click();
     await page.waitForTimeout(1000);
@@ -769,7 +792,7 @@ for (const width of [1440, 390]) {
     check((await read()) === "0,00 mA" && /Circuito aberto/.test(await text(page, "[data-note]")), "interruptor aberto → 0,00 mA", await read());
     await page.locator("[data-switch]").click();
     await setRange(page, "[data-v]", 0);
-    check((await read()) === "0,00 mA" && /Sem Voltage/.test(await text(page, "[data-note]")) && (await text(page, "[data-svg-glow]")) === "brilho 0%", "V = 0 → 0,00 mA, lâmpada apagada", await read());
+    check((await read()) === "0,00 mA" && /Sem tensão \(Voltage\)/.test(await text(page, "[data-note]")) && (await text(page, "[data-svg-glow]")) === "brilho 0%", "V = 0 → 0,00 mA, lâmpada apagada", await read());
     const stopped = await dots(page);
     await page.waitForTimeout(200);
     check(stopped === (await dots(page)), "V = 0 → pontos parados");
@@ -782,7 +805,7 @@ for (const width of [1440, 390]) {
     await page.keyboard.press("ArrowRight");
     check((await text(page, "[data-v-out]")) === "9,5 V", "controlos funcionam pelo teclado", await text(page, "[data-v-out]"));
     await page.waitForTimeout(500);
-    check(/Current: 20,2 miliamperes/.test(await text(page, "[data-live]")), "aria-live anuncia o resultado", await text(page, "[data-live]"));
+    check(/Corrente \(Current\): 20,2 miliamperes/.test(await text(page, "[data-live]")), "aria-live anuncia o resultado", await text(page, "[data-live]"));
     await page.locator('[data-note] .term[data-term="voltage"]').first().click();
     check(await glossaryOpen(page), "termos dentro do diagrama abrem o glossário");
     await page.keyboard.press("Escape");
@@ -826,10 +849,18 @@ for (const width of [1440, 390]) {
     await page.locator('#bloco-1 .term[data-term="voltage"]').first().click();
     check((await glossaryOpen(page)) && (await page.evaluate(() => document.activeElement?.id)) === "gl-voltage", "termo da lição abre a entrada certa");
     check((await page.locator(".gl-item").count()) === terms.length, `${terms.length} termos no glossário`);
-    for (const [query, id] of [["tensao", "voltage"], ["TENSÃO", "voltage"], ["VOLTAGE", "voltage"], ["ohms law", "ohms-law"], ["condensador", "capacitor"], ["Capacitor", "capacitor"], ["op amp", "op-amp"], ["carril de alimentacao", "power-rail"], ["barramento", "power-rail"]]) {
+    for (const [query, id] of [["tensao", "voltage"], ["TENSÃO", "voltage"], ["VOLTAGE", "voltage"], ["ohms law", "ohms-law"], ["condensador", "capacitor"], ["Capacitor", "capacitor"], ["op amp", "op-amp"], ["carril de alimentacao", "power-rail"], ["barramento", "power-rail"], ["tensão (Voltage)", "voltage"], ["control voltage", "control-voltage"], ["nós", "node"], ["Resistors", "resistor"]]) {
       await page.locator("#gl-q").fill(query);
       check((await page.locator(".gl-item").first().getAttribute("id")) === `gl-${id}` && (await page.locator(".gl-item").count()) < terms.length, `pesquisa “${query}” → ${id} em primeiro lugar`);
     }
+    await page.locator("#gl-q").fill("");
+    const firstNames = async (selector) => (await page.locator(selector).allTextContents()).slice(0, 3).join();
+    const sorted = (lang) => terms.map((t) => t[lang]).sort((a, b) => a.localeCompare(b, lang)).slice(0, 3).join().toLowerCase();
+    const inPortuguese = await firstNames(".gl-pt");
+    await page.locator('[data-order="en"]').click();
+    const inEnglish = await page.locator(".gl-item").evaluateAll((items) => items.slice(0, 3).map((item) => (item.querySelector(".gl-en")?.textContent.slice(1, -1) ?? item.querySelector(".gl-pt").textContent)).join());
+    check(inPortuguese.toLowerCase() === sorted("pt") && inEnglish.toLowerCase() === sorted("en") && (await pressed(page, '[data-order="en"]')) === "true", "ordena por português e por inglês", [inPortuguese, inEnglish]);
+    await page.locator('[data-order="pt"]').click();
     await page.locator("#gl-q").fill("<b>zzz</b>");
     check(/<b>zzz<\/b>/.test(await text(page, ".gl-empty")), "pesquisa sem resultados mostra o texto escapado");
     await page.keyboard.press("Escape");
@@ -1032,7 +1063,7 @@ for (const width of [1440, 390]) {
   };
   await scenario("diagrama sem id", width, { url: `${app}#/${SLUG}/licao/1`, ...still, routes: { "**/course.json": withLesson({ diagramId: null }) } }, async (page) => {
     await fallback(page);
-    check(/uma pilha \(Voltage\)/.test(await text(page, ".fb-alt")) && (await page.locator("[data-retry]").count()) === 0, "id em falta → descrição em texto");
+    check(/uma pilha, que dá a tensão \(Voltage\)/.test(await text(page, ".fb-alt")) && (await page.locator("[data-retry]").count()) === 0, "id em falta → descrição em texto");
     await restOfLessonWorks(page);
   });
   let broken = true;
@@ -1219,7 +1250,7 @@ for (const width of [1440, 390]) {
     await extra.locator("[data-show]").click();
     check((await extra.locator("[data-show]").count()) === 1 && (await text(page, "#counter")) === "7", "“Ver no diagrama” chega ao diagrama do curso novo");
     await page.locator("#open-glossary").click();
-    check((await page.locator(".gl-item").count()) === 1 && (await text(page, ".gl-en")) === "Sample <Term>", "glossário próprio do curso novo");
+    check((await page.locator(".gl-item").count()) === 1 && (await text(page, ".gl-en")) === "(Sample <Term>)", "glossário próprio do curso novo");
     await page.keyboard.press("Escape");
     await page.locator("#done-btn").click();
     check((await stored(page, `micro-cursos:${FIXTURE}:progress`)).completed.join() === "1" && (await stored(page)) === null, "progresso separado por curso");
@@ -1232,6 +1263,76 @@ for (const width of [1440, 390]) {
     await fallback(page);
     check(!/conteúdo parcial/.test(await text(page, "#app")), "mount() que falha não deixa conteúdo parcial");
     await restOfLessonWorks(page);
+  });
+}
+
+/* ---------- Nomenclatura e rótulos, com a página como o aluno a vê ---------- */
+
+const NAMING_TOOLS = `window.readableText = ${readableText}; window.labelCollisions = ${labelCollisions};`;
+const naming = async (page, where, selector) => {
+  const lines = await page.locator(selector).evaluate((el) => window.readableText(el));
+  const problems = lines.flatMap(misnamed);
+  check(lines.length > 2 && !problems.length, `${where}: ${lines.length} textos, todos em “português (English)”`, problems);
+};
+await scenario("nomenclatura", 1440, { url: app, init: [NAMING_TOOLS], ...still }, async (page) => {
+  await page.locator("details").evaluateAll((all) => all.forEach((el) => { el.open = true; }));
+  await naming(page, "índice", "body");
+  for (const n of [11, 40]) { await goTo(page, `#/${SLUG}/licao/${n}`, "Em breve"); await naming(page, `Lição ${n}, “Em breve”`, "#app"); }
+  for (const lesson of published) {
+    await goTo(page, `#/${SLUG}/licao/${lesson.number}`, lesson.title.replace("9 V", "9\u00a0V"));
+    await ready(page);
+    await page.locator("#app details").evaluateAll((all) => all.forEach((el) => { el.open = true; }));
+    await naming(page, `Lição ${lesson.number}, respostas abertas`, "body");
+    // Notas, valores, botões, legendas e textos para leitores de ecrã, em todos os estados.
+    const states = await page.evaluate(async () => {
+      const element = document.querySelector("[data-diagram]"), seen = new Set();
+      const ranges = [...element.querySelectorAll("input[type=range]")], buttons = [...element.querySelectorAll("button:not([data-reset]):not([data-sound])")];
+      let count = 0;
+      const read = () => { count++; window.readableText(element).forEach((line) => seen.add(line)); };
+      const extremes = () => {
+        for (let combo = 0; combo < 3 ** ranges.length; combo++) {
+          ranges.forEach((range, i) => { range.value = [range.min, (Number(range.min) + Number(range.max)) / 2, range.max][Math.floor(combo / 3 ** i) % 3]; range.dispatchEvent(new Event("input", { bubbles: true })); });
+          read();
+        }
+      };
+      for (const button of [null, ...buttons]) { button?.click(); extremes(); }
+      for (const range of ranges.slice(0, 2)) { for (range.value = range.min; ; range.stepUp()) { range.dispatchEvent(new Event("input", { bubbles: true })); read(); if (range.value === range.max) break; } } // cada tira, cada valor
+      for (const button of element.querySelectorAll("button:not([data-sound])")) { button.click(); await new Promise((done) => setTimeout(done, 600)); read(); } // aria-live
+      element.querySelectorAll("[data-kill]").forEach((el) => { el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); read(); });
+      window.dispatchEvent(new PointerEvent("pointerup"));
+      return { count, lines: [...seen] };
+    });
+    const problems = [...new Set(states.lines.flatMap(misnamed))];
+    check(states.count > 5 && !problems.length, `${lesson.diagramId}: ${states.lines.length} textos em ${states.count} estados`, problems);
+  }
+  await page.locator("#open-glossary").click();
+  // “VCO = Voltage-Controlled Oscillator” é o significado da sigla, só no glossário.
+  await page.locator(".gl-long").evaluateAll((all) => all.forEach((el) => el.remove()));
+  await naming(page, "glossário", "#glossary");
+});
+
+for (const width of [390, 820, 1180, 1440]) {
+  await scenario("rótulos dos diagramas", width, { url: app, init: [NAMING_TOOLS], ...still }, async (page) => {
+    for (const lesson of published) {
+      await goTo(page, `#/${SLUG}/licao/${lesson.number}`, lesson.title.replace("9 V", "9\u00a0V"));
+      await ready(page);
+      const problems = await page.evaluate(() => {
+        const element = document.querySelector("[data-diagram]"), found = new Set();
+        const look = () => {
+          for (const svg of element.querySelectorAll("svg")) if (svg.querySelector("text")) window.labelCollisions(svg).forEach((problem) => found.add(problem));
+          for (const el of element.querySelectorAll("*")) if (!(el instanceof SVGElement) && !el.matches(".sr-only") && el.clientWidth && el.scrollWidth > el.clientWidth + 1) found.add(`cortado: ${el.textContent.trim().slice(0, 60)}`);
+          if (document.documentElement.scrollWidth > innerWidth) found.add("scroll horizontal");
+        };
+        look();
+        for (const button of element.querySelectorAll("button:not([data-sound])")) {
+          button.click();
+          look();
+          for (const end of ["min", "max"]) { element.querySelectorAll("input[type=range]").forEach((range) => { range.value = range[end]; range.dispatchEvent(new Event("input", { bubbles: true })); }); look(); }
+        }
+        return [...found];
+      });
+      check(!problems.length, `${lesson.diagramId}: nenhum rótulo cortado, sobreposto ou fora do desenho`, problems);
+    }
   });
 }
 

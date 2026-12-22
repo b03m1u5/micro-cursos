@@ -4,10 +4,9 @@
    - destroy() pode ser chamado várias vezes e liberta listeners, temporizadores, animação e som;
    - o som só é criado no primeiro clique do utilizador no botão "Som". */
 
-export const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
+import { plain, rich } from "./terms.js";
 
-/* Termo destacado: o motor abre o glossário a partir de data-term. */
-export const term = (id, label) => `<button type="button" class="term" data-term="${id}">${label}</button>`;
+export const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 
 /* ---------- Marcação ---------- */
 
@@ -185,21 +184,22 @@ function create(element, { lang = "pt-PT", reducedMotion = false, audio = true }
   /* Anuncia o resultado a leitores de ecrã, depois de o utilizador parar de mexer. */
   function announce(text) {
     clearTimeout(liveTimer);
-    liveTimer = setTimeout(() => { $("[data-live]").textContent = spoken(text); }, 400);
+    liveTimer = setTimeout(() => { $("[data-live]").textContent = spoken(plain(text)); }, 400);
   }
 
   const kit = {
     element, id, reducedMotion, offerSound: Boolean(audio) && "AudioContext" in window,
     $, on, createLoop, createSound, announce,
     format: formatters(lang),
-    text: (selector, value) => { $(selector).textContent = value; },
-    formula: (value) => { $("[data-formula]").textContent = keepUnits(value); },
+    // Todo o texto aceita [[id]]. Só as notas têm termos clicáveis.
+    text: (selector, value) => { $(selector).textContent = plain(value); },
+    formula: (value) => { $("[data-formula]").textContent = keepUnits(plain(value)); },
     attr: (selector, attributes) => { for (const [name, value] of Object.entries(attributes)) $(selector).setAttribute(name, value); },
     toggle: (selector, pressed, label) => setToggle($(selector), pressed, label),
     /* Mostra o valor de um slider no <output> e em aria-valuetext. */
     value(name, text) {
-      $(`[data-${name}-out]`).textContent = text;
-      $(`[data-${name}]`).setAttribute("aria-valuetext", spoken(text));
+      $(`[data-${name}-out]`).textContent = plain(text);
+      $(`[data-${name}]`).setAttribute("aria-valuetext", spoken(plain(text)));
     },
     pick(name, value) {
       for (const button of element.querySelectorAll(`button[data-${name}]`)) button.setAttribute("aria-pressed", String(button.dataset[name] === value));
@@ -209,7 +209,7 @@ function create(element, { lang = "pt-PT", reducedMotion = false, audio = true }
     },
     /* Nota ao aluno: só recebe texto fixo dos módulos e números formatados. */
     note(markup, warn = false) {
-      $("[data-note]").innerHTML = keepUnits(markup);
+      $("[data-note]").innerHTML = keepUnits(rich(markup));
       $("[data-note]").classList.toggle("warn", warn);
       return $("[data-note]").textContent;
     },
@@ -226,5 +226,5 @@ function create(element, { lang = "pt-PT", reducedMotion = false, audio = true }
 
 function setToggle(button, pressed, label) {
   button.setAttribute("aria-pressed", String(pressed));
-  if (label !== undefined) button.querySelector("[data-label]").textContent = label;
+  if (label !== undefined) button.querySelector("[data-label]").textContent = plain(label);
 }

@@ -2,6 +2,7 @@
    Contrato: mount(element, { lang, reducedMotion, audio }) -> { destroy() }.
    mount() repetido no mesmo elemento devolve a instância existente; destroy() pode ser
    chamado várias vezes e liberta listeners, temporizadores, animação e som. */
+import { labels, plain, rich, svgText } from "./lib/terms.js";
 
 const DEFAULTS = { volts: 9, ohms: 470, closed: true };
 const R_MIN = 100, R_MAX = 10000, R_STEPS = 1000;
@@ -16,12 +17,8 @@ function sliderToOhms(step) {
   return Math.round(raw / unit) * unit;
 }
 
-/* Termo destacado: o motor abre o glossário a partir de data-term. */
-const term = (id, label) => `<button type="button" class="term" data-term="${id}">${label}</button>`;
-const VOLTAGE = term("voltage", "Voltage"), CURRENT = term("current", "Current"), RESISTANCE = term("resistance", "Resistance");
-
 const SMALL = 'font-size="13" style="fill:var(--ink-3)"';
-const template = (id, offerSound) => `
+const template = (id, offerSound) => labels(`
 <style>
   .ol-svg text { font-family: var(--sans); }
   .ol-svg .ol-value { font-family: var(--mono); font-weight: 600; }
@@ -35,8 +32,8 @@ const template = (id, offerSound) => `
 <div class="diagram-grid">
   <div class="diagram-stage" data-stage>
     <svg class="ol-svg" viewBox="0 0 600 380" role="img" aria-labelledby="${id}-title ${id}-desc">
-      <title id="${id}-title">Malha de Ohm: pilha, resistência, lâmpada e interruptor</title>
-      <desc id="${id}-desc">Circuito fechado com uma pilha à esquerda, uma resistência em cima, uma lâmpada à direita e um interruptor em baixo. Pontos animados mostram a corrente a circular.</desc>
+      <title id="${id}-title">[[loop]] de Ohm: pilha, [[resistor]], lâmpada e [[switch]]</title>
+      <desc id="${id}-desc">[[circuit]] fechado com uma pilha à esquerda, uma [[resistor]] em cima, uma lâmpada à direita e um [[switch]] em baixo. Pontos animados mostram a [[current]] a circular.</desc>
       <defs>
         <radialGradient id="${id}-glow"><stop offset="0" stop-color="#ffd36b" stop-opacity=".95"/><stop offset=".45" stop-color="#ffb84a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
         <marker id="${id}-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" style="fill:var(--accent)"/></marker>
@@ -45,7 +42,7 @@ const template = (id, offerSound) => `
       <path class="ol-flow" d="${LOOP}" fill="none" stroke-width="7" opacity="0" style="stroke:var(--accent)"/>
       <g class="ol-dots">${'<circle r="4.5" style="fill:var(--accent)"/>'.repeat(DOTS)}</g>
       <path d="M186 58 L240 58" stroke-width="2" marker-end="url(#${id}-arrow)" style="stroke:var(--accent)"/>
-      <text x="178" y="62" text-anchor="end" ${SMALL}>sentido convencional</text>
+      ${svgText(40, 34, "[[conventional-current]]", { attributes: SMALL })}
       <g>
         <rect x="100" y="130" width="20" height="8" style="fill:var(--ink)"/>
         <rect x="76" y="138" width="68" height="112" stroke-width="2.5" style="fill:var(--paper);stroke:var(--ink)"/>
@@ -53,12 +50,12 @@ const template = (id, offerSound) => `
         <text x="110" y="159" text-anchor="middle" font-size="16" font-weight="600" style="fill:var(--accent-ink)">+</text>
         <text class="ol-value" data-svg-v x="110" y="209" text-anchor="middle" font-size="17" style="fill:var(--ink)"></text>
         <text x="110" y="238" text-anchor="middle" font-size="16" font-weight="600" style="fill:var(--ink-3)">−</text>
-        <text x="68" y="199" text-anchor="end" ${SMALL}>Voltage</text>
+        ${svgText(98, 272, "[[voltage]]", { max: 10, attributes: `text-anchor="end" ${SMALL}` })}
       </g>
       <g>
         <rect x="232" y="64" width="136" height="32" style="fill:var(--paper)"/>
         <path d="M232 80 L248 80 L256 66 L272 94 L288 66 L304 94 L320 66 L336 94 L344 80 L368 80" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke:var(--ink)"/>
-        <text x="300" y="119" text-anchor="middle" ${SMALL}>Resistance</text>
+        ${svgText(300, 119, "[[resistance]]", { attributes: `text-anchor="middle" ${SMALL}` })}
         <text class="ol-value" data-svg-r x="300" y="141" text-anchor="middle" font-size="17" style="fill:var(--ink)"></text>
       </g>
       <g>
@@ -67,8 +64,8 @@ const template = (id, offerSound) => `
         <circle data-bulb cx="490" cy="190" r="24" fill="#ffd36b" opacity="0"/>
         <path d="M473 173 L507 207 M507 173 L473 207" stroke-width="2" style="stroke:var(--ink)"/>
         <circle cx="490" cy="190" r="24" fill="none" stroke-width="2.5" style="stroke:var(--ink)"/>
-        <text x="462" y="242" text-anchor="end" ${SMALL}>Load</text>
-        <text data-svg-glow x="462" y="262" text-anchor="end" font-size="13" font-weight="600" style="fill:var(--ink-2)"></text>
+        ${svgText(470, 266, "[[load]]", { attributes: `text-anchor="end" ${SMALL}` })}
+        <text data-svg-glow x="470" y="287" text-anchor="end" font-size="13" font-weight="600" style="fill:var(--ink-2)"></text>
       </g>
       <g data-svg-switch style="cursor:pointer">
         <rect x="268" y="270" width="64" height="60" style="fill:var(--paper)"/>
@@ -77,37 +74,37 @@ const template = (id, offerSound) => `
         <text data-svg-switch-label x="300" y="348" text-anchor="middle" ${SMALL}></text>
       </g>
       <g>
-        <rect x="205" y="162" width="190" height="78" style="fill:var(--paper);stroke:var(--rule)"/>
-        <text x="300" y="185" text-anchor="middle" ${SMALL}>Current (I)</text>
+        <rect x="184" y="162" width="232" height="78" style="fill:var(--paper);stroke:var(--rule)"/>
+        ${svgText(300, 185, "[[current]] · I", { attributes: `text-anchor="middle" ${SMALL}` })}
         <text class="ol-value" data-svg-i x="300" y="222" text-anchor="middle" font-size="28" style="fill:var(--accent)"></text>
       </g>
     </svg>
   </div>
   <div class="diagram-controls">
     <div class="readout">
-      <div class="r-label">Current (I)</div>
+      <div class="r-label">[[current]] · I</div>
       <div class="r-big" data-i></div>
       <div class="r-formula" data-formula></div>
     </div>
     <div class="control">
-      <label for="${id}-v">Voltage (V) <output for="${id}-v" data-v-out></output></label>
+      <label for="${id}-v"><span>[[voltage]] · V</span> <output for="${id}-v" data-v-out></output></label>
       <input id="${id}-v" type="range" min="0" max="12" step="0.5" data-v>
       <div class="hint">0–12 V · pilha de pedal = 9 V</div>
     </div>
     <div class="control">
-      <label for="${id}-r">Resistance (R) <output for="${id}-r" data-r-out></output></label>
+      <label for="${id}-r"><span>[[resistance]] · R</span> <output for="${id}-r" data-r-out></output></label>
       <input id="${id}-r" type="range" min="0" max="${R_STEPS}" step="1" data-r>
       <div class="hint">100 Ω – 10 kΩ · escala logarítmica</div>
     </div>
     <div class="toggle-row">
       <button type="button" class="toggle" data-switch><span class="dot" aria-hidden="true"></span><span data-label></span></button>
-      ${offerSound ? '<button type="button" class="toggle" data-sound title="Um tom cujo volume acompanha a corrente. Começa sempre desligado."><span class="dot" aria-hidden="true"></span><span data-label></span></button>' : ""}
+      ${offerSound ? '<button type="button" class="toggle" data-sound title="Um tom cujo volume acompanha a [[current]]. Começa sempre desligado."><span class="dot" aria-hidden="true"></span><span data-label></span></button>' : ""}
       <button type="button" class="toggle" data-reset>Repor</button>
     </div>
     <div class="diag-note" data-note></div>
     <div class="sr-only" aria-live="polite" data-live></div>
   </div>
-</div>`;
+</div>`);
 
 const instances = new WeakMap(); // elemento -> instância montada
 let nextId = 1;
@@ -140,11 +137,11 @@ function create(element, { lang = "pt-PT", reducedMotion = false, audio: offerSo
   const milliamps = () => (state.closed ? (state.volts / state.ohms) * 1000 : 0);
 
   function explain(mA) {
-    if (!state.closed) return `Circuito aberto: sem caminho, a ${CURRENT} é 0 mA, por mais ${VOLTAGE} que a pilha tenha.`;
-    if (state.volts === 0) return `Sem ${VOLTAGE} não há nada a empurrar a carga: a ${CURRENT} é 0 mA e a lâmpada fica apagada.`;
-    if (mA > 40) return `${CURRENT} alta (${formatCurrent(mA)} mA). Um ${term("led", "LED")} típico aguenta cerca de 20 mA. Na Lição 2 vais ver como escolher a ${RESISTANCE} certa.`;
-    if (mA < 2) return `Pouca ${CURRENT}: a ${RESISTANCE} é grande para esta ${VOLTAGE}. A lâmpada mal acende.`;
-    return `Experimenta: duplica a ${VOLTAGE} e a ${CURRENT} duplica. Duplica a ${RESISTANCE} e a ${CURRENT} cai para metade.`;
+    if (!state.closed) return "[[open-circuit]]: sem caminho, a [[current]] é 0 mA, por mais [[voltage]] que a pilha tenha.";
+    if (state.volts === 0) return "Sem [[voltage]] não há nada a empurrar a [[charge]]: a [[current]] é 0 mA e a lâmpada fica apagada.";
+    if (mA > 40) return `[[current]] alta (${formatCurrent(mA)} mA). Um [[led]] típico aguenta cerca de 20 mA. Na Lição 2 vais ver como escolher a [[resistor]] certa.`;
+    if (mA < 2) return "Pouca [[current]]: a [[resistance]] é grande para esta [[voltage]]. A lâmpada mal acende.";
+    return "Experimenta: duplica a [[voltage]] e a [[current]] duplica. Duplica a [[resistance]] e a [[current]] cai para metade.";
   }
 
   function update({ announce = true } = {}) {
@@ -157,7 +154,7 @@ function create(element, { lang = "pt-PT", reducedMotion = false, audio: offerSo
     ui.volts.setAttribute("aria-valuetext", `${number(state.volts, 1)} volts`);
     ui.ohms.setAttribute("aria-valuetext", ohms.replace("kΩ", "quilo-ohms").replace("Ω", "ohms"));
     ui.current.textContent = current;
-    ui.formula.textContent = state.closed ? `I = V / R = ${volts} / ${ohms} = ${current}` : "Circuito aberto → I = 0 mA";
+    ui.formula.textContent = state.closed ? `I = V / R = ${volts} / ${ohms} = ${current}` : plain("[[open-circuit]] → I = 0 mA");
     ui.svgVolts.textContent = `${number(state.volts, state.volts % 1 ? 1 : 0)} V`;
     ui.svgOhms.textContent = ohms;
     ui.svgCurrent.textContent = current;
@@ -167,14 +164,14 @@ function create(element, { lang = "pt-PT", reducedMotion = false, audio: offerSo
     ui.glow.setAttribute("r", 40 + 50 * brightness);
     ui.bulb.setAttribute("opacity", brightness);
     ui.lever.style.transform = state.closed ? "" : "rotate(-32deg)";
-    ui.svgSwitchLabel.textContent = `Interruptor: ${state.closed ? "fechado" : "aberto"}`;
-    showToggle(ui.switch, state.closed, state.closed ? "Interruptor fechado" : "Interruptor aberto");
+    ui.svgSwitchLabel.textContent = plain(`[[switch]]: ${state.closed ? "fechado" : "aberto"}`);
+    showToggle(ui.switch, state.closed, plain(`[[switch]] ${state.closed ? "fechado" : "aberto"}`));
     if (ui.sound) showToggle(ui.sound, state.sound, state.sound ? "Som ligado" : "Som desligado");
-    ui.note.innerHTML = explain(mA); // texto fixo deste módulo e números formatados
+    ui.note.innerHTML = rich(explain(mA)); // texto fixo deste módulo e números formatados
     ui.note.classList.toggle("warn", mA > 40);
 
     clearTimeout(liveTimer);
-    if (announce) liveTimer = setTimeout(() => { ui.live.textContent = `Current: ${formatCurrent(mA)} miliamperes. ${ui.note.textContent}`; }, 400);
+    if (announce) liveTimer = setTimeout(() => { ui.live.textContent = plain(`[[current]]: ${formatCurrent(mA)} miliamperes. ${ui.note.textContent}`); }, 400);
     synth?.gain.gain.setTargetAtTime(state.sound ? 0.12 * brightness : 0, synth.context.currentTime, 0.05);
   }
 

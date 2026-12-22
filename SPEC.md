@@ -20,9 +20,14 @@ zero, sempre ligada a áudio, pedais e sintetizadores.
   "capacitor" em texto corrido), *potenciómetro*, *ficheiro*, *utilizador*,
   *carregar em*, *tu/estás* em vez de *você/está*. Usa a grafia do Acordo
   Ortográfico de 1990 (*elétrico*, *ativo*, *ótimo*).
-- A **nomenclatura técnica mantém-se em inglês**: Voltage, Current,
-  Resistance, Ohm's Law, Breadboard, Potentiometer, Capacitor, Op-Amp, VCF,
-  VCO, Ground, Linear/Audio Taper, etc.
+- **Cada termo técnico aparece sempre como "Português (English)"**, em todas as
+  ocorrências visíveis: *Tensão (Voltage)*, *placa de ensaio (Breadboard)*.
+  A tabela canónica é o `glossary.json` do curso, com uma só tradução por termo.
+  - Usa-se o termo consagrado em Portugal, em minúsculas a meio da frase.
+  - Se a palavra é igual nas duas línguas (*LED*, *jack*, *gate*), aparece só ela.
+  - Nas siglas, o português vai por extenso e a sigla entre parêntesis:
+    *oscilador controlado por tensão (VCO)*.
+  - Unidades, símbolos, fórmulas e palavras comuns (*pilha*, *fio*) não mudam.
 - Os termos técnicos aparecem **destacados** no texto (estilo visual
   próprio). Ao tocar ou clicar num termo, abre-se a entrada correspondente
   do glossário.
@@ -37,7 +42,7 @@ zero, sempre ligada a áudio, pedais e sintetizadores.
 Cada micro-lição (≈10–15 min) tem sempre estes 4 blocos, por esta ordem:
 
 1. **Modelo mental**: um parágrafo curto com uma analogia, e depois 3
-   termos-chave (termo em inglês + explicação curta em pt-PT).
+   termos-chave (português com o inglês entre parêntesis + explicação curta).
 2. **Nos sintetizadores e no áudio**: 2 ligações concretas a pedais,
    sintetizadores ou hardware de música.
 3. **Diagrama interativo**: 1 diagrama SVG próprio com controlos ao vivo
@@ -123,6 +128,9 @@ Regras:
 
 ## 6. Currículo
 
+Os títulos desta secção são os da proposta aprovada. Os títulos em uso, com a
+nomenclatura do §2, estão em `course.json`.
+
 ### Fase 1: Fundamentos (completa na v1: 10 lições + 10 diagramas)
 
 | # | Lição | Diagrama interativo (id provisório) |
@@ -184,8 +192,8 @@ Regras:
    controlos em tempo real.
 3. As lições 5 e 10 estão marcadas como Síntese e incluem o mini-exercício
    opcional de 20 min.
-4. Todo o texto está em pt-PT e os termos técnicos estão em inglês e
-   destacados. Cada termo destacado existe no glossário.
+4. Todo o texto está em pt-PT e os termos técnicos aparecem como
+   "Português (English)" e destacados. Cada termo destacado existe no glossário.
 5. O glossário encontra os termos pela forma PT e pela forma EN (sem
    distinguir maiúsculas nem acentos).
 6. O progresso persiste entre recargas (`localStorage`) e o índice mostra a

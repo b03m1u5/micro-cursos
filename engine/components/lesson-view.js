@@ -22,8 +22,7 @@ function mentalModel(block, { course }) {
       const term = glossary.get(id);
       return html`
         <div class="keyterm">
-          <div class="kt-en">${termButton(id, glossary)}${term?.unit && html`<small>${term.unit}</small>`}</div>
-          <div class="kt-pt">${term?.pt}</div>
+          <div class="kt-name">${termButton(id, glossary)}${term?.unit && html`<small>${term.unit}</small>`}</div>
           <p>${richText(text, glossary)}</p>
         </div>`;
     })}</div>`;

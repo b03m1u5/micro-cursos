@@ -99,9 +99,6 @@ export const keepUnits = (text) => text.replace(/(\d) (?=(?:[mk]?[VAWΩ]|min)(?!
 const E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
 export const e12Between = (min, max) => [1, 10, 100, 1000].flatMap((decade) => E12.map((r) => r * decade)).filter((r) => r >= min && r <= max);
 
-/* Termo destacado: o motor abre o glossário a partir de data-term. */
-export const term = (id, label) => `<button type="button" class="term" data-term="${id}">${label}</button>`;
-
 export const toggle = (attribute, label) => `<button type="button" class="toggle" ${attribute} aria-pressed="false"><span class="dot" aria-hidden="true"></span><span data-label>${label}</span></button>`;
 export const press = (button, pressed) => button.setAttribute("aria-pressed", String(pressed));
 
@@ -127,7 +124,7 @@ export const battery = (x, y) => `
   <text data-svg-v class="kit-m" x="${x}" y="${y + 70}" text-anchor="middle"></text>
   <text x="${x}" y="${y + 99}" text-anchor="middle" font-size="16" font-weight="600" style="fill:var(--ink-3)">−</text>`;
 
-/* Símbolo do LED centrado na origem, com a corrente a descer (Anode em cima, Cathode em baixo).
+/* Símbolo do LED centrado na origem, com a corrente a descer (ânodo em cima, cátodo em baixo).
    Os raios vão à parte para não rodarem quando o LED é virado. */
 export const LED_SYMBOL = `
   <path d="M-17 -15 H17 L0 14 Z" stroke-width="2.5" stroke-linejoin="round" style="fill:var(--paper);stroke:var(--ink)"/>

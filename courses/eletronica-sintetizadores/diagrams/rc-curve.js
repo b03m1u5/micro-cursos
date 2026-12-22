@@ -1,5 +1,6 @@
 /* Diagrama "rc-curve": carga e descarga de um condensador através de uma resistência (Lição 7). */
-import { clamp, createMount, feedback, ground, line, readout, slider, soundAndReset, stage, term, toggle } from "./lib/diagram-kit.js";
+import { clamp, createMount, feedback, ground, line, readout, slider, soundAndReset, stage, toggle } from "./lib/diagram-kit.js";
+import { labels } from "./lib/terms.js";
 
 const SUPPLY = 5; // gate de 5 V
 const WINDOW = 3; // segundos visíveis no gráfico
@@ -8,9 +9,6 @@ const CAPS = [0.1, 0.22, 0.47, 1, 2.2, 4.7, 10].map((microfarads) => microfarads
 const DEFAULTS = { ohms: 1e5, cap: 5, gate: true, from: 0 };
 const PLOT = { x: 320, y: 50, w: 260, h: 210 };
 const TANK = { top: 150, height: 90 };
-
-const VOLTAGE = term("voltage", "Voltage"), CAP_TERM = term("capacitor", "Capacitor"), TAU = term("rc-time-constant", "RC Time Constant");
-const ATTACK = term("attack", "Attack"), RELEASE = term("release", "Release");
 
 const ohmsToSlider = (r) => Math.round((Math.log(r / R_MIN) / Math.log(R_MAX / R_MIN)) * R_STEPS);
 function sliderToOhms(step) {
@@ -24,8 +22,8 @@ const plotY = (v) => PLOT.y + PLOT.h * (1 - v / SUPPLY);
 const template = ({ id, offerSound }) => `
 <div class="diagram-grid">
   ${stage(id, {
-    title: "Condensador a carregar e a descarregar através de uma resistência",
-    desc: "À esquerda, um gate de 5 V liga a uma resistência R e a um condensador C para a massa. À direita, a curva da tensão no condensador ao longo de 3 segundos, com a marca de uma constante de tempo.",
+    title: "[[capacitor]] a carregar e a descarregar através de uma [[resistor]]",
+    desc: "À esquerda, um [[gate]] de 5 V liga a uma [[resistor]] R e a um [[capacitor]] C para a [[ground]]. À direita, a curva da [[voltage]] no [[capacitor]] ao longo de 3 segundos, com a marca de uma [[rc-time-constant]].",
   }, `
     <rect class="dk-box" x="15" y="58" width="80" height="54"/><text x="55" y="48" text-anchor="middle">Gate</text>
     <text class="dk-v" data-svg-gate x="55" y="92" text-anchor="middle"></text>
@@ -43,10 +41,10 @@ const template = ({ id, offerSound }) => `
     <text class="dk-v" data-svg-tau-value x="${PLOT.x}" y="326"></text>
     <text class="dk-v" data-svg-fc x="${PLOT.x}" y="356"></text>`)}
   <div class="diagram-controls">
-    ${readout("Voltage no condensador (Vc)")}
+    ${readout("[[voltage]] no [[capacitor]] · Vc")}
     <div class="toggle-row">${toggle("gate")}</div>
-    ${slider(id, "r", { label: "Resistance (R)", min: 0, max: R_STEPS, step: 1, hint: "1 kΩ – 1 MΩ · escala logarítmica" })}
-    ${slider(id, "c", { label: "Condensador (C)", min: 0, max: CAPS.length - 1, step: 1, hint: "0,1–10 µF · valores comerciais" })}
+    ${slider(id, "r", { label: "[[resistance]] · R", min: 0, max: R_STEPS, step: 1, hint: "1 kΩ – 1 MΩ · escala logarítmica" })}
+    ${slider(id, "c", { label: "[[capacitor]] · C", min: 0, max: CAPS.length - 1, step: 1, hint: "0,1–10 µF · valores comerciais" })}
     ${slider(id, "t", { label: "Instante (t)", min: 0, max: WINDOW, step: 0.01, hint: "Arrasta para percorrer a curva" })}
     <div class="toggle-row">${soundAndReset(offerSound)}</div>
     ${feedback}
@@ -55,7 +53,7 @@ const template = ({ id, offerSound }) => `
 
 export const mount = createMount("rc-curve", (kit) => {
   const { element, format, on, $ } = kit;
-  element.innerHTML = template(kit); // só texto fixo deste módulo
+  element.innerHTML = labels(template(kit)); // só texto fixo deste módulo
   const state = { ...DEFAULTS, t: 0 }; // from: tensão no condensador quando o gate mudou
 
   const tau = () => state.ohms * CAPS[state.cap];
@@ -85,9 +83,9 @@ export const mount = createMount("rc-curve", (kit) => {
   function explain() {
     const time = format.seconds(tau());
     if (tau() > WINDOW) return `τ = ${time}: a curva é mais lenta do que os 3 s do gráfico. É uma mudança muito lenta, própria de um pad.`;
-    if (tau() < 0.02) return `τ = ${time}: o ${CAP_TERM} segue o gate quase de imediato. Num envelope ouve-se como um ataque seco. Num carril de alimentação, é assim que se filtra ruído rápido.`;
-    if (state.gate) return `A carregar: ao fim de 1 τ (${time}) o ${CAP_TERM} já percorreu 63% do caminho, e ao fim de 5 τ está praticamente cheio. Esta ${TAU} é o ${ATTACK} de um envelope.`;
-    return `A descarregar: ao fim de 1 τ (${time}) resta 37% da ${VOLTAGE} inicial. Num envelope é a ${RELEASE}: a nota apaga-se aos poucos.`;
+    if (tau() < 0.02) return `τ = ${time}: o [[capacitor]] segue o [[gate]] quase de imediato. Numa [[envelope]] ouve-se como um [[attack]] seco. Num [[power-rail]], é assim que se filtra [[noise]] rápido.`;
+    if (state.gate) return `A carregar: ao fim de 1 τ (${time}) o [[capacitor]] já percorreu 63% do caminho, e ao fim de 5 τ está praticamente cheio. Esta [[rc-time-constant]] é o [[attack]] de uma [[envelope]].`;
+    return `A descarregar: ao fim de 1 τ (${time}) resta 37% da [[voltage]] inicial. Numa [[envelope]] é a [[release]]: a nota apaga-se aos poucos.`;
   }
 
   /* explained: a nota já está certa. Durante a animação não se reescreve, para os termos continuarem clicáveis. */

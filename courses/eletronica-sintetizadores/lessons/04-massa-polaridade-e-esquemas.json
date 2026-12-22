@@ -7,13 +7,13 @@
       "title": "Modelo mental",
       "analogy": [
         "Um [[schematic]] é como o mapa do metro: mostra que estações estão ligadas, não a distância nem as curvas do túnel. Duas peças longe uma da outra no papel podem estar encostadas na placa. O que conta são os [[node|nós]]: tudo o que está unido por um fio é o mesmo ponto.",
-        "O [[ground]] é o nível do mar desse mapa. Ninguém diz só “estou a 300 metros”: diz-se acima do nível do mar. Com a [[voltage]] é igual. “9 V” quer dizer 9 V acima do [[ground]], e o carril de −12 V de um [[eurorack]] está 12 V abaixo. A [[polarity]] diz para que lado se sobe.",
-        "Uma nota prometida na Lição 1: nos esquemas, a [[current]] vai do + para o −. É a [[conventional-current]]. Os eletrões, que têm carga negativa, andam ao contrário. As contas dão o mesmo, e todos os símbolos seguem a convenção."
+        "A [[ground]] é o nível do mar desse mapa. Ninguém diz só “estou a 300 metros”: diz-se acima do nível do mar. Com a [[voltage]] é igual. “9 V” quer dizer 9 V acima da [[ground]], e o [[power-rail]] de −12 V de um [[eurorack]] está 12 V abaixo. A [[polarity]] diz para que lado se sobe.",
+        "Uma nota prometida na Lição 1: nos [[schematic|esquemas]], a [[current]] vai do + para o −. É o [[conventional-current]]. Os eletrões, que têm [[charge]] negativa, andam ao contrário. As contas dão o mesmo, e todos os símbolos seguem a convenção."
       ],
       "terms": [
-        { "term": "ground", "text": "O ponto a que chamamos 0 V. Todos os símbolos de [[ground]] de um esquema estão ligados entre si, mesmo sem fio desenhado." },
-        { "term": "polarity", "text": "O sentido + / −. Uma resistência não quer saber; um [[led]], uma pilha ou um integrado querem." },
-        { "term": "schematic", "text": "O desenho das ligações com símbolos normalizados. Lê-se de [[node|nó]] em [[node|nó]], não peça a peça." }
+        { "term": "ground", "text": "O ponto a que chamamos 0 V. Todos os símbolos de [[ground]] de um [[schematic]] estão ligados entre si, mesmo sem fio desenhado." },
+        { "term": "polarity", "text": "O sentido + / −. Uma [[resistor]] não quer saber; um [[led]], uma pilha ou um [[integrated-circuit]] querem." },
+        { "term": "schematic", "text": "O desenho das ligações com símbolos normalizados. Lê-se ponto a ponto, seguindo os [[node|nós]], e não peça a peça." }
       ]
     },
     "applications": {
@@ -22,31 +22,31 @@
       "items": [
         {
           "icon": "icons/plug.svg",
-          "title": "A ficha [[center-negative]] dos pedais",
+          "title": "A ficha de [[center-negative]] dos pedais",
           "text": "Quase todos os pedais de 9 V querem o − no pino central e o + por fora. Muitos adaptadores de outros aparelhos são ao contrário e encaixam na perfeição. Antes de ligares, compara o símbolo com os círculos no adaptador e no pedal. A [[voltage]] certa com a [[polarity]] errada também estraga."
         },
         {
           "icon": "icons/diode.svg",
           "title": "As marcas na placa de um pedal em kit",
-          "text": "Quem monta um pedal em kit lê a [[polarity]] na própria placa. Junto a um [[led]], “A” é o [[anode]] e “K” o [[cathode]]. Num [[diode]], a risca da peça é o [[cathode]] e fica alinhada com a risca desenhada. Os pontos “GND” são todos o mesmo [[node|nó]]: a manga dos jacks e o − da alimentação vão lá ter. Basta uma peça ao contrário para o pedal ficar mudo."
+          "text": "Quem monta um pedal em kit lê a [[polarity]] na própria placa. Junto a um [[led]], “A” é o [[anode]] e “K” o [[cathode]]. Num [[diode]], a risca da peça é o [[cathode]] e fica alinhada com a risca desenhada. Os pontos “GND” são todos o mesmo [[node]], a [[ground]]: a manga (Sleeve) dos jacks e o − da alimentação vão lá ter. Basta uma peça ao contrário para o pedal ficar mudo."
         }
       ]
     },
     "diagram": {
-      "title": "Raio-X: da montagem ao esquema",
+      "title": "Raio-X: da montagem ao esquema (Schematic)",
       "shortTitle": "Diagrama",
-      "intro": "É o mesmo [[circuit]], desenhado de duas maneiras. Escolhe uma peça ou um [[node|nó]], nos botões ou no desenho, e encontra-o nos dois lados. Depois provoca uma avaria de [[polarity]] e lê as tensões.",
-      "caption": "A = Anode, K = Cathode. Circuito: pilha de 9 V, 1 kΩ e LED vermelho (2 V). As tensões são medidas em relação ao Ground, com a ponta preta do multímetro no fio preto.",
-      "fallback": "à esquerda, uma pilha de 9 V, um fio vermelho, uma resistência de 1 kΩ, um [[led]] e um fio preto de regresso. À direita, o [[schematic]] do mesmo [[circuit]], com dois símbolos de [[ground]] em vez do fio preto. O [[node|nó]] da pilha está a 9 V, o nó entre a resistência e o [[led]] a 2 V e passam 7 mA. Com a pilha ou o [[led]] ao contrário, a [[current]] é zero e o nó do meio lê o mesmo que o da pilha."
+      "intro": "É o mesmo [[circuit]], desenhado de duas maneiras. Escolhe uma peça ou um [[node]], nos botões ou no desenho, e encontra-o nos dois lados. Depois provoca uma avaria de [[polarity]] e lê as [[voltage|tensões]].",
+      "caption": "A = [[anode]], K = [[cathode]]. Montagem: pilha de 9 V, 1 kΩ e LED vermelho (2 V). Todos os valores em volts são medidos em relação à [[ground]], com a ponta preta do [[multimeter]] no fio preto.",
+      "fallback": "à esquerda, uma pilha de 9 V, um fio vermelho, uma [[resistor]] de 1 kΩ, um [[led]] e um fio preto de regresso. À direita, o [[schematic]] do mesmo [[circuit]], com dois símbolos de [[ground]] em vez do fio preto. O [[node]] da pilha está a 9 V, o [[node]] entre a [[resistor]] e o [[led]] a 2 V e passam 7 mA. Com a pilha ou o [[led]] ao contrário, a [[current]] é zero e o ponto do meio lê o mesmo que o da pilha."
     },
     "check": {
       "title": "Verificação prática",
       "shortTitle": "Verificação",
-      "scenario": "Montaste um indicador a partir de um [[schematic]]: pilha de 9 V, 1 kΩ e um [[led]] vermelho para o [[ground]]. O [[led]] não acende. Com a ponta preta do [[multimeter]] no − da pilha, lês 9 V antes da resistência, 9 V entre a resistência e o [[led]], e 0 V na outra perna do [[led]]. O que se passa, e que valor devias ler no meio?",
+      "scenario": "Montaste um indicador a partir de um [[schematic]]: pilha de 9 V, 1 kΩ e um [[led]] vermelho para a [[ground]]. O [[led]] não acende. Com a ponta preta do [[multimeter]] no − da pilha, lês 9 V antes da [[resistor]], 9 V entre ela e o [[led]], e 0 V na outra perna do [[led]]. O que se passa, e que valor devias ler no meio?",
       "answer": [
-        "Há 9 V dos dois lados da resistência, ou seja, 0 V aos seus terminais. Pela [[ohms-law]], I = 0 V / 1 kΩ = **0 mA**. A resistência está boa: simplesmente não passa [[current]].",
-        "A outra perna do [[led]] está mesmo a 0 V, por isso a ligação ao [[ground]] existe. Sobra o [[led]]: está **virado ao contrário** (o mais provável) ou queimado. Roda-o: a perna comprida, o [[anode]], fica do lado da resistência.",
-        "Quando conduz, o nó do meio desce para cerca de **2 V** e passam (9 V − 2 V) / 1 kΩ = **7 mA**. Experimenta no diagrama com “Virar o LED”."
+        "Há 9 V dos dois lados da [[resistor]], ou seja, 0 V aos seus terminais. Pela [[ohms-law]], I = 0 V / 1 kΩ = **0 mA**. A [[resistor]] está boa: simplesmente não passa [[current]].",
+        "A outra perna do [[led]] está mesmo a 0 V, por isso a ligação à [[ground]] existe. Sobra o [[led]]: está **virado ao contrário** (o mais provável) ou queimado. Roda-o: a perna comprida, o [[anode]], fica do lado da [[resistor]].",
+        "Quando conduz, o [[node]] do meio desce para cerca de **2 V** e passam (9 V − 2 V) / 1 kΩ = **7 mA**. Experimenta no diagrama com “Virar o LED”."
       ]
     }
   }

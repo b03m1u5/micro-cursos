@@ -5,11 +5,11 @@
   "blocks": {
     "mentalModel": {
       "title": "Modelo mental",
-      "analogy": "Pensa numa corda de guitarra. O dedo divide-a em duas partes: uma encolhe na mesma medida em que a outra cresce, mas a corda inteira tem sempre o mesmo comprimento. Num [[potentiometer]] acontece o mesmo. A pista de [[resistance]] é a corda, e o cursor (o [[wiper]]) é o dedo. A [[voltage]] que tiras no cursor depende da parte que fica entre ele e a [[ground]]. Falta uma coisa: o ouvido não mede o som em linha reta. Para que um botão de volume pareça subir de forma regular, a pista tem de ser desenhada com uma curva.",
+      "analogy": "Pensa numa corda de guitarra. O dedo divide-a em duas partes: uma encolhe na mesma medida em que a outra cresce, mas a corda inteira tem sempre o mesmo comprimento. Num [[potentiometer]] acontece o mesmo. A pista de [[resistance]] é a corda, e o [[wiper]] é o dedo. A [[voltage]] que lá tiras depende da parte que fica entre ele e a [[ground]]. Falta uma coisa: o ouvido não mede o som em linha reta. Para que um botão de volume pareça subir de forma regular, a pista tem de ser desenhada com uma curva.",
       "terms": [
-        { "term": "potentiometer", "text": "Três terminais: as duas pontas da pista e o cursor. Um “B10k” tem 10 kΩ de ponta a ponta e curva linear." },
-        { "term": "voltage-divider", "text": "Duas resistências em [[series]]. No ponto do meio sai uma fração da entrada: Vout = Vin × R2 / (R1 + R2)." },
-        { "term": "audio-taper", "text": "A pista “A”: a meio curso entrega só cerca de 10% da [[voltage]]. A pista “B”, ou [[linear-taper]], entrega 50%." }
+        { "term": "potentiometer", "text": "Três terminais: as duas pontas da pista e o [[wiper]]. Um “B10k” tem 10 kΩ de ponta a ponta e uma [[linear-taper]]." },
+        { "term": "voltage-divider", "text": "Duas [[resistor|resistências]] em [[series]]. No ponto do meio sai uma fração da entrada: Vout = Vin × R2 / (R1 + R2)." },
+        { "term": "audio-taper", "text": "A pista “A”: a meio curso entrega só cerca de 10% da [[voltage]]. A pista “B”, com uma [[linear-taper]], entrega 50%." }
       ]
     },
     "applications": {
@@ -19,28 +19,28 @@
         {
           "icon": "icons/knob.svg",
           "title": "O botão de volume de um pedal ou de uma mesa",
-          "text": "O volume é quase sempre um [[potentiometer]] com [[audio-taper]]. Reduzir a [[voltage]] do sinal para metade tira só 6 [[decibel|dB]], e o ouvido ainda percebe cerca de dois terços do volume. Com um pot linear, a maior parte da mudança fica espremida no início do curso."
+          "text": "O volume é quase sempre um [[potentiometer]] com [[audio-taper]]. Reduzir a [[voltage]] do sinal para metade tira só 6 [[decibel|dB]], e o ouvido ainda percebe cerca de dois terços do volume. Com uma [[linear-taper]], a maior parte da mudança fica espremida no início do curso."
         },
         {
           "icon": "icons/rack.svg",
-          "title": "O [[cutoff-frequency|cutoff]] e os atenuadores de um [[eurorack]]",
-          "text": "Um botão de [[cutoff-frequency|cutoff]] costuma ser um [[voltage-divider]] que cria uma [[control-voltage]] para o [[vcf]]. Aqui usa-se normalmente [[linear-taper]], porque a conversão para uma escala musical já é feita dentro do módulo. Um atenuador de [[control-voltage|CV]] é o mesmo circuito, com o sinal do cabo no lugar da fonte fixa."
+          "title": "A [[cutoff-frequency]] e os [[attenuator|atenuadores]] de um [[eurorack]]",
+          "text": "Um botão de [[cutoff-frequency]] costuma ser um [[voltage-divider]] que cria uma [[control-voltage]] para o [[vcf]]. Aqui usa-se normalmente uma [[linear-taper]], porque a conversão para uma escala musical já é feita dentro do módulo. Um [[attenuator]] é o mesmo [[circuit]], com o sinal do cabo no lugar da [[voltage]] fixa."
         }
       ]
     },
     "diagram": {
-      "title": "Potenciómetro: linear contra áudio",
+      "title": "Potenciómetro (Potentiometer): duas curvas",
       "shortTitle": "Diagrama",
-      "intro": "Roda o cursor e vê como R1 e R2 dividem a [[voltage]]. Depois troca a curva entre B e A na mesma posição: compara Vout com a barra do volume percebido.",
-      "caption": "Simplificação: o volume percebido usa a regra “+10 dB soa a cerca do dobro”. Os potenciómetros “A” reais aproximam a curva com dois ou três troços retos. Nada está ligado a Vout: uma carga de valor baixo faria a tensão descer. O som é opcional e começa sempre desligado.",
-      "fallback": "um [[potentiometer]] de 10 kΩ ligado entre Vin e a [[ground]], com o cursor a dividir a pista em R1 e R2, e um gráfico com as curvas linear (B) e áudio (A). Com Vin = 5 V e o botão a meio, a curva B entrega 2,50 V (−6 dB, cerca de 66% do volume percebido) e a curva A entrega 0,50 V (−20 dB, cerca de 25%). Fórmula: Vout = Vin × R2 / (R1 + R2)."
+      "intro": "Roda o [[wiper]] e vê como R1 e R2 dividem a [[voltage]]. Depois troca a curva entre B e A na mesma posição: compara Vout com a barra do volume percebido.",
+      "caption": "Simplificação: o volume percebido usa a regra “+10 dB soa a cerca do dobro”. Os componentes “A” reais aproximam a curva com dois ou três troços retos. Nada está ligado a Vout: uma [[load]] de valor baixo faria a [[voltage]] descer. O som é opcional e começa sempre desligado.",
+      "fallback": "um [[potentiometer]] de 10 kΩ ligado entre Vin e a [[ground]], com o [[wiper]] a dividir a pista em R1 e R2, e um gráfico com duas curvas: B, a [[linear-taper]], e A, a [[audio-taper]]. Com Vin = 5 V e o botão a meio, a curva B entrega 2,50 V (−6 dB, cerca de 66% do volume percebido) e a curva A entrega 0,50 V (−20 dB, cerca de 25%). Fórmula: Vout = Vin × R2 / (R1 + R2)."
     },
     "check": {
       "title": "Verificação prática",
       "shortTitle": "Verificação",
-      "scenario": "Montaste um pequeno amplificador de auscultadores e puseste um [[potentiometer]] “B10k” no volume. Quando rodas o botão, o som salta de silêncio para quase no máximo no primeiro terço do curso, e o resto quase não faz diferença. Tens na gaveta um “A10k” e outro “B10k”. Qual dos dois usas no volume? E qual usarias para criar uma [[control-voltage]] de 1,5 V a partir de 5 V, e em que posição?",
+      "scenario": "Montaste um pequeno [[amplifier]] de auscultadores e puseste um [[potentiometer]] “B10k” no volume. Quando rodas o botão, o som salta de silêncio para quase no máximo no primeiro terço do curso, e o resto quase não faz diferença. Tens na gaveta um “A10k” e outro “B10k”. Qual dos dois usas no volume? E qual usarias para criar uma [[control-voltage]] de 1,5 V a partir de 5 V, e em que posição?",
       "answer": [
-        "No volume, usa o **A10k**. O teu “B10k” é linear: a 33% do curso já entrega 33% da [[voltage]], cerca de −10 [[decibel|dB]], e isso já soa a metade do volume. Com [[audio-taper]], cada quarto do curso soma à volta de 10 dB, e o volume parece subir de forma regular.",
+        "No volume, usa o **A10k**. O teu “B10k” tem uma [[linear-taper]]: a 33% do curso já entrega 33% da [[voltage]], cerca de −10 [[decibel|dB]], e isso já soa a metade do volume. Com uma [[audio-taper]], cada quarto do curso soma à volta de 10 dB, e o volume parece subir de forma regular.",
         "Para a [[control-voltage]], usa o **B10k**, que é previsível: 1,5 V / 5 V = 0,30, ou seja, **30% do curso**. Nesse ponto R2 = 3 kΩ e R1 = 7 kΩ, e Vout = 5 V × 3 kΩ / 10 kΩ = **1,5 V**.",
         "A troca é direta: os dois têm os mesmos três terminais e os mesmos 10 kΩ de ponta a ponta. Só muda a forma da pista."
       ]

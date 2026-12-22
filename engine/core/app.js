@@ -115,5 +115,12 @@ root.addEventListener("click", (event) => {
   const term = event.target.closest("[data-term]");
   if (term) glossary.open(term.dataset.term);
 });
+root.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const term = event.target.closest("[data-term]");
+  if (!term) return;
+  event.preventDefault(); // o Espaço não faz scroll
+  glossary.open(term.dataset.term);
+});
 
 startRouter(navigate);

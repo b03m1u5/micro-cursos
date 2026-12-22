@@ -1,6 +1,7 @@
 /* Diagrama "breadboard-xray": dimmer de LED a 9 V numa breadboard, com as tiras internas à vista (Lição 5, Síntese 1).
    Cada passo do mini-exercício da lição pode pedir-lhe que mostre a tira de que fala. */
-import { KIT_STYLE, clamp, defineDiagram, flowPath, flowSpeed, glowGradient, keepUnits, press, spokenOhms, term, toggle } from "./lib/kit.js";
+import { KIT_STYLE, clamp, defineDiagram, flowPath, flowSpeed, glowGradient, keepUnits, press, spokenOhms, toggle } from "./lib/kit.js";
+import { labels, plain, rich } from "./lib/terms.js";
 
 const SUPPLY = 9, DROP = 2, FIXED = 470, POT = 10000;
 const DEFAULTS = { knob: 50, fault: "none", xray: true, strip: 9 };
@@ -19,8 +20,6 @@ const STRIPS = [
   ...columns.map((column) => ({ column, half: "f–j", y1: ROWS.f, y2: ROWS.j })),
 ];
 const upper = (column) => 1 + column; // índice da tira a–e de uma coluna
-
-const LED = term("led", "LED"), CURRENT = term("current", "Current"), GROUND = term("ground", "Ground"), POTENTIOMETER = term("potentiometer", "Potentiometer"), OPEN = term("open-circuit", "Open Circuit");
 
 /* Caminho da corrente na montagem certa e com o LED em curto; nos dois casos passa por dentro das tiras. */
 const START = `M40 ${PLUS} H${X(3)} V${ROWS.b} H${X(8)} V272 H${X(10)}`;
@@ -55,8 +54,8 @@ const template = (id) => `
 <div class="diagram-grid">
   <div class="diagram-stage">
     <svg class="kit-svg" data-board viewBox="0 0 600 380" role="img" aria-labelledby="${id}-title ${id}-desc">
-      <title id="${id}-title">Breadboard vista de cima com um dimmer de LED a 9 V</title>
-      <desc id="${id}-desc">Fio vermelho do carril positivo à coluna 3, resistência de 470 ohms da coluna 3 à 8, potenciómetro de 10 quilo-ohms nas colunas 8, 10 e 12, LED da coluna 10 à 14 e fio preto da coluna 14 ao carril negativo. O Raio-X mostra as tiras que ligam os furos por dentro.</desc>
+      <title id="${id}-title">[[breadboard]] vista de cima com um dimmer de LED a 9 V</title>
+      <desc id="${id}-desc">Fio vermelho do [[power-rail]] positivo à coluna 3, [[resistor]] de 470 ohms da coluna 3 à 8, [[potentiometer]] de 10 quilo-ohms nas colunas 8, 10 e 12, LED da coluna 10 à 14 e fio preto da coluna 14 ao [[power-rail]] negativo. O Raio-X mostra as tiras que ligam os furos por dentro.</desc>
       <defs>${glowGradient(`${id}-glow`, "#e5322d")}</defs>
       <rect x="54" y="42" width="506" height="332" style="fill:var(--surface-2);stroke:var(--ink-3)"/>
       <rect x="54" y="228" width="506" height="16" style="fill:var(--rule)"/>
@@ -93,12 +92,12 @@ const template = (id) => `
   </div>
   <div class="diagram-controls">
     <div class="readout">
-      <div class="r-label">Current no LED (I)</div>
+      <div class="r-label">[[current]] no LED · I</div>
       <div class="r-big" data-i></div>
       <div class="r-formula" data-formula></div>
     </div>
     <div class="control">
-      <label for="${id}-k">Dimmer (Potentiometer) <output for="${id}-k" data-k-out></output></label>
+      <label for="${id}-k"><span>Dimmer · [[potentiometer]]</span> <output for="${id}-k" data-k-out></output></label>
       <input id="${id}-k" type="range" min="0" max="100" step="1" data-k>
       <div class="hint">mínimo = 10 kΩ · máximo = 0 Ω</div>
     </div>
@@ -123,7 +122,7 @@ const template = (id) => `
 </div>`;
 
 export const mount = defineDiagram("breadboard-xray", (element, { id, on, announce, flow, volts, ohms, milliamps }) => {
-  element.innerHTML = keepUnits(template(id)); // só texto fixo deste módulo
+  element.innerHTML = keepUnits(labels(template(id))); // só texto fixo deste módulo
   const $ = (selector) => element.querySelector(selector);
   const all = (selector) => [...element.querySelectorAll(selector)];
   const state = { ...DEFAULTS };
@@ -145,41 +144,41 @@ export const mount = defineDiagram("breadboard-xray", (element, { id, on, announ
     const afterFixed = volts(SUPPLY - (total * FIXED) / 1000);
     const wiring = {
       0: ["o + da pilha e o fio vermelho", volts(SUPPLY)],
-      1: ["o − da pilha e o fio preto. É o Ground", volts(0)],
-      [upper(3)]: ["o fio vermelho e a resistência de 470 Ω", volts(SUPPLY)],
-      [upper(8)]: ["a resistência de 470 Ω e o pino da esquerda do potenciómetro", afterFixed],
-      [upper(10)]: ["o pino do meio do potenciómetro e a perna comprida do LED (Anode)", volts(DROP)],
-      [upper(12)]: ["só o pino da direita do potenciómetro, que aqui não se usa", null],
-      [upper(14)]: ["a perna curta do LED (Cathode) e o fio preto", volts(0)],
+      1: ["o − da pilha e o fio preto. É a [[ground]]", volts(0)],
+      [upper(3)]: ["o fio vermelho e a [[resistor]] de 470 Ω", volts(SUPPLY)],
+      [upper(8)]: ["a [[resistor]] de 470 Ω e o pino da esquerda do [[potentiometer]]", afterFixed],
+      [upper(10)]: ["o pino do meio do [[potentiometer]] e a perna comprida do LED, o [[anode]]", volts(DROP)],
+      [upper(12)]: ["só o pino da direita do [[potentiometer]], que aqui não se usa", null],
+      [upper(14)]: ["a perna curta do LED, o [[cathode]], e o fio preto", volts(0)],
     };
     if (fault === "open") {
-      wiring[upper(7)] = ["a resistência, uma coluna ao lado do sítio certo", volts(SUPPLY)];
-      wiring[upper(8)] = ["só o pino da esquerda do potenciómetro: a resistência não chega cá", volts(0)];
+      wiring[upper(7)] = ["a [[resistor]], uma coluna ao lado do sítio certo", volts(SUPPLY)];
+      wiring[upper(8)] = ["só o pino da esquerda do [[potentiometer]]: a [[resistor]] não chega cá", volts(0)];
       wiring[upper(10)][1] = volts(0);
     }
     if (fault === "short") {
-      wiring[upper(10)] = ["o potenciómetro, as duas pernas do LED e o fio preto", volts(0)];
+      wiring[upper(10)] = ["o [[potentiometer]], as duas pernas do LED e o fio preto", volts(0)];
       delete wiring[upper(14)];
     }
     return wiring;
   }
 
-  const stripName = ({ rail, column, half }) => (rail ? `carril ${rail}` : `coluna ${column}, ${half}`);
+  const stripName = ({ rail, column, half }) => (rail ? plain(`[[power-rail]] ${rail}`) : `Coluna ${column}, ${half}`);
 
   function describeStrip(result) {
     const strip = STRIPS[state.strip];
     const [what, measured] = contents(result)[state.strip] ?? [];
-    const reach = strip.rail ? "Todos os furos desta linha estão ligados entre si." : `Os 5 furos ${strip.half} desta coluna são o mesmo Node.`;
+    const reach = strip.rail ? "Todos os furos desta linha estão ligados entre si." : `Os 5 furos ${strip.half} desta coluna são o mesmo [[node]].`;
     if (!what) return `${reach} Nada ligado aqui.${strip.half === "f–j" ? " O rego do meio separa-a da metade de cima." : ""}`;
-    return `${reach} Ligado aqui: ${what}.${measured ? ` Mede-se cerca de ${measured} em relação ao Ground.` : ""}`;
+    return `${reach} Ligado aqui: ${what}.${measured ? ` Mede-se cerca de ${measured} em relação à [[ground]].` : ""}`;
   }
 
   function explain({ led, total }) {
-    if (state.fault === "open") return `A resistência acaba na coluna 7 e o ${POTENTIOMETER} começa na 8. Colunas vizinhas não se tocam: é um ${OPEN}, e a ${CURRENT} é 0 mA.`;
-    if (state.fault === "short") return `As duas pernas do ${LED} estão na mesma tira, ou seja, no mesmo ponto. A ${CURRENT} (${milliamps(total)}) passa pela tira e ignora o ${LED}, que fica apagado.`;
-    if (state.knob === 100) return `Dimmer no máximo: o ${POTENTIOMETER} vale 0 Ω. Sem a resistência fixa de 470 Ω, nada limitava a ${CURRENT}. Com ela, ficas nos ${milliamps(led)}.`;
-    if (state.knob === 0) return `Dimmer no mínimo: 470 Ω + 10 kΩ em ${term("series", "Series")} deixam passar só ${milliamps(led)}. O ${LED} mal se vê.`;
-    return `Segue os pontos: + da pilha, coluna 3, resistência, coluna 8, ${POTENTIOMETER}, coluna 10, ${LED}, coluna 14 e ${GROUND}. Dentro de cada coluna viajam pela tira.`;
+    if (state.fault === "open") return "A [[resistor]] acaba na coluna 7 e o [[potentiometer]] começa na 8. Colunas vizinhas não se tocam: é um [[open-circuit]], e a [[current]] é 0 mA.";
+    if (state.fault === "short") return `As duas pernas do [[led]] estão na mesma tira, ou seja, no mesmo ponto. A [[current]] (${milliamps(total)}) passa pela tira e ignora o [[led]], que fica apagado.`;
+    if (state.knob === 100) return `Dimmer no máximo: o [[potentiometer]] vale 0 Ω. Sem a [[resistor]] fixa de 470 Ω, nada limitava a [[current]]. Com ela, ficas nos ${milliamps(led)}.`;
+    if (state.knob === 0) return `Dimmer no mínimo: 470 Ω + 10 kΩ em [[series]] deixam passar só ${milliamps(led)}. O [[led]] mal se vê.`;
+    return "Segue os pontos: + da pilha, coluna 3, [[resistor]], coluna 8, [[potentiometer]], coluna 10, [[led]], coluna 14 e [[ground]]. Dentro de cada coluna viajam pela tira.";
   }
 
   function update({ silent = false } = {}) {
@@ -194,18 +193,18 @@ export const mount = defineDiagram("breadboard-xray", (element, { id, on, announ
     $("[data-s]").value = state.strip;
     $("[data-s-out]").textContent = stripName(strip);
     $("[data-s]").setAttribute("aria-valuetext", stripName(strip).replace("+", "positivo").replace("−", "negativo"));
-    $("[data-s-info]").textContent = keepUnits(describeStrip(result));
+    $("[data-s-info]").textContent = keepUnits(plain(describeStrip(result)));
     for (const button of all("[data-fault]")) press(button, button.dataset.fault === fault);
     press($("[data-xray]"), state.xray);
     $("[data-board]").classList.toggle("bx-hidden", !state.xray);
     for (const rect of all("[data-strip]")) rect.classList.toggle("bx-on", Number(rect.dataset.strip) === state.strip);
 
     $("[data-i]").textContent = milliamps(led);
-    $("[data-formula]").textContent = keepUnits({
+    $("[data-formula]").textContent = keepUnits(plain({
       none: `I = (9 V − 2 V) / (470 Ω + ${ohms(pot)}) = ${milliamps(led)}`,
-      open: "Malha aberta → I = 0 mA",
-      short: `LED em curto. Na pilha: 9 V / ${ohms(resistance)} = ${milliamps(total)}`,
-    }[fault]);
+      open: "[[open-circuit]] → I = 0 mA",
+      short: `LED em [[short-circuit]]. Na pilha: 9 V / ${ohms(resistance)} = ${milliamps(total)}`,
+    }[fault]));
 
     const end = X(fault === "open" ? 7 : 8);
     $("[data-resistor-leg]").setAttribute("d", `M${X(3)} ${ROWS.b} H${end}`);
@@ -218,12 +217,12 @@ export const mount = defineDiagram("breadboard-xray", (element, { id, on, announ
     $("[data-flow]").style.display = fault === "open" ? "none" : "";
     dots.speed = flowSpeed(total * 2); // o dobro da escala habitual, para se ver o mínimo do dimmer
 
-    $("[data-note]").innerHTML = keepUnits(explain(result)); // texto fixo deste módulo e números formatados
+    $("[data-note]").innerHTML = keepUnits(rich(explain(result))); // texto fixo deste módulo e números formatados
     $("[data-note]").classList.toggle("warn", fault !== "none");
     return result;
   }
 
-  const announceCircuit = () => announce(`Current no LED: ${$("[data-i]").textContent.replace("mA", "miliamperes")}. ${$("[data-note]").textContent}`);
+  const announceCircuit = () => announce(plain(`[[current]] no LED: ${$("[data-i]").textContent.replace("mA", "miliamperes")}. ${$("[data-note]").textContent}`));
   const announceStrip = () => announce(`${stripName(STRIPS[state.strip])}. ${$("[data-s-info]").textContent}`);
   const set = (changes, say = announceCircuit) => { Object.assign(state, changes); update(); say(); };
   on($("[data-k]"), "input", (event) => set({ knob: Number(event.target.value) }));
