@@ -1,5 +1,5 @@
 /* Diagrama "breadboard-xray": dimmer de LED a 9 V numa breadboard, com as tiras internas à vista (Lição 5, Síntese 1).
-   Inclui o mini-exercício opcional de 20 min: cada passo mostra na placa a tira de que fala. */
+   Cada passo do mini-exercício da lição pode pedir-lhe que mostre a tira de que fala. */
 import { KIT_STYLE, clamp, defineDiagram, flowPath, flowSpeed, glowGradient, keepUnits, press, spokenOhms, term, toggle } from "./lib/kit.js";
 
 const SUPPLY = 9, DROP = 2, FIXED = 470, POT = 10000;
@@ -20,7 +20,7 @@ const STRIPS = [
 ];
 const upper = (column) => 1 + column; // índice da tira a–e de uma coluna
 
-const LED = term("led", "LED"), CURRENT = term("current", "Current"), VOLTAGE = term("voltage", "Voltage"), RESISTANCE = term("resistance", "Resistance"), GROUND = term("ground", "Ground"), RAIL = term("power-rail", "Power Rail"), POTENTIOMETER = term("potentiometer", "Potentiometer"), BREADBOARD = term("breadboard", "Breadboard"), JUMPER = term("jumper-wire", "Jumper Wire"), OPEN = term("open-circuit", "Open Circuit"), MULTIMETER = term("multimeter", "Multimeter");
+const LED = term("led", "LED"), CURRENT = term("current", "Current"), GROUND = term("ground", "Ground"), POTENTIOMETER = term("potentiometer", "Potentiometer"), OPEN = term("open-circuit", "Open Circuit");
 
 /* Caminho da corrente na montagem certa e com o LED em curto; nos dois casos passa por dentro das tiras. */
 const START = `M40 ${PLUS} H${X(3)} V${ROWS.b} H${X(8)} V272 H${X(10)}`;
@@ -37,18 +37,6 @@ const stripRect = (strip, i, attribute) => (strip.rail
 const jumper = (attribute, x, y1, y2, color) => `<g ${attribute}><path d="M${x} ${y1} V${y2}" stroke-width="5" stroke="${color}"/><circle cx="${x}" cy="${y1}" r="4" fill="${color}"/><circle cx="${x}" cy="${y2}" r="4" fill="${color}"/></g>`;
 const ledTop = (id, fault, x, y, legs) => `<g data-led="${fault}"><path d="${legs}" stroke-width="3" style="stroke:var(--ink-3)"/><circle data-glow cx="${x}" cy="${y}" r="48" fill="url(#${id}-glow)" opacity="0"/><circle cx="${x}" cy="${y}" r="13" fill="#f3b3b0" stroke-width="2.5" style="stroke:var(--ink)"/></g>`;
 
-const EXERCISE = {
-  materials: [`${BREADBOARD} de 400 ou 830 furos`, "pilha de 9 V com clip", `${LED} vermelho`, "resistência de 470 Ω (amarelo, violeta, castanho)", `${POTENTIOMETER} de 10 kΩ`, `3 ou 4 fios (${JUMPER})`, `opcional: ${MULTIMETER}`],
-  steps: [
-    { time: "2 min", title: "Prepara", text: `Deixa a pilha fora do clip até ao passo 5. Liga os fios do clip aos barramentos: vermelho no +, preto no −.`, strip: 0 },
-    { time: "3 min", title: "Traz os 9 V para a coluna 3", text: `Um ${JUMPER} vermelho vai do barramento + ao furo a3. Todos os furos a3–e3 ficam a 9 V.`, strip: upper(3) },
-    { time: "4 min", title: "Resistência e potenciómetro", text: `Põe a resistência entre b3 e b8. Encaixa o ${POTENTIOMETER} em e8, e10 e e12: só usas o pino da esquerda e o do meio. Se os pinos do teu ficarem noutras colunas, muda as peças para as mesmas colunas dos pinos.`, strip: upper(8) },
-    { time: "3 min", title: "LED e regresso ao Ground", text: `Perna comprida do ${LED} em b10, perna curta em b14. Um ${JUMPER} preto liga a14 ao barramento −.`, strip: upper(14) },
-    { time: "4 min", title: "Liga e mede", text: `Compara com o diagrama antes de ligares a pilha. Roda o eixo: o ${LED} deve ir de fraco a forte (se for ao contrário, o potenciómetro está só virado). Com o ${MULTIMETER} em V, ponta preta no barramento −, conta com cerca de 9 V na coluna 3 e 2 V na coluna 10.`, strip: upper(10) },
-    { time: "4 min", title: "Provoca uma avaria", text: `Desliga a pilha, passa a perna da resistência de b8 para b7 e volta a ligar. O ${LED} apaga-se. Explica porquê antes de carregares em “Coluna errada” no diagrama. No fim, desliga a pilha.`, strip: upper(7) },
-  ],
-};
-
 const template = (id) => `
 <style>${KIT_STYLE}
   .bx-strip { fill: var(--accent); fill-opacity: .16; stroke: var(--accent); stroke-opacity: .5; }
@@ -59,22 +47,7 @@ const template = (id) => `
   .bx-group .toggle[aria-pressed="true"] { border-color: var(--ink); background: var(--surface-2); }
   .bx-legend { font-size: 14px; font-weight: 500; width: 100%; }
   .bx-info { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); margin: 4px 0 0; min-height: 3em; }
-  .bx-ex { border-top: 1px solid var(--ink); padding: 24px 20px; }
-  .bx-ex h3 { margin: 4px 0 8px; font-size: 20px; }
-  .bx-ex p { margin: 0; }
-  .bx-ex-body { display: grid; grid-template-columns: 1fr 1.9fr; gap: 28px; margin-top: 18px; }
-  .bx-ex-body > * { min-width: 0; }
-  .bx-ex h4 { font: 500 12px/1.5 var(--mono); color: var(--accent-ink); margin: 0 0 8px; }
-  .bx-ex ul { margin: 0 0 16px; padding-left: 18px; font-size: 15px; line-height: 1.6; }
-  .bx-ex ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
-  .bx-ex ol li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; padding: 12px 0; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.55; }
-  .bx-ex ol li::before { content: counter(step); font: 600 15px/1.55 var(--mono); color: var(--accent-ink); }
-  .bx-ex ol b { font-weight: 600; }
-  .bx-ex ol small { font: 12px var(--mono); color: var(--ink-3); margin-left: 6px; white-space: nowrap; }
-  .bx-ex ol .toggle { margin-top: 8px; }
-  .bx-safety { font-size: 14px; line-height: 1.5; padding: 10px 12px; background: var(--warn-soft); border-left: 2px solid var(--warn); }
   @media (max-width: 640px) {
-    .bx-ex-body { grid-template-columns: 1fr; gap: 8px; }
     .kit-svg .bx-tag { font-size: 16px; }
     .bx-even { display: none; }
   }
@@ -147,23 +120,7 @@ const template = (id) => `
     <div class="diag-note" data-note></div>
     <div class="sr-only" aria-live="polite" data-live></div>
   </div>
-</div>
-<section class="bx-ex" data-exercise aria-labelledby="${id}-exercise">
-  <div class="eyebrow">Mini-exercício opcional · 20 min</div>
-  <h3 id="${id}-exercise">Monta o dimmer na tua breadboard</h3>
-  <p>Junta as Lições 1 a 4 em cima da mesa: ${VOLTAGE}, ${RESISTANCE}, ${term("series", "Series")}, ${term("polarity", "Polarity")} e ${GROUND}. Sem material, faz os passos 5 e 6 só com o diagrama.</p>
-  <div class="bx-ex-body">
-    <div>
-      <h4>Material</h4>
-      <ul>${EXERCISE.materials.map((item) => `<li>${item}</li>`).join("")}</ul>
-      <p class="bx-safety">9 V de uma pilha não dão choque, mas um ${term("short-circuit", "Short Circuit")} aquece a pilha e os fios. Se algo aquecer ou cheirar a queimado, desliga logo o clip.</p>
-    </div>
-    <div>
-      <h4>Passos</h4>
-      <ol>${EXERCISE.steps.map((step) => `<li><div><b>${step.title}</b><small>${step.time}</small><p>${step.text}</p><button type="button" class="toggle" data-show="${step.strip}">Ver no diagrama</button></div></li>`).join("")}</ol>
-    </div>
-  </div>
-</section>`;
+</div>`;
 
 export const mount = defineDiagram("breadboard-xray", (element, { id, on, announce, flow, volts, ohms, milliamps }) => {
   element.innerHTML = keepUnits(template(id)); // só texto fixo deste módulo
@@ -275,11 +232,10 @@ export const mount = defineDiagram("breadboard-xray", (element, { id, on, announ
   for (const rect of all("[data-hit]")) on(rect, "click", () => set({ strip: Number(rect.dataset.hit) }, announceStrip)); // atalho para rato e toque
   on($("[data-xray]"), "click", () => set({ xray: !state.xray }));
   on($("[data-reset]"), "click", () => set(DEFAULTS));
-  for (const button of all("[data-show]")) {
-    on(button, "click", () => {
-      set({ strip: Number(button.dataset.show) }, announceStrip);
-      $("[data-board]").scrollIntoView({ block: "center" });
-    });
-  }
+  // Passos do mini-exercício ("show" no ficheiro da lição): "+", "−" ou "coluna-N", que é a tira a–e dessa coluna.
+  on(element, "diagram:show", ({ detail }) => {
+    const strip = STRIPS.findIndex(({ rail, column }) => detail === (rail ?? `coluna-${column}`));
+    if (strip >= 0) set({ strip }, announceStrip);
+  });
   update();
 });

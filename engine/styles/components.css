@@ -102,8 +102,8 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .toc button:hover { border-color: var(--ink-3); }
 .toc b { font-weight: 600; color: var(--accent-ink); }
 
-.block { margin-top: 44px; margin-bottom: 44px; scroll-margin-top: 80px; }
-.block p { margin: 0 0 14px; }
+.block, .block-extra { margin-top: 44px; margin-bottom: 44px; scroll-margin-top: 80px; }
+.block p, .block-extra p { margin: 0 0 14px; }
 .block-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; padding-top: 14px; border-top: 1px solid var(--ink); }
 .block-num { flex: none; min-width: 2.2em; color: var(--accent-ink); font: 600 18px var(--mono); }
 .block-num::before { content: "§"; margin-right: 2px; }
@@ -131,6 +131,21 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .a-body { margin-top: 14px; padding: 16px 18px; background: var(--surface-2); border-left: 3px solid var(--ok); font-size: 16px; }
 .a-body p:last-child { margin-bottom: 0; }
 
+/* Mini-exercício opcional */
+.exercise .block-num::before { content: none; }
+.exercise h3 { margin: 22px 0 8px; font: 500 12px/1.5 var(--mono); letter-spacing: .04em; color: var(--accent-ink); }
+.ex-materials { columns: 2; column-gap: 28px; margin: 0; padding-left: 18px; font-size: 15.5px; line-height: 1.6; }
+.ex-materials li { break-inside: avoid; }
+.exercise .ex-safety { margin: 18px 0 0; padding: 10px 12px; background: var(--warn-soft); border-left: 2px solid var(--warn); font-size: 15px; line-height: 1.5; }
+.ex-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.ex-steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; padding: 14px 0; border-top: 1px solid var(--rule); font-size: 15.5px; line-height: 1.55; }
+.ex-steps li > div { min-width: 0; }
+.ex-steps li::before { content: counter(step); font: 600 15.5px/1.55 var(--mono); color: var(--accent-ink); }
+.ex-steps b { font-weight: 600; }
+.ex-steps small { margin-left: 4px; font: 12px var(--mono); color: var(--ink-3); white-space: nowrap; }
+.ex-steps p { margin: 2px 0 0; }
+.ex-steps .toggle { margin-top: 10px; }
+
 .lesson-foot { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
 .done-btn[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--paper); }
 .nav-next { text-align: right; line-height: 1.4; }
@@ -143,7 +158,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
    Peças que os diagramas dos cursos podem reutilizar: .diagram-grid, .diagram-stage,
    .diagram-controls, .readout, .control, .toggle-row, .toggle e .diag-note. */
 .diagram-wide { max-width: 1040px; margin-left: auto; margin-right: auto; }
-.diagram-card { border: 1px solid var(--ink); }
+.diagram-card { border: 1px solid var(--ink); scroll-margin-top: 80px; }
 .diagram-loading { margin: 0; padding: 28px; color: var(--ink-3); }
 .diagram-grid { display: grid; grid-template-columns: 1.55fr 1fr; }
 .diagram-grid > * { min-width: 0; }
@@ -186,6 +201,7 @@ input[type="range"] { width: 100%; height: 28px; margin: 10px 0 0; accent-color:
 }
 @media (max-width: 640px) {
   .keyterms, .links, .formats { grid-template-columns: 1fr; }
+  .ex-materials { columns: 1; }
   .r-big { font-size: 34px; }
   .diagram-stage { padding: 4px; }
   .lesson-foot { flex-direction: column; align-items: stretch; }

@@ -51,6 +51,12 @@ export function mountDiagramHost(card, { course, lesson, block }) {
   start();
 
   return {
+    /* Pede ao diagrama que mostre um ponto. O valor só tem significado para o módulo do curso,
+       que o recebe no evento "diagram:show" do seu elemento. Quem não o ouvir, ignora-o. */
+    show(target) {
+      card.querySelector("[data-diagram]")?.dispatchEvent(new CustomEvent("diagram:show", { detail: target }));
+      card.scrollIntoView();
+    },
     destroy() {
       if (destroyed) return;
       destroyed = true;

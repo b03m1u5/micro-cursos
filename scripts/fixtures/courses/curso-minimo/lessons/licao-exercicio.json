@@ -1,0 +1,15 @@
+{
+  "blocks": {
+    "mentalModel": { "title": "Modelo mental", "analogy": "Uma analogia com um [[sample-term]].", "terms": [{ "term": "sample-term", "text": "Primeiro." }, { "term": "sample-term", "text": "Segundo." }, { "term": "sample-term", "text": "Terceiro." }] },
+    "applications": { "title": "Aplicações", "items": [{ "title": "Uma", "text": "Texto." }, { "title": "Duas", "text": "Texto." }] },
+    "diagram": { "title": "Diagrama", "intro": "Carrega no botão.", "fallback": "um botão que conta cliques." },
+    "check": { "title": "Verificação", "scenario": "Quanto é 1 + 1?", "answer": "**2**" }
+  },
+  "exercise": {
+    "title": "Exercício <b>mínimo</b>",
+    "steps": [
+      { "title": "Só o obrigatório", "text": "Um passo com um [[sample-term]] e <img src=x onerror=alert(1)>." },
+      { "title": "Mostra o 7", "show": "7", "text": "O contador passa a 7." }
+    ]
+  }
+}

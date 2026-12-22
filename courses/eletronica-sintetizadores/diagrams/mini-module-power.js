@@ -137,7 +137,7 @@ export const mount = createMount("mini-module-power", (kit) => {
     kit.toggle("[data-plug]", state.plugged, state.plugged ? "CV externo no jack" : "Sem cabo no jack");
     kit.formula(`Carril ${format.volts(rail())} · ${time > 0 ? `τ = 10 kΩ × ${cap} = ${format.seconds(time)}` : "τ = 0 s"}`);
 
-    kit.text("[data-svg-vin]", `${state.reversed ? "−" : ""}${format.volts(state.vin)}`);
+    kit.text("[data-svg-vin]", format.volts(state.reversed ? -state.vin : state.vin));
     $("[data-svg-switch]").style.transform = state.on ? "" : "rotate(-28deg)";
     const fed = state.vin > 0 && !state.reversed;
     live('[data-svg-supply="battery"]', fed);

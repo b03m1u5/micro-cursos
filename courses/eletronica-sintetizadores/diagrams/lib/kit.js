@@ -75,11 +75,16 @@ export function defineDiagram(name, create) {
 export const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 export const flowSpeed = (mA) => clamp(mA, -120, 120) * 3; // 20 mA → 60 px/s
 
-function formatters(lang) {
+/* Números em pt-PT. Exportado para os testes; os diagramas recebem-nos em scope. */
+export function formatters(lang) {
   const number = (value, min = 0, max = min) => value.toLocaleString(lang, { minimumFractionDigits: min, maximumFractionDigits: max });
+  // O sinal depende do texto já arredondado: nunca aparece "−0,0 V".
+  const volts = (v) => {
+    const text = number(Math.abs(v), 1);
+    return `${v < 0 && /[1-9]/.test(text) ? "−" : ""}${text} V`;
+  };
   return {
-    number,
-    volts: (v) => `${v < -0.04 ? "−" : ""}${number(Math.abs(v), 1)} V`,
+    number, volts,
     ohms: (r) => (Math.round(r) >= 1000 ? `${number(r / 1000, 0, 2)} kΩ` : `${number(Math.round(r))} Ω`),
     milliamps: (mA) => `${number(mA, mA >= 99.95 ? 0 : mA >= 9.995 ? 1 : 2)} mA`,
     watts: (w) => `${number(w, 2)} W`,

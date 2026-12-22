@@ -1,4 +1,4 @@
-/* Vista de lição: os 4 blocos pedagógicos, sempre pela mesma ordem, e o progresso.
+/* Vista de lição: os 4 blocos pedagógicos, sempre pela mesma ordem, um mini-exercício opcional e o progresso.
    Os títulos e os textos dos blocos vêm todos do ficheiro da lição. */
 import { html, keepUnits, paragraphs, render, richText, termButton } from "../core/html.js";
 import { courseFile, isPublished } from "../core/data.js";
@@ -48,11 +48,39 @@ function check(block, { course }) {
     <div class="scenario">
       <div class="eyebrow">Cenário</div>
       ${paragraphs(block.scenario, course.glossary, "q")}
-      <details class="answer">
-        <summary>Ver resposta</summary>
-        <div class="a-body">${paragraphs(block.answer, course.glossary)}</div>
-      </details>
+      ${reveal("Ver resposta", block.answer, course.glossary)}
     </div>`;
+}
+
+const reveal = (label, texts, glossary) => html`
+  <details class="answer">
+    <summary>${label}</summary>
+    <div class="a-body">${paragraphs(texts, glossary)}</div>
+  </details>`;
+
+/* Mini-exercício opcional, depois dos 4 blocos. Só aparece se a lição tiver `exercise`. */
+function exerciseSection(exercise, { course: { glossary } }) {
+  const { title, minutes, intro, materials, safety, steps, answer } = exercise;
+  return html`
+    <section class="block-extra exercise reading" id="exercicio" aria-labelledby="exercicio-titulo">
+      <div class="block-head">
+        <span class="block-num" aria-hidden="true">+</span>
+        <div><div class="eyebrow">Mini-exercício opcional${minutes && ` · ${minutes}\u00a0min`}</div><h2 id="exercicio-titulo" tabindex="-1">${keepUnits(title)}</h2></div>
+      </div>
+      ${paragraphs(intro, glossary)}
+      ${materials?.length && html`
+        <h3>Material</h3>
+        <ul class="ex-materials">${materials.map((item) => html`<li>${richText(item, glossary)}</li>`)}</ul>`}
+      ${safety && html`<p class="ex-safety">${richText(safety, glossary)}</p>`}
+      <h3>Passos</h3>
+      <ol class="ex-steps">${steps.map((step) => html`
+        <li><div>
+          <b>${keepUnits(step.title)}</b>${step.minutes && html` <small>${step.minutes}\u00a0min</small>`}
+          ${paragraphs(step.text, glossary)}
+          ${step.show && html`<button type="button" class="toggle" data-show="${step.show}" aria-label="Ver no diagrama: ${step.title}">Ver no diagrama</button>`}
+        </div></li>`)}</ol>
+      ${answer && reveal("Ver resultados esperados", answer, glossary)}
+    </section>`;
 }
 
 function blockSection({ key, content, wide }, index, context) {
@@ -79,6 +107,7 @@ function nextLink(course, lesson) {
 
 export function renderLesson(root, { course, lesson, content, store }) {
   const context = { course, content };
+  const { exercise } = content;
   const blocks = BLOCKS.filter(({ key }) => content.blocks[key]);
   const phase = course.phases.find((candidate) => candidate.number === lesson.phase);
   const { number } = lesson;
@@ -94,9 +123,10 @@ export function renderLesson(root, { course, lesson, content, store }) {
           ${content.materials && html`<span class="pill">${content.materials}</span>`}
           <span class="pill ok" id="done-pill" hidden>Concluída ✓</span>
         </div>
-        <ol class="toc" aria-label="Blocos da lição">${blocks.map(({ key }, i) => html`<li><button type="button" data-scroll-to="bloco-${i + 1}"><b>${i + 1}</b> ${content.blocks[key].shortTitle ?? content.blocks[key].title}</button></li>`)}</ol>
+        <ol class="toc" aria-label="Blocos da lição">${blocks.map(({ key }, i) => html`<li><button type="button" data-scroll-to="bloco-${i + 1}"><b>${i + 1}</b> ${content.blocks[key].shortTitle ?? content.blocks[key].title}</button></li>`)}${exercise && html`<li><button type="button" data-scroll-to="exercicio"><b>+</b> ${exercise.shortTitle ?? exercise.title}</button></li>`}</ol>
       </header>
       ${blocks.map((block, i) => blockSection(block, i, context))}
+      ${exercise && exerciseSection(exercise, context)}
       <footer class="lesson-foot reading">
         <a class="btn" href="${courseHref(course.slug)}">← Índice</a>
         <button class="btn done-btn" type="button" id="done-btn"></button>
@@ -134,5 +164,10 @@ export function renderLesson(root, { course, lesson, content, store }) {
 
   const card = root.querySelector("[data-diagram-card]");
   const host = card && mountDiagramHost(card, { course, lesson, block: content.blocks.diagram });
+  // "Ver no diagrama": o foco fica no botão, para se poder voltar ao passo com o teclado.
+  root.querySelector(".ex-steps")?.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-show]");
+    if (target) host?.show(target.dataset.show);
+  });
   return () => host?.destroy();
 }

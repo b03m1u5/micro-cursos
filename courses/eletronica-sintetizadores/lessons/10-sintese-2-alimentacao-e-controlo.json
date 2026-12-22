@@ -34,27 +34,45 @@
     "diagram": {
       "title": "Mini-módulo: alimentação e controlo",
       "shortTitle": "Diagrama",
-      "intro": "O circuito completo das Lições 6–9. Baixa a pilha até o [[power-rail]] cair, roda o potenciómetro depressa e vê a saída a persegui-lo, liga o [[control-voltage|CV]] externo e muda o condensador. Os valores iniciais são os do passo 4 do mini-exercício, mais abaixo.",
+      "intro": "O circuito completo das Lições 6–9. Baixa a pilha até o [[power-rail]] cair, roda o potenciómetro depressa e vê a saída a persegui-lo, liga o [[control-voltage|CV]] externo e muda o condensador. Os valores iniciais são os do passo 4 do mini-exercício, no fim da lição.",
       "caption": "O CV externo é um sequenciador de 4 passos: 1, 3, 2 e 4 V. No [[vco]], cada volt sobe uma oitava. Simplificação: a resistência do potenciómetro não entra no cálculo de τ, e a carga do VCO é desprezável. O som é opcional e começa sempre desligado.",
       "fallback": "uma pilha de 9 V que passa por um [[spst]], um [[schottky-diode]] e um 7805, e cria um carril de 5 V. Um [[potentiometer]] de 10 kΩ divide esse carril, um [[switching-jack]] escolhe entre o potenciómetro e um CV externo, e uma resistência de 10 kΩ com um condensador de 10 µF suaviza o resultado (τ = 100 ms) antes de chegar a um [[vco]]. Com o botão a meio, o CV é de 2,50 V. Com a pilha abaixo de cerca de 7,3 V, o carril cai e o CV cai com ele."
     },
     "check": {
-      "title": "Verificação prática e mini-exercício",
-      "shortTitle": "Verificação e exercício",
-      "scenario": [
-        "O teu mini-módulo já funcionou bem, mas hoje a nota mais aguda ficou desafinada para baixo. Com o potenciómetro no máximo devias ter 5 V de [[control-voltage]] e medes 4,2 V. Na pilha, com o circuito ligado, lês 6,5 V. O potenciómetro está estragado? De onde vêm os 4,2 V, e quanto desceu a nota, se cada volt vale uma oitava?",
-        "**Mini-exercício opcional · 20 min.** Monta este circuito numa [[breadboard]]. Precisas de uma pilha de 9 V, um interruptor, um [[schottky-diode]] 1N5819, um 7805, dois condensadores de 100 nF, um potenciómetro B10k, uma resistência de 10 kΩ, condensadores de 10 µF e 100 µF e um [[multimeter]].",
-        "**1. Alimentação (6 min).** Liga pilha → interruptor → díodo → entrada do 7805, com 100 nF da entrada e da saída para a [[ground]]. Mede a saída antes de ligares o resto.",
-        "**2. Controlo (4 min).** Liga as pontas do potenciómetro aos 5 V e à [[ground]]. Mede o cursor no mínimo, a meio e no máximo.",
-        "**3. Suavização (6 min).** Liga o cursor à resistência de 10 kΩ e, da outra ponta, 100 µF para a [[ground]], com o negativo do condensador do lado da massa. Mede no condensador e roda o botão depressa do mínimo ao máximo.",
-        "**4. Comparação (4 min).** Desliga o interruptor, troca os 100 µF pelos 10 µF e repete. Se algo aquecer ou cheirar mal, desliga logo e confirma a [[polarity]]."
-      ],
-      "answer": [
-        "**Cenário.** O potenciómetro está bom: no máximo entrega tudo o que recebe. Quem falhou foi o [[power-rail]]. Aos 6,5 V da pilha tira 0,3 V do díodo e 2 V de [[dropout-voltage]] do 7805: 6,5 V − 0,3 V − 2 V = **4,2 V**. Faltam 0,8 V, ou seja, a nota desceu **0,8 oitavas**. Troca a pilha: o 7805 volta a regular a partir de cerca de 7,3 V.",
-        "**Mini-exercício, valores esperados.** Passo 1: entre 4,8 V e 5,2 V. Passo 2: 0 V, cerca de 2,5 V e o valor exato do teu carril.",
-        "Passo 3: τ = 10 kΩ × 100 µF = **1 s**. O [[multimeter]] sobe devagar e demora cerca de 5 s a estabilizar. Passo 4: τ = 10 kΩ × 10 µF = **0,1 s**. Parece quase imediato, mas ainda chega para arredondar o ruído do cursor.",
-        "Se a saída do 7805 der 0 V, confirma o sentido do díodo e a ordem dos pinos: com as letras viradas para ti, são entrada, massa e saída."
-      ]
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "O teu mini-módulo já funcionou bem, mas hoje a nota mais aguda ficou desafinada para baixo. Com o potenciómetro no máximo devias ter 5 V de [[control-voltage]] e medes 4,2 V. Na pilha, com o circuito ligado, lês 6,5 V. O potenciómetro está estragado? De onde vêm os 4,2 V, e quanto desceu a nota, se cada volt vale uma oitava?",
+      "answer": "O potenciómetro está bom: no máximo entrega tudo o que recebe. Quem falhou foi o [[power-rail]]. Aos 6,5 V da pilha tira 0,3 V do díodo e 2 V de [[dropout-voltage]] do 7805: 6,5 V − 0,3 V − 2 V = **4,2 V**. Faltam 0,8 V, ou seja, a nota desceu **0,8 oitavas**. Troca a pilha: o 7805 volta a regular a partir de cerca de 7,3 V."
     }
+  },
+  "exercise": {
+    "title": "Monta a alimentação e o controlo",
+    "shortTitle": "Exercício",
+    "minutes": 20,
+    "intro": "Monta este circuito numa [[breadboard]] e mede cada bloco antes de passares ao seguinte.",
+    "materials": [
+      "[[breadboard]] e fios",
+      "pilha de 9 V",
+      "interruptor",
+      "[[schottky-diode]] 1N5819",
+      "regulador 7805",
+      "dois condensadores de 100 nF",
+      "potenciómetro B10k",
+      "resistência de 10 kΩ",
+      "condensadores de 10 µF e 100 µF",
+      "[[multimeter]]"
+    ],
+    "safety": "Se algo aquecer ou cheirar mal, desliga logo e confirma a [[polarity]].",
+    "steps": [
+      { "title": "Alimentação", "minutes": 6, "text": "Liga pilha → interruptor → díodo → entrada do 7805, com 100 nF da entrada e da saída para a [[ground]]. Mede a saída antes de ligares o resto." },
+      { "title": "Controlo", "minutes": 4, "text": "Liga as pontas do potenciómetro aos 5 V e à [[ground]]. Mede o cursor no mínimo, a meio e no máximo." },
+      { "title": "Suavização", "minutes": 6, "text": "Liga o cursor à resistência de 10 kΩ e, da outra ponta, 100 µF para a [[ground]], com o negativo do condensador do lado da massa. Mede no condensador e roda o botão depressa do mínimo ao máximo." },
+      { "title": "Comparação", "minutes": 4, "text": "Desliga o interruptor, troca os 100 µF pelos 10 µF e repete." }
+    ],
+    "answer": [
+      "Passo 1: entre 4,8 V e 5,2 V. Passo 2: 0 V, cerca de 2,5 V e o valor exato do teu carril.",
+      "Passo 3: τ = 10 kΩ × 100 µF = **1 s**. O [[multimeter]] sobe devagar e demora cerca de 5 s a estabilizar. Passo 4: τ = 10 kΩ × 10 µF = **0,1 s**. Parece quase imediato, mas ainda chega para arredondar o ruído do cursor.",
+      "Se a saída do 7805 der 0 V, confirma o sentido do díodo e a ordem dos pinos: com as letras viradas para ti, são entrada, massa e saída."
+    ]
   }
 }

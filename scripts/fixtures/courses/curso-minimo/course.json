@@ -4,7 +4,7 @@
   "intro": "Curso de teste com um [[sample-term]] e texto <img src=x onerror=alert(1)> que tem de aparecer escapado.",
   "phases": [{ "number": 1, "title": "Teste" }],
   "lessons": [
-    { "number": 1, "slug": "contador", "title": "Contador", "phase": 1, "status": "published", "file": "lessons/licao.json", "diagramId": "counter", "diagramModule": "diagrams/counter.js" },
+    { "number": 1, "slug": "contador", "title": "Contador", "phase": 1, "status": "published", "file": "lessons/licao-exercicio.json", "diagramId": "counter", "diagramModule": "diagrams/counter.js" },
     { "number": 2, "slug": "sem-diagrama", "title": "Sem diagrama registado", "phase": 1, "status": "published", "file": "lessons/licao.json", "diagramId": null, "diagramModule": null },
     { "number": 3, "slug": "mount-falha", "title": "Diagrama que falha ao montar", "phase": 1, "status": "published", "file": "lessons/licao.json", "diagramId": "broken", "diagramModule": "diagrams/broken.js" },
     { "number": 4, "slug": "por-publicar", "title": "Por publicar", "phase": 1, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null }

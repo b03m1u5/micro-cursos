@@ -44,7 +44,7 @@
       "scenario": "O teu sequenciador envia 5 V para afinar um [[vco]]. A saída tem 1 kΩ de [[output-impedance]] e a entrada do [[vco]] tem 100 kΩ. Está tudo afinado. Ligas um segundo [[vco]] igual com um [[multiple]] passivo e os dois descem de tom. Porquê, e quanto? (Nestes módulos, 1 V corresponde a uma oitava, ou seja, um semitom são cerca de 83 mV.)",
       "answer": [
         "Com um [[vco]], 1 kΩ e 100 kΩ estão em [[series]]. A entrada recebe 5 V × 100 / 101 = **4,95 V**, e foi assim que afinaste.",
-        "Com dois, as entradas ficam em [[parallel]]: 100 kΩ e 100 kΩ valem 50 kΩ. Agora chegam 5 V × 50 / 51 = **4,90 V**. São menos 48 mV, **mais de meio semitom** abaixo, nos dois ao mesmo tempo.",
+        "Com dois, as entradas ficam em [[parallel]]: 100 kΩ e 100 kΩ valem 50 kΩ. Agora chegam 5 V × 50 / 51 = **4,90 V**. São menos 49 mV, **mais de meio semitom** abaixo, nos dois ao mesmo tempo.",
         "Resolve-se com um [[multiple]] com buffer, que dá a cada [[vco]] uma saída própria. Para gates e [[lfo|LFOs]], o passivo chega bem."
       ]
     }

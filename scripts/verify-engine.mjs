@@ -56,12 +56,21 @@ for (const lesson of published) {
   const module = fs.readFileSync(path.join(root, "courses", SLUG, lesson.diagramModule), "utf8");
   const missingInDiagram = [...module.matchAll(/\bterm\("([^"]+)"/g)].map((m) => m[1]).filter((id) => !terms.some((t) => t.id === id));
   check(lesson.diagramModule === `diagrams/${lesson.diagramId}.js` && /\bterm\("/.test(module) && !missingInDiagram.length, `Lição ${lesson.number}: ${lesson.diagramId} só usa termos do glossário`, missingInDiagram);
-  if (lesson.number === 10) {
-    const exercise = [blocks.check.scenario].flat().join("\n");
-    const minutes = [...exercise.matchAll(/^\*\*\d+\. .*?\((\d+) min\)/gm)].map((m) => Number(m[1]));
-    check(/Mini-exercício opcional · 20 min/.test(exercise) && minutes.length >= 3 && minutes.reduce((a, b) => a + b, 0) === 20, `Lição ${lesson.number}: Síntese com mini-exercício opcional, passos que somam 20 min`, minutes);
+  const { exercise } = meta;
+  check(Boolean(exercise) === Boolean(lesson.synthesis) && !/mini-exercício opcional ·/i.test(JSON.stringify(blocks)), `Lição ${lesson.number}: ${lesson.synthesis ? "Síntese com mini-exercício no bloco próprio" : "sem mini-exercício"}`);
+  if (exercise) {
+    const minutes = exercise.steps.map((step) => step.minutes);
+    check(exercise.minutes === 20 && minutes.length >= 3 && minutes.reduce((a, b) => a + b, 0) === 20 && exercise.materials.length >= 5 && exercise.safety && exercise.steps.every((step) => step.title && step.text), `Lição ${lesson.number}: mini-exercício com material, segurança e passos que somam 20 min`, minutes);
   }
 }
+// Contas da verificação prática da Lição 3: a queda entre um e dois VCO.
+const drop = Math.round((5 * 100 / 101 - 5 * 50 / 51) * 1000);
+check(drop === 49 && readJson(`courses/${SLUG}/${published[2].file}`).blocks.check.answer.some((t) => t.includes(`São menos ${drop} mV`)), "Lição 3: 5×100/101 − 5×50/51 = 49 mV");
+const { formatters } = await import(`../courses/${SLUG}/diagrams/lib/kit.js`);
+const { volts } = formatters("pt-PT");
+const around = Array.from({ length: 401 }, (_, i) => (i - 200) / 1000); // de −0,2 V a 0,2 V, de 1 em 1 mV
+check(around.every((v) => !/−0,0 /.test(volts(v)) && volts(v).startsWith("−") === (v <= -0.05)), "volts() nunca mostra “−0,0 V” e mantém o sinal a partir de −0,05 V", around.map(volts).filter((t) => /−0,0 /.test(t)));
+check([-9, -0.06, -0.05, -0.045, -0.04, -0, 0, 0.05, 9].map(volts).join(" | ") === "−9,0 V | −0,1 V | −0,1 V | 0,0 V | 0,0 V | 0,0 V | 0,0 V | 0,1 V | 9,0 V", "volts(): valores à volta de zero", [-9, -0.06, -0.05, -0.045, -0.04, -0, 0, 0.05, 9].map(volts));
 const courseText = filesIn(`courses/${SLUG}`).filter((f) => /\.(json|js)$/.test(f)).map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
 const badUnits = courseText.match(/\d(?:mA|kΩ|Ω|mAh)(?!\p{L})|\d\.\d+ (?:V|mA|kΩ|Ω)/gu);
 check(!badUnits, "números em pt-PT: espaço antes da unidade e vírgula decimal", badUnits);
@@ -193,6 +202,7 @@ const goTo = async (page, hash, title) => { await page.evaluate((h) => { locatio
 const ready = (page) => page.locator('[data-diagram-card][data-state="ready"]').waitFor();
 const fallback = (page) => page.locator('[data-diagram-card][data-state="fallback"]').waitFor();
 async function screenshot(page, name, width, options = { fullPage: true }, dir = shots) {
+  await page.mouse.move(0, 0); // sem :hover na imagem
   const clean = await page.evaluate(() => scrollY === 0 && !document.querySelector(".toast.show"));
   check(clean, `captura limpa: ${name}-${width}.png`);
   await page.screenshot({ path: path.join(dir, `${name}-${width}.png`), ...options });
@@ -214,8 +224,8 @@ async function restOfLessonWorks(page) {
   await page.locator('#bloco-1 .term').first().click();
   check(await glossaryOpen(page), "o glossário continua a abrir");
   await page.keyboard.press("Escape");
-  await page.locator("details.answer summary").click();
-  check(await page.locator("details.answer .a-body").isVisible(), "“Ver resposta” continua a funcionar");
+  await page.locator("#bloco-4 details.answer summary").click();
+  check(await page.locator("#bloco-4 details.answer .a-body").isVisible(), "“Ver resposta” continua a funcionar");
   await page.locator("#done-btn").click();
   check((await page.locator("#done-btn").getAttribute("aria-pressed")) === "true", "“Marcar como concluída” continua a funcionar");
 }
@@ -342,16 +352,17 @@ const flowChecks = {
     await click(page, "[data-reset]");
     check((await read()) === "1,28 mA", "Repor → 1,28 mA", await read());
 
-    // Mini-exercício da Síntese 1
-    const exercise = page.locator("[data-exercise]");
-    const minutes = (await exercise.locator("ol small").allTextContents()).map((t) => parseInt(t, 10));
-    check((await exercise.isVisible()) && /Mini-exercício opcional · 20.min/.test(await exercise.textContent()), "§7.3: mini-exercício opcional de 20 min visível");
-    check(minutes.length === 6 && minutes.reduce((a, b) => a + b) === 20 && (await exercise.locator("ul li").count()) >= 5, "6 passos que somam 20 min e lista de material", minutes);
-    await exercise.locator("[data-show]").nth(3).click();
-    check(/coluna 14/.test(await text(page, "[data-s-out]")) && (await page.locator("[data-board]").evaluate((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })), "“Ver no diagrama” mostra a tira do passo");
-    await exercise.locator('.term[data-term="multimeter"]').first().click();
-    check(await glossaryOpen(page), "termos do exercício abrem o glossário");
-    await page.keyboard.press("Escape");
+    // Cada passo do mini-exercício mostra a sua tira, também pelo teclado.
+    const buttons = page.locator("#exercicio [data-show]");
+    const shownStrips = [];
+    for (let i = 0; i < (await buttons.count()); i++) {
+      await buttons.nth(i).focus();
+      await page.keyboard.press("Enter");
+      const seen = await page.locator("[data-board]").evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; });
+      const focused = await buttons.nth(i).evaluate((el) => document.activeElement === el);
+      shownStrips.push(`${await text(page, "[data-s-out]")}${seen && focused ? "" : " (fora do ecrã ou foco perdido)"}`);
+    }
+    check(shownStrips.join(" | ") === "barramento + | coluna 3, a–e | coluna 8, a–e | coluna 14, a–e | coluna 10, a–e | coluna 7, a–e", "“Ver no diagrama” mostra a tira de cada passo e mantém o foco no botão", shownStrips);
   },
 };
 
@@ -399,6 +410,7 @@ const lifecycleOf = (page, module) => page.evaluate(async (url) => {
   controls.filter((el) => el.type === "range").forEach((el) => { el.value = el.min; });
   const before = markup();
   controls.forEach((el) => { el.dispatchEvent(new Event("input", { bubbles: true })); el.click(); });
+  element.dispatchEvent(new CustomEvent("diagram:show", { detail: "+" }));
   await new Promise((r) => setTimeout(r, 600));
   result.deaf = markup() === before;
   for (let i = 0; i < 3; i++) { const again = mount(element, options); mount(element, options); if (i < 2) { again.destroy(); again.destroy(); } }
@@ -653,11 +665,35 @@ async function checkLifecycle(page, lesson) {
   if (hasSound) check((await sound.getAttribute("aria-pressed")) === "false", "após remontar, o som volta desligado");
 }
 
-async function checkMiniExercise(page) {
-  const steps = await page.locator(".scenario .q").allTextContents();
-  check(steps.some((step) => step.startsWith("Mini-exercício opcional · 20")) && steps.filter((step) => /^\d\. .*min\)/.test(step)).length === 4, "Síntese 2: mini-exercício opcional de 20 min com 4 passos", steps.map((s) => s.slice(0, 40)));
-  check(await page.locator(".scenario .q", { hasText: "Mini-exercício opcional" }).isVisible(), "o mini-exercício está visível sem abrir a resposta");
+/* Bloco opcional do motor: igual em todas as lições que têm `exercise`, com ou sem diagrama. */
+async function checkMiniExercise(page, lesson) {
+  const { exercise } = readJson(`courses/${SLUG}/${lesson.file}`);
+  const section = page.locator("#exercicio");
+  const steps = section.locator(".ex-steps li");
+  const minutes = (await steps.locator("small").allTextContents()).map((t) => parseInt(t, 10));
+  check((await section.isVisible()) && /Mini-exercício opcional · 20.min/.test(await section.textContent()) && (await page.locator("#app .eyebrow", { hasText: "Mini-exercício" }).count()) === 1, "§7.3: um só mini-exercício opcional de 20 min, visível no seu bloco");
+  check((await steps.count()) === exercise.steps.length && minutes.reduce((a, b) => a + b, 0) === 20 && (await section.locator(".ex-materials li").count()) === exercise.materials.length && (await section.locator(".ex-safety").count()) === 1, `${exercise.steps.length} passos que somam 20 min, lista de material e aviso de segurança`, minutes);
+  check(await page.evaluate(() => document.getElementById("bloco-4").nextElementSibling?.id === "exercicio" && document.querySelectorAll(".block").length === 4), "fica depois dos 4 blocos, que não mudam");
+  await page.locator(".toc button").last().focus();
+  await page.keyboard.press("Enter");
+  const reached = await page.evaluate(() => ({ focus: document.activeElement?.id, top: document.getElementById("exercicio").getBoundingClientRect().top }));
+  check((await page.locator(".toc button").count()) === 5 && reached.focus === "exercicio-titulo" && reached.top >= 60 && reached.top < 844, "o atalho “+” leva ao exercício pelo teclado", reached);
+  await section.locator('.term[data-term="multimeter"]').first().focus();
+  await page.keyboard.press("Enter");
+  check(await glossaryOpen(page), "termos do exercício abrem o glossário pelo teclado");
+  await page.keyboard.press("Escape");
+  const results = section.locator("details.answer");
+  check((await results.count()) === (exercise.answer ? 1 : 0), exercise.answer ? "tem resultados esperados" : "sem resultados esperados, porque a lição não os define");
+  if (exercise.answer) {
+    check(!(await results.locator(".a-body").isVisible()), "resultados esperados escondidos por omissão");
+    await results.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    check(await results.locator(".a-body").isVisible(), "“Ver resultados esperados” abre pelo teclado");
+  }
 }
+const checkNoExercise = async (page) => check((await page.locator("#exercicio, .block-extra").count()) === 0 && (await page.locator(".toc button").count()) === 4, "sem mini-exercício: 4 blocos e 4 atalhos, como antes");
+const checkExercise = (page, lesson) => (lesson.synthesis ? checkMiniExercise(page, lesson) : checkNoExercise(page));
+const clippedTexts = (page) => page.locator("#app").evaluate((el) => [...el.querySelectorAll("*")].filter((n) => !(n instanceof SVGElement) && n.clientWidth && n.scrollWidth > n.clientWidth + 1).map((n) => n.className || n.tagName));
 
 check(published.slice(1).every((l) => Boolean(flowChecks[l.diagramId]) !== Boolean(loopChecks[l.diagramId])), "cada lição a partir da 2 tem os seus testes de diagrama");
 
@@ -694,6 +730,7 @@ for (const width of [1440, 390]) {
     check((await page.evaluate(() => document.activeElement?.tagName)) === "H1", "o foco passa para o título da página");
     check((await page.locator(".block").count()) === 4 && (await page.locator(".keyterm .term").count()) >= 3 && (await page.locator(".link-card").count()) === 2, "4 blocos, 3 termos-chave ligados ao glossário e 2 ligações");
     check((await page.locator("#next-lesson").getAttribute("href")) === `#/${SLUG}/licao/2`, "“Seguinte” leva à Lição 2");
+    await checkNoExercise(page);
     await page.locator(".toc button").nth(2).click();
     const jumped = await page.evaluate(() => ({ top: document.getElementById("bloco-3").getBoundingClientRect().top, hash: location.hash }));
     check(jumped.top >= 60 && jumped.top < 120 && jumped.hash.endsWith("/licao/1"), "atalhos dos blocos fazem scroll sem mexer no endereço", jumped);
@@ -783,9 +820,9 @@ for (const width of [1440, 390]) {
     await page.keyboard.press("Escape");
 
     // Verificação prática e progresso
-    check(!(await page.locator(".a-body").isVisible()), "resposta escondida por omissão");
-    await page.locator("details.answer summary").click();
-    check(await page.locator(".a-body").isVisible(), "“Ver resposta” mostra a resposta");
+    check(!(await page.locator("#bloco-4 .a-body").isVisible()), "resposta escondida por omissão");
+    await page.locator("#bloco-4 details.answer summary").click();
+    check(await page.locator("#bloco-4 .a-body").isVisible(), "“Ver resposta” mostra a resposta");
     await page.locator("#done-btn").click();
     check(/guardado neste browser/.test(await text(page, "#toast")), "aviso confirma que ficou guardado", await text(page, "#toast"));
     const saved = await stored(page);
@@ -839,7 +876,7 @@ for (const width of [1440, 390]) {
       await ready(page);
       check((await heading(page)).replaceAll("\u00a0", " ") === lesson.title && (await page.locator(".block").count()) === 4 && (await page.locator(".keyterm").count()) === 3 && (await page.locator(".link-card").count()) === 2, "título, 4 blocos, 3 termos-chave e 2 ligações");
       check((await page.locator("#next-lesson").getAttribute("href")) === `#/${SLUG}/licao/${number + 1}`, `“Seguinte” leva à Lição ${number + 1}`);
-      const clipped = await page.locator("#app").evaluate((el) => [...el.querySelectorAll("*")].filter((n) => !(n instanceof SVGElement) && n.clientWidth && n.scrollWidth > n.clientWidth + 1).map((n) => n.className || n.tagName));
+      const clipped = await clippedTexts(page);
       check(!clipped.length, "nenhum texto sai da sua caixa", clipped);
       const moving = await offsets(page);
       await page.waitForTimeout(200);
@@ -862,7 +899,8 @@ for (const width of [1440, 390]) {
       check(life.empty && life.framesAfter === 0 && life.deaf, "destroy() ×2 limpa DOM, rAF, listeners e temporizador", life);
       check(life.grids === 1 && life.framesRemounted === 1 && life.framesEnd === 1 && life.audio === 0, "destroy() + mount() ×3 → uma só instância, sem áudio", life);
 
-      check(!(await page.locator(".a-body").isVisible()), "resposta escondida por omissão");
+      check(!(await page.locator("#bloco-4 .a-body").isVisible()), "resposta escondida por omissão");
+      await checkExercise(page, lesson);
       await restOfLessonWorks(page);
       check((await stored(page)).completed.join() === String(number), "progresso guardado para esta lição");
       await page.reload({ waitUntil: "networkidle" }); // volta a uma instância montada pelo motor
@@ -882,7 +920,9 @@ for (const width of [1440, 390]) {
   }
   await scenario("Lição 5 sem diagrama", width, { url: `${app}#/${SLUG}/licao/5`, ...still, routes: { "**/breadboard-xray.js*": (route) => route.fulfill({ contentType: "text/javascript", body: 'export function mount() { throw new Error("falha simulada"); }' }) } }, async (page) => {
     await fallback(page);
-    check(/Mini-exercício opcional \(20.min\)/.test(await text(page, ".fb-alt")), "se o diagrama falhar, o mini-exercício continua disponível em texto");
+    await checkMiniExercise(page, published[4]);
+    await page.locator("#exercicio [data-show]").nth(3).click();
+    check(await page.locator(".diagram-fallback").isVisible() && (await page.evaluate(() => { const top = document.querySelector(".diagram-fallback").getBoundingClientRect().top; return top >= 0 && top < innerHeight; })), "se o diagrama falhar, o mini-exercício fica completo e “Ver no diagrama” leva à descrição em texto");
   });
 
   for (const lesson of published.filter((l) => loopChecks[l.diagramId])) {
@@ -901,12 +941,14 @@ for (const width of [1440, 390]) {
       await checkLifecycle(page, lesson);
       await page.reload({ waitUntil: "networkidle" }); // volta a uma instância montada pelo motor
       await ready(page);
-      check(!(await page.locator(".a-body").isVisible()), "resposta escondida por omissão");
-      if (lesson.synthesis) await checkMiniExercise(page);
-      await page.locator("details.answer summary").click();
-      check(await page.locator(".a-body").isVisible(), "“Ver resposta” mostra a resposta");
+      check(!(await page.locator("#bloco-4 .a-body").isVisible()), "resposta escondida por omissão");
+      await checkExercise(page, lesson);
+      await page.locator("#bloco-4 details.answer summary").click();
+      check(await page.locator("#bloco-4 .a-body").isVisible(), "“Ver resposta” mostra a resposta");
       const broken = await page.locator("#app").evaluate((el) => el.innerText.match(/\[\[|\]\]|\*\*/)?.[0] ?? null);
       check(broken === null, "sem marcação por interpretar no texto", broken);
+      const clipped = await clippedTexts(page);
+      check(!clipped.length, "nenhum texto sai da sua caixa", clipped);
       await page.locator("#done-btn").click();
       check((await stored(page)).completed.join() === String(lesson.number), "“Marcar como concluída” guarda a lição");
       if (next) {
@@ -937,7 +979,7 @@ for (const width of [1440, 390]) {
     }, async (page) => {
       await fallback(page);
       check((await text(page, ".fb-alt")).length > 200, "fallback com a descrição em texto");
-      if (lesson.synthesis) await checkMiniExercise(page);
+      await checkExercise(page, lesson);
       missing = false;
       await page.locator("[data-retry]").click();
       await ready(page);
@@ -1057,6 +1099,10 @@ for (const width of [1440, 390]) {
     await ready(page);
     await page.locator("#counter").click();
     check((await text(page, "#counter")) === "1", "o diagrama do curso novo monta e reage");
+    const extra = page.locator("#exercicio");
+    check((await extra.locator(".ex-steps li").count()) === 2 && (await extra.locator("ul, .ex-safety, small, details, img").count()) === 0 && (await text(page, "#exercicio-titulo")) === "Exercício <b>mínimo</b>" && /onerror=alert/.test(await extra.textContent()), "mini-exercício só com título e passos: sem partes vazias e com o texto escapado");
+    await extra.locator("[data-show]").click();
+    check((await extra.locator("[data-show]").count()) === 1 && (await text(page, "#counter")) === "7", "“Ver no diagrama” chega ao diagrama do curso novo");
     await page.locator("#open-glossary").click();
     check((await page.locator(".gl-item").count()) === 1 && (await text(page, ".gl-en")) === "Sample <Term>", "glossário próprio do curso novo");
     await page.keyboard.press("Escape");
@@ -1065,6 +1111,7 @@ for (const width of [1440, 390]) {
     await page.locator("#next-lesson").click();
     await fallback(page);
     check((await heading(page)) === "Sem diagrama registado", "“Seguinte” navega quando a lição está publicada; sem id → fallback");
+    await checkNoExercise(page);
     await page.locator("#next-lesson").click();
     await page.locator("#app h1", { hasText: "falha ao montar" }).waitFor();
     await fallback(page);

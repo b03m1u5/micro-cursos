@@ -5,5 +5,7 @@ export function mount(element) {
   button.textContent = "0";
   button.addEventListener("click", () => { button.textContent = String(++clicks); });
   element.append(button);
-  return { destroy: () => button.remove() };
+  const show = ({ detail }) => { clicks = Number(detail); button.textContent = detail; };
+  element.addEventListener("diagram:show", show);
+  return { destroy: () => { element.removeEventListener("diagram:show", show); button.remove(); } };
 }

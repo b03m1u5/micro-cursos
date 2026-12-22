@@ -77,24 +77,33 @@ package.json                 sem dependências; "type": "module" faz o
   desligado. `mount()` e `destroy()` são idempotentes e `destroy()` liberta
   listeners, temporizadores, rAF e áudio. Se o id faltar ou `mount()` falhar,
   o motor mostra o texto `blocks.diagram.fallback`.
-- `diagrams/lib/kit.js`: peças comuns aos diagramas do curso (`defineDiagram()`
-  trata do ciclo de vida, formatação pt-PT, símbolos SVG). Usa-o nos novos.
-- Mini-exercício das Sínteses: o motor só desenha os 4 blocos, por isso o
-  exercício é desenhado pelo módulo do diagrama (ver `breadboard-xray.js`) e
-  resumido em `blocks.diagram.fallback`, para existir mesmo se o módulo falhar.
+- `exercise` (opcional, ao lado de `blocks`): o mini-exercício. O motor desenha-o
+  depois dos 4 blocos, com um atalho "+" no topo da lição. Só `title` e `steps[]`
+  (`title`, `text`, `minutes` e `show` opcionais) são obrigatórios. Pode ter
+  `shortTitle`, `minutes`, `intro`, `materials[]`, `safety` e `answer` ("Ver
+  resultados esperados"). Sem `exercise`, a lição não muda.
+- `show` num passo cria o botão "Ver no diagrama". O motor leva o aluno ao
+  diagrama e envia o valor ao elemento do `mount()` no evento `diagram:show`
+  (`event.detail`). Ouvi-lo é opcional; `destroy()` tem de o largar. Exemplo:
+  `breadboard-xray.js`.
+- `diagrams/lib/`: há duas bibliotecas, ambas com ciclo de vida e números em
+  pt-PT. `kit.js` (`defineDiagram()`, Lições 2–5) tem pontos de corrente e
+  símbolos de componentes. `diagram-kit.js` (`createMount()`, Lições 6–10) tem
+  som, ciclo de animação e controlos prontos. Usa a que servir melhor o novo
+  diagrama e não mistures as duas no mesmo.
 
 ## Formato de cada lição
 
 Modelo mental (analogia + 3 termos) → Nos sintetizadores e no áudio (2
 ligações) → Diagrama interativo (SVG ao vivo, som desligado por omissão) →
 Verificação prática (cenário + "Ver resposta"). Cada 5.ª lição é uma Síntese
-com um mini-exercício opcional de 20 min.
+com um mini-exercício opcional de 20 min (`exercise`), a seguir aos 4 blocos.
 
 ## Verificação (obrigatória antes de dizer "feito")
 
 ```sh
 find engine courses scripts mockups -name '*.js' -o -name '*.mjs' | while read -r f; do node --check "$f" || exit 1; done
-node scripts/verify-engine.mjs      # motor, Lições 1–10 e fixture; atualiza engine/screenshots/
+node scripts/verify-engine.mjs      # motor, Lições 1–10 e fixture; atualiza as capturas
 node scripts/verify-mockups.mjs     # mockups da Fase 0
 ```
 
@@ -110,7 +119,8 @@ mockups, repõe as capturas com `git restore mockups/screenshots`.
 
 - Zero erros de consola e zero `pageerror` em todas as páginas e estados.
 - Sem scroll horizontal a 390px.
-- Faz commit das capturas em `engine/screenshots/` quando a UI mudar.
+- Faz commit das capturas em `engine/screenshots/` e `courses/<slug>/screenshots/`
+  quando a UI mudar.
 - Reporta com honestidade o que correu e o que não correu.
 
 ## Limites
