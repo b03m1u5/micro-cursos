@@ -28,7 +28,7 @@ function termItem(term) {
         ${term.unit && html`<span class="gl-unit">${term.unit}</span>`}
       </div>
       <p class="gl-def">${keepUnits(term.definition)}</p>
-      ${term.lesson && html`<div class="gl-lesson">Tratado na Lição ${term.lesson}</div>`}
+      ${term.lesson > 0 && html`<div class="gl-lesson">Tratado na Lição ${term.lesson}</div>`}
     </li>`;
 }
 

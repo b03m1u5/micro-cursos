@@ -26,9 +26,9 @@
           "text": "Quase todos os pedais de 9 V querem o − no pino central e o + por fora. Muitos adaptadores de outros aparelhos são ao contrário e encaixam na perfeição. Antes de ligares, compara o símbolo com os círculos no adaptador e no pedal. A [[voltage]] certa com a [[polarity]] errada também estraga."
         },
         {
-          "icon": "icons/ribbon.svg",
-          "title": "A risca vermelha do cabo [[eurorack]]",
-          "text": "O cabo plano leva +12 V, −12 V e [[ground]]. Por convenção, a risca vermelha marca o lado dos −12 V. Virado ao contrário, um módulo sem proteção recebe −12 V onde esperava +12 V, e os integrados podem queimar. Confirma sempre a marca na placa, com o rack desligado."
+          "icon": "icons/diode.svg",
+          "title": "As marcas na placa de um pedal em kit",
+          "text": "Quem monta um pedal em kit lê a [[polarity]] na própria placa. Junto a um [[led]], “A” é o [[anode]] e “K” o [[cathode]]. Num [[diode]], a risca da peça é o [[cathode]] e fica alinhada com a risca desenhada. Os pontos “GND” são todos o mesmo [[node|nó]]: a manga dos jacks e o − da alimentação vão lá ter. Basta uma peça ao contrário para o pedal ficar mudo."
         }
       ]
     },

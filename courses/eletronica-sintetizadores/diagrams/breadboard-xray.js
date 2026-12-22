@@ -5,14 +5,14 @@ import { KIT_STYLE, clamp, defineDiagram, flowPath, flowSpeed, glowGradient, kee
 const SUPPLY = 9, DROP = 2, FIXED = 470, POT = 10000;
 const DEFAULTS = { knob: 50, fault: "none", xray: true, strip: 9 };
 
-/* Geometria da placa: 18 colunas, filas a–e e f–j, e um par de barramentos. */
+/* Geometria da placa: 18 colunas, filas a–e e f–j, e um par de carris. */
 const COLUMNS = 18;
 const X = (column) => 74 + (column - 1) * 27.5;
 const ROWS = { a: 126, b: 148, c: 170, d: 192, e: 214, f: 258, g: 280, h: 302, i: 324, j: 346 };
 const PLUS = 60, MINUS = 82;
 const columns = Array.from({ length: COLUMNS }, (_, i) => i + 1);
 
-/* Tiras metálicas: 0 e 1 são os barramentos, depois as colunas de cima e as de baixo. */
+/* Tiras metálicas: 0 e 1 são os carris, depois as colunas de cima e as de baixo. */
 const STRIPS = [
   { rail: "+", y: PLUS }, { rail: "−", y: MINUS },
   ...columns.map((column) => ({ column, half: "a–e", y1: ROWS.a, y2: ROWS.e })),
@@ -56,7 +56,7 @@ const template = (id) => `
   <div class="diagram-stage">
     <svg class="kit-svg" data-board viewBox="0 0 600 380" role="img" aria-labelledby="${id}-title ${id}-desc">
       <title id="${id}-title">Breadboard vista de cima com um dimmer de LED a 9 V</title>
-      <desc id="${id}-desc">Fio vermelho do barramento positivo à coluna 3, resistência de 470 ohms da coluna 3 à 8, potenciómetro de 10 quilo-ohms nas colunas 8, 10 e 12, LED da coluna 10 à 14 e fio preto da coluna 14 ao barramento negativo. O Raio-X mostra as tiras que ligam os furos por dentro.</desc>
+      <desc id="${id}-desc">Fio vermelho do carril positivo à coluna 3, resistência de 470 ohms da coluna 3 à 8, potenciómetro de 10 quilo-ohms nas colunas 8, 10 e 12, LED da coluna 10 à 14 e fio preto da coluna 14 ao carril negativo. O Raio-X mostra as tiras que ligam os furos por dentro.</desc>
       <defs>${glowGradient(`${id}-glow`, "#e5322d")}</defs>
       <rect x="54" y="42" width="506" height="332" style="fill:var(--surface-2);stroke:var(--ink-3)"/>
       <rect x="54" y="228" width="506" height="16" style="fill:var(--rule)"/>
@@ -164,7 +164,7 @@ export const mount = defineDiagram("breadboard-xray", (element, { id, on, announ
     return wiring;
   }
 
-  const stripName = ({ rail, column, half }) => (rail ? `barramento ${rail}` : `coluna ${column}, ${half}`);
+  const stripName = ({ rail, column, half }) => (rail ? `carril ${rail}` : `coluna ${column}, ${half}`);
 
   function describeStrip(result) {
     const strip = STRIPS[state.strip];

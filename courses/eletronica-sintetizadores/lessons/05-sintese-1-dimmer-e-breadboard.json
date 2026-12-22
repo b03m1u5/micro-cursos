@@ -6,7 +6,7 @@
     "mentalModel": {
       "title": "Modelo mental",
       "analogy": [
-        "Uma [[breadboard]] é uma patchbay em miniatura. Cada coluna de 5 furos é um [[multiple]]: o que lá encaixares fica ligado, sem soldar. As duas linhas compridas são como o barramento de um rack: levam a alimentação a toda a placa. O rego do meio separa as duas metades.",
+        "Uma [[breadboard]] é uma patchbay em miniatura. Cada coluna de 5 furos é um [[multiple]]: o que lá encaixares fica ligado, sem soldar. As duas linhas compridas são como os carris de um rack: levam a alimentação a toda a placa. O rego do meio separa as duas metades.",
         "Esta Síntese junta as quatro lições anteriores num circuito que podes ter na mão. A pilha empurra (Lição 1). Uma resistência fixa protege o [[led]] (Lição 2). Um [[potentiometer]] em [[series]] com ela regula a [[current]] (Lição 3). O [[ground]] e a [[polarity]] dizem onde ligar cada perna (Lição 4). O resultado é um dimmer."
       ],
       "terms": [
@@ -35,13 +35,13 @@
       "title": "Raio-X da breadboard",
       "shortTitle": "Diagrama",
       "intro": "Roda o dimmer e segue a [[current]] por dentro das tiras. Usa “Tira a examinar”, ou carrega num furo, para saberes o que está ligado a quê. Depois experimenta os dois erros de montagem mais comuns. No fim da lição tens um mini-exercício opcional de 20 min para montares o circuito a sério.",
-      "caption": "Simplificação: mostramos 18 colunas e um só par de barramentos. Nas placas compridas, os barramentos podem estar interrompidos a meio: confirma com o multímetro. LED vermelho com queda fixa de 2 V.",
+      "caption": "Simplificação: mostramos 18 colunas e um só par de carris. Nas placas compridas, os carris podem estar interrompidos a meio: confirma com o multímetro. LED vermelho com queda fixa de 2 V.",
       "fallback": "uma [[breadboard]] com um dimmer: +9 V na coluna 3, 470 Ω da coluna 3 à 8, [[potentiometer]] de 10 kΩ entre as colunas 8 e 10, [[led]] da 10 (perna comprida) à 14 e fio preto da 14 ao [[ground]]. Os 5 furos de cada coluna estão ligados por dentro. A [[current]] vai de 0,67 mA a 14,9 mA."
     },
     "check": {
       "title": "Verificação prática",
       "shortTitle": "Verificação",
-      "scenario": "Montaste o dimmer e o [[led]] não acende em nenhuma posição do [[potentiometer]]. Com a ponta preta do [[multimeter]] no [[ground]], lês 9 V no barramento +, 9 V na coluna 3, 9 V na coluna 7 e 0 V na coluna 8. A resistência de 470 Ω sai da coluna 3 e o [[potentiometer]] começa na coluna 8. Onde está a avaria? E, depois de corrigida, quanta [[current]] passa com o [[potentiometer]] a meio (5 kΩ)?",
+      "scenario": "Montaste o dimmer e o [[led]] não acende em nenhuma posição do [[potentiometer]]. Com a ponta preta do [[multimeter]] no [[ground]], lês 9 V no carril +, 9 V na coluna 3, 9 V na coluna 7 e 0 V na coluna 8. A resistência de 470 Ω sai da coluna 3 e o [[potentiometer]] começa na coluna 8. Onde está a avaria? E, depois de corrigida, quanta [[current]] passa com o [[potentiometer]] a meio (5 kΩ)?",
       "answer": [
         "A outra perna da resistência está na **coluna 7**, não na 8. Colunas vizinhas não se tocam, por isso há um [[open-circuit]]. Confirma-se pelas medições: 9 V nas duas pontas da resistência quer dizer que não passa [[current]] por ela.",
         "Mudas a perna para a coluna 8 e tudo fica em [[series]]: 470 Ω + 5 kΩ = 5,47 kΩ. O [[led]] fica com 2 V e sobram 7 V: 7 V / 5,47 kΩ = **1,28 mA**.",
@@ -65,12 +65,18 @@
     ],
     "safety": "9 V de uma pilha não dão choque, mas um [[short-circuit]] aquece a pilha e os fios. Se algo aquecer ou cheirar a queimado, desliga logo o clip.",
     "steps": [
-      { "title": "Prepara", "minutes": 2, "show": "+", "text": "Deixa a pilha fora do clip até ao passo 5. Liga os fios do clip aos barramentos: vermelho no +, preto no −." },
-      { "title": "Traz os 9 V para a coluna 3", "minutes": 3, "show": "coluna-3", "text": "Um [[jumper-wire]] vermelho vai do barramento + ao furo a3. Todos os furos a3–e3 ficam a 9 V." },
+      { "title": "Prepara", "minutes": 2, "show": "+", "text": "Deixa a pilha fora do clip até ao passo 5. Liga os fios do clip aos carris: vermelho no +, preto no −." },
+      { "title": "Traz os 9 V para a coluna 3", "minutes": 3, "show": "coluna-3", "text": "Um [[jumper-wire]] vermelho vai do carril + ao furo a3. Todos os furos a3–e3 ficam a 9 V." },
       { "title": "Resistência e potenciómetro", "minutes": 4, "show": "coluna-8", "text": "Põe a resistência entre b3 e b8. Encaixa o [[potentiometer]] em e8, e10 e e12: só usas o pino da esquerda e o do meio. Se os pinos do teu ficarem noutras colunas, muda as peças para as mesmas colunas dos pinos." },
-      { "title": "LED e regresso ao Ground", "minutes": 3, "show": "coluna-14", "text": "Perna comprida do [[led]] em b10, perna curta em b14. Um [[jumper-wire]] preto liga a14 ao barramento −." },
-      { "title": "Liga e mede", "minutes": 4, "show": "coluna-10", "text": "Compara com o diagrama antes de ligares a pilha. Roda o eixo: o [[led]] deve ir de fraco a forte (se for ao contrário, o potenciómetro está só virado). Com o [[multimeter]] em V, ponta preta no barramento −, conta com cerca de 9 V na coluna 3 e 2 V na coluna 10." },
+      { "title": "LED e regresso ao Ground", "minutes": 3, "show": "coluna-14", "text": "Perna comprida do [[led]] em b10, perna curta em b14. Um [[jumper-wire]] preto liga a14 ao carril −." },
+      { "title": "Liga e mede", "minutes": 4, "show": "coluna-10", "text": "Compara com o diagrama antes de ligares a pilha. Roda o eixo: o [[led]] deve ir de fraco a forte (se for ao contrário, o potenciómetro está só virado). Com o [[multimeter]] em V, ponta preta no carril −, conta com cerca de 9 V na coluna 3 e 2 V na coluna 10." },
       { "title": "Provoca uma avaria", "minutes": 4, "show": "coluna-7", "text": "Desliga a pilha, passa a perna da resistência de b8 para b7 e volta a ligar. O [[led]] apaga-se. Explica porquê antes de carregares em “Coluna errada” no diagrama. No fim, desliga a pilha." }
+    ],
+    "answer": [
+      "Passo 5, com a ponta preta no carril −. **Coluna 3**: 9 V, porque está ligada ao + da pilha. **Coluna 10**: cerca de 2 V, a [[forward-voltage]] do [[led]], em qualquer posição do eixo.",
+      "Se medires também a **coluna 8**, lês 9 V menos o que a resistência de 470 Ω gasta. Com o [[potentiometer]] a meio (5 kΩ), passam 7 V / 5,47 kΩ = 1,28 mA e a resistência fica com 0,6 V: **8,4 V**. Com o dimmer no mínimo (10 kΩ) são 8,7 V. No máximo (0 Ω) são 2 V, os mesmos da coluna 10.",
+      "Passo 6: a resistência acaba na **coluna 7**, que não toca na 8. É um [[open-circuit]]. Sem [[current]], a resistência não gasta tensão, por isso a coluna 7 fica a 9 V, e as colunas 8 e 10 descem para 0 V.",
+      "Estas contas supõem 9 V certos na pilha, 2 V fixos no [[led]] vermelho e peças com o valor exato. A tua medição vai variar: uma pilha nova passa um pouco dos 9 V e uma gasta dá menos, o [[led]] pode ficar entre 1,7 V e 2,2 V, e o [[potentiometer]] tem uma tolerância que chega aos 20%."
     ]
   }
 }

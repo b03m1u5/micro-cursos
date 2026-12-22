@@ -78,6 +78,12 @@ check(!badUnits, "números em pt-PT: espaço antes da unidade e vírgula decimal
 const brazilian = courseText.replace(/\[\[[a-z0-9-]+/g, "[[").match(/(?<!\p{L})(?:tela|arquivo|usuário|você|capacitor(?!")|elétrons|registrar|contato)(?!\p{L})/giu)?.filter((w) => w !== "Capacitor");
 check(!brazilian?.length, "sem formas pt-BR conhecidas", brazilian);
 
+// "carril" é a palavra do curso; "barramento" só existe como sinónimo no glossário.
+const busbars = filesIn(`courses/${SLUG}`).filter((f) => /\.(json|js|svg)$/.test(f)).flatMap((f) => fs.readFileSync(path.join(root, f), "utf8").split("\n").filter((line) => /barramento/i.test(line)));
+check(busbars.length === 1 && busbars[0].includes('"id": "power-rail"') && terms.find((t) => t.id === "power-rail").pt === "Carril de alimentação", "“carril” em todo o curso; “barramento” só na definição de power-rail", busbars);
+const cardTitles = published.flatMap((l) => readJson(`courses/${SLUG}/${l.file}`).blocks.applications.items.map((item) => item.title));
+check(new Set(cardTitles).size === cardTitles.length, `${cardTitles.length} ligações ao áudio sem títulos repetidos`, cardTitles);
+
 // O motor não pode mencionar nada de um curso concreto: slugs, títulos, ids ou termos.
 const engineFiles = filesIn("engine").filter((f) => /\.(js|css|html)$/.test(f));
 const words = [
@@ -334,12 +340,12 @@ const flowChecks = {
     check((await read()) === "0,67 mA" && (await plain(page, "[data-k-out]")) === "10 kΩ", "mínimo: 10 kΩ → 0,67 mA", await read());
     await setRange(page, "[data-k]", 50);
     const strips = await page.locator("[data-strip]").count();
-    check(strips === 38 && /coluna 8, a–e/.test(await text(page, "[data-s-out]")) && /cerca de 8,4 V/.test(await plain(page, "[data-s-info]")), "38 tiras (2 barramentos + 18 colunas × 2); coluna 8 a 8,4 V", await plain(page, "[data-s-info]"));
+    check(strips === 38 && /coluna 8, a–e/.test(await text(page, "[data-s-out]")) && /cerca de 8,4 V/.test(await plain(page, "[data-s-info]")), "38 tiras (2 carris + 18 colunas × 2); coluna 8 a 8,4 V", await plain(page, "[data-s-info]"));
     await page.locator("[data-s]").focus();
     await page.keyboard.press("ArrowRight");
     check(/coluna 9, a–e/.test(await text(page, "[data-s-out]")) && /Nada ligado/.test(await text(page, "[data-s-info]")), "tiras exploráveis pelo teclado");
     await page.locator('[data-hit="0"]').click({ position: { x: 100, y: 5 } });
-    check((await text(page, "[data-s-out]")) === "barramento +" && (await page.locator(".bx-on").getAttribute("data-strip")) === "0", "clicar num furo examina a tira", await text(page, "[data-s-out]"));
+    check((await text(page, "[data-s-out]")) === "carril +" && (await page.locator(".bx-on").getAttribute("data-strip")) === "0", "clicar num furo examina a tira", await text(page, "[data-s-out]"));
     await click(page, "[data-xray]");
     check((await page.locator("[data-strip]").evaluateAll((s) => s.filter((r) => getComputedStyle(r).display !== "none").length)) === 1, "Raio-X desligado: só fica a tira examinada");
     await click(page, "[data-xray]");
@@ -352,6 +358,20 @@ const flowChecks = {
     await click(page, "[data-reset]");
     check((await read()) === "1,28 mA", "Repor → 1,28 mA", await read());
 
+    // Resultados esperados do exercício: contas a partir dos componentes, iguais ao diagrama e ao texto da lição.
+    const expected = readJson(`courses/${SLUG}/${published[4].file}`).exercise.answer.join(" ");
+    const measure = async (column) => { await setRange(page, "[data-s]", column + 1); return Number((await plain(page, "[data-s-info]")).match(/cerca de ([\d,]+) V/)?.[1].replace(",", ".")); };
+    for (const [knob, pot, stated] of [[0, 10000, "8,7 V"], [50, 5000, "8,4 V"], [100, 0, "2 V"]]) {
+      await setRange(page, "[data-k]", knob);
+      const column8 = 9 - ((9 - 2) / (470 + pot)) * 470;
+      const seen = [await measure(3), await measure(8), await measure(10)];
+      check(seen.join() === [9, Number(column8.toFixed(1)), 2].join() && Number(stated.replace(" V", "").replace(",", ".")) === seen[1] && expected.includes(stated), `exercício, potenciómetro a ${pot} Ω: colunas 3, 8 e 10 = 9 V, ${stated} e 2 V`, seen);
+    }
+    await click(page, '[data-fault="open"]');
+    const broken = [await measure(3), await measure(7), await measure(8), await measure(10)];
+    check(broken.join() === "9,9,0,0" && /coluna 7 fica a 9 V, e as colunas 8 e 10 descem para 0 V/.test(expected), "exercício, avaria da coluna 7: 9 V nas colunas 3 e 7, 0 V na 8 e na 10", broken);
+    await click(page, "[data-reset]");
+
     // Cada passo do mini-exercício mostra a sua tira, também pelo teclado.
     const buttons = page.locator("#exercicio [data-show]");
     const shownStrips = [];
@@ -362,7 +382,7 @@ const flowChecks = {
       const focused = await buttons.nth(i).evaluate((el) => document.activeElement === el);
       shownStrips.push(`${await text(page, "[data-s-out]")}${seen && focused ? "" : " (fora do ecrã ou foco perdido)"}`);
     }
-    check(shownStrips.join(" | ") === "barramento + | coluna 3, a–e | coluna 8, a–e | coluna 14, a–e | coluna 10, a–e | coluna 7, a–e", "“Ver no diagrama” mostra a tira de cada passo e mantém o foco no botão", shownStrips);
+    check(shownStrips.join(" | ") === "carril + | coluna 3, a–e | coluna 8, a–e | coluna 14, a–e | coluna 10, a–e | coluna 7, a–e", "“Ver no diagrama” mostra a tira de cada passo e mantém o foco no botão", shownStrips);
   },
 };
 
@@ -806,7 +826,7 @@ for (const width of [1440, 390]) {
     await page.locator('#bloco-1 .term[data-term="voltage"]').first().click();
     check((await glossaryOpen(page)) && (await page.evaluate(() => document.activeElement?.id)) === "gl-voltage", "termo da lição abre a entrada certa");
     check((await page.locator(".gl-item").count()) === terms.length, `${terms.length} termos no glossário`);
-    for (const [query, id] of [["tensao", "voltage"], ["TENSÃO", "voltage"], ["VOLTAGE", "voltage"], ["ohms law", "ohms-law"], ["condensador", "capacitor"], ["Capacitor", "capacitor"], ["op amp", "op-amp"]]) {
+    for (const [query, id] of [["tensao", "voltage"], ["TENSÃO", "voltage"], ["VOLTAGE", "voltage"], ["ohms law", "ohms-law"], ["condensador", "capacitor"], ["Capacitor", "capacitor"], ["op amp", "op-amp"], ["carril de alimentacao", "power-rail"], ["barramento", "power-rail"]]) {
       await page.locator("#gl-q").fill(query);
       check((await page.locator(".gl-item").first().getAttribute("id")) === `gl-${id}` && (await page.locator(".gl-item").count()) < terms.length, `pesquisa “${query}” → ${id} em primeiro lugar`);
     }
@@ -1155,6 +1175,28 @@ for (const width of [1440, 390]) {
     check((await text(page, "#counter")) === "7", "o botão de um passo sem título funciona");
     await page.getByRole("button", { name: "Ver no diagrama: passo 2" }).click();
     check((await text(page, "#counter")) === "0", "show: 0 é um valor válido e chega ao diagrama");
+  });
+
+  await scenario("zeros no índice e no glossário", width, { url: `${fixtureApp}#/${FIXTURE}`, ...still, routes: {
+    [`**/${FIXTURE}/course.json*`]: (route) => {
+      const json = readJson(`scripts/fixtures/courses/${FIXTURE}/course.json`);
+      Object.assign(json.lessons[0], { minutes: 0, synthesis: 0 });
+      Object.assign(json.lessons[1], { minutes: 12, synthesis: 1 });
+      return route.fulfill({ json });
+    },
+    [`**/${FIXTURE}/glossary.json*`]: (route) => {
+      const { terms: [term] } = readJson(`scripts/fixtures/courses/${FIXTURE}/glossary.json`);
+      return route.fulfill({ json: { terms: [{ ...term, lesson: 0 }, { ...term, id: "other-term", en: "Zeta", lesson: 3 }] } });
+    },
+  } }, async (page) => {
+    const meta = async (n) => (await plain(page, `.lesson-row[data-lesson="${n}"] .l-meta`)).trim();
+    check((await meta(1)) === "", "índice: minutes: 0 e synthesis: 0 não mostram “0”", await meta(1));
+    check((await meta(2)) === "Síntese 112 min" && (await page.locator('.lesson-row[data-lesson="2"] .synth').count()) === 1, "índice: os valores normais continuam a aparecer", await meta(2));
+    await page.locator("#open-glossary").click();
+    const entry = page.locator("#gl-sample-term");
+    check((await entry.locator(".gl-lesson").count()) === 0 && (await entry.evaluate((el) => el.lastChild.textContent.trim())) === "", "glossário: lesson: 0 não mostra “0”", await entry.textContent());
+    check((await text(page, "#gl-other-term .gl-lesson")) === "Tratado na Lição 3", "glossário: a lição normal continua a aparecer");
+    await page.keyboard.press("Escape");
   });
 
   await scenario("§7.12: curso novo só com registo no manifesto", width, { url: fixtureApp }, async (page) => {

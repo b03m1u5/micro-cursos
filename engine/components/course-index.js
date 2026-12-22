@@ -72,7 +72,7 @@ function lessonRow(course, lesson, progress, step) {
   return html`
     <li><a class="lesson-row ${done ? "done" : current ? "current" : ""}" href="${lessonHref(course.slug, lesson.number)}" data-lesson="${lesson.number}" aria-label="Lição ${lesson.number}: ${lesson.title} (${status})">
       <span class="check">${done ? ICON_TICK : lesson.number}</span>${lessonTitle(lesson)}
-      <span class="l-meta">${lesson.synthesis && html`<span class="pill synth">Síntese ${lesson.synthesis}</span>`}${lesson.minutes && html`<span>${lesson.minutes} min</span>`}</span>
+      <span class="l-meta">${lesson.synthesis > 0 && html`<span class="pill synth">Síntese ${lesson.synthesis}</span>`}${lesson.minutes > 0 && html`<span>${lesson.minutes} min</span>`}</span>
     </a></li>`;
 }
 
