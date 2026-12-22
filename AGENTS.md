@@ -78,10 +78,12 @@ package.json                 sem dependências; "type": "module" faz o
   listeners, temporizadores, rAF e áudio. Se o id faltar ou `mount()` falhar,
   o motor mostra o texto `blocks.diagram.fallback`.
 - `exercise` (opcional, ao lado de `blocks`): o mini-exercício. O motor desenha-o
-  depois dos 4 blocos, com um atalho "+" no topo da lição. Só `title` e `steps[]`
-  (`title`, `text`, `minutes` e `show` opcionais) são obrigatórios. Pode ter
-  `shortTitle`, `minutes`, `intro`, `materials[]`, `safety` e `answer` ("Ver
-  resultados esperados"). Sem `exercise`, a lição não muda.
+  depois dos 4 blocos, com um atalho "+" no topo da lição. São obrigatórios `title`
+  e `steps[]`, com pelo menos um passo. Cada passo tem `title`, `text` ou ambos, e
+  pode ter `minutes` e `show`. O exercício pode ter `shortTitle`, `minutes`,
+  `intro`, `materials[]`, `safety` e `answer` ("Ver resultados esperados"). Sem
+  `exercise`, a lição não muda. Um `exercise` inválido é omitido e deixa um aviso
+  na consola com o ficheiro e o motivo (`engine/core/exercise.js`).
 - `show` num passo cria o botão "Ver no diagrama". O motor leva o aluno ao
   diagrama e envia o valor ao elemento do `mount()` no evento `diagram:show`
   (`event.detail`). Ouvi-lo é opcional; `destroy()` tem de o largar. Exemplo:

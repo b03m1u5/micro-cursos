@@ -1084,6 +1084,79 @@ for (const width of [1440, 390]) {
     });
   }
 
+  // `exercise` escrito à mão pode vir com erros. A lição abre sempre; só o exercício é que pode desaparecer.
+  const step = { title: "Passo", text: "Texto." };
+  const invalidExercises = {
+    "não é um objeto": "texto", "é uma lista": [step], "é 0": 0, "sem title": { steps: [step] }, "title vazio": { title: " ", steps: [step] },
+    "sem steps": { title: "X" }, "steps é null": { title: "X", steps: null }, "steps não é lista": { title: "X", steps: "um" }, "steps é objeto": { title: "X", steps: { 0: step } }, "steps vazio": { title: "X", steps: [] },
+    "passo null": { title: "X", steps: [step, null] }, "passo é texto": { title: "X", steps: ["um"] }, "passo vazio": { title: "X", steps: [step, {}] }, "text do passo é objeto": { title: "X", steps: [{ title: "A", text: {} }] },
+    "materials é texto": { title: "X", steps: [step], materials: "fios" }, "materials é objeto": { title: "X", steps: [step], materials: { length: 1 } }, "material null": { title: "X", steps: [step], materials: ["fios", null] },
+    "answer é objeto": { title: "X", steps: [step], answer: {} }, "safety é lista": { title: "X", steps: [step], safety: ["a"] }, "minutes é texto": { title: "X", steps: [step], minutes: "20" }, "minutes negativo": { title: "X", steps: [step], minutes: -5 }, "show é objeto": { title: "X", steps: [{ ...step, show: {} }] }, "title do passo é objeto": { title: "X", steps: [{ title: {}, text: "A" }] },
+    "shortTitle é objeto": { title: "X", steps: [step], shortTitle: {} },
+  };
+  let served; // o `exercise` que a lição de teste recebe
+  const LESSON_FILE = "lessons/licao-exercicio.json";
+  const exerciseRoutes = {
+    [`**/${LESSON_FILE}*`]: (route) => route.fulfill({ json: { ...readJson(`scripts/fixtures/courses/${FIXTURE}/${LESSON_FILE}`), exercise: served } }),
+    [`**/${FIXTURE}/course.json*`]: (route) => {
+      const json = readJson(`scripts/fixtures/courses/${FIXTURE}/course.json`);
+      json.lessons[0].minutes = 0;
+      return route.fulfill({ json });
+    },
+  };
+  const openWith = async (page, exercise) => {
+    served = exercise;
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator('[data-diagram-card][data-state="ready"]').waitFor({ timeout: 2000 }).catch(() => {});
+    return page.evaluate(() => {
+      const app = document.getElementById("app"), all = (selector) => [...app.querySelectorAll(selector)];
+      const walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT), stray = [];
+      while (walker.nextNode()) if (walker.currentNode.data.trim() === "0" && !walker.currentNode.parentElement.closest("[data-diagram]")) stray.push(walker.currentNode.parentElement.className || walker.currentNode.parentElement.tagName);
+      return {
+        title: app.querySelector("h1").textContent, blocks: all(".block").length, shortcuts: all(".toc button").length, exercises: all(".block-extra").length,
+        diagram: Boolean(app.querySelector('[data-state="ready"]')), stray,
+        empty: all(".block-extra :is(b, p, li, h2, h3, small, button, summary, .a-body), .toc button, .meta-row > *").filter((el) => !el.textContent.trim()).map((el) => el.outerHTML),
+        parts: all(".block-extra :is(.ex-materials, .ex-safety, small, details)").map((el) => el.className || el.tagName),
+        labels: all("[data-show]").map((el) => el.getAttribute("aria-label")),
+      };
+    });
+  };
+  const ignored = (m) => m.type() === "warning" && m.text().startsWith("Mini-exercício ignorado em ");
+  const lessonUrl = `${fixtureApp}#/${FIXTURE}/licao/1`;
+  await scenario("mini-exercício inválido", width, { url: lessonUrl, ...still, routes: exerciseRoutes, expected: [ignored] }, async (page) => {
+    const warnings = [];
+    page.on("console", (m) => { if (ignored(m)) warnings.push(m.text()); });
+    for (const [name, exercise] of Object.entries(invalidExercises)) {
+      warnings.length = 0;
+      const seen = await openWith(page, exercise);
+      check(seen.title === "Contador" && seen.blocks === 4 && seen.diagram && seen.exercises === 0 && seen.shortcuts === 4 && !seen.stray.length, `${name} → a lição abre, sem exercício nem atalho`, seen);
+      check(warnings.length === 1 && warnings[0].includes(`${FIXTURE}/${LESSON_FILE}`) && /: .{8,}/.test(warnings[0]), `${name} → um aviso com o ficheiro e o motivo`, warnings);
+    }
+    await restOfLessonWorks(page);
+  });
+  served = undefined; // este cenário não aceita avisos: não pode herdar o último exercício inválido
+  await scenario("mini-exercício com partes vazias", width, { url: lessonUrl, ...still, routes: exerciseRoutes }, async (page) => {
+    for (const [name, exercise] of Object.entries({ "sem exercise": undefined, "exercise null": null })) {
+      const seen = await openWith(page, exercise);
+      check(seen.blocks === 4 && seen.exercises === 0 && seen.shortcuts === 4 && !seen.stray.length, `${name} → lição normal, sem aviso`, seen);
+    }
+    const blank = { title: "X", shortTitle: "", minutes: 0, intro: "", materials: [], safety: "", answer: [], steps: [{ ...step, minutes: 0, show: "" }] };
+    for (const [name, exercise] of Object.entries({
+      "materials: []": { title: "X", steps: [step], materials: [] }, "minutes: 0": { title: "X", steps: [step], minutes: 0 }, "minutes: 0 num passo": { title: "X", steps: [{ ...step, minutes: 0 }] },
+      "answer: []": { title: "X", steps: [step], answer: [] }, 'answer: [""]': { title: "X", steps: [step], answer: [""] }, "tudo vazio": blank, "tudo null": { ...blank, shortTitle: null, minutes: null, intro: null, materials: null, safety: null, answer: null },
+    })) {
+      const seen = await openWith(page, exercise);
+      check(seen.exercises === 1 && seen.shortcuts === 5 && !seen.stray.length && !seen.empty.length && !seen.parts.length && !seen.labels.length, `${name} → sem “0” solto nem caixas vazias`, seen);
+    }
+    const untitled = await openWith(page, { title: "X", steps: [{ ...step, show: "3" }, { text: "Só texto.", show: 0 }, { title: "", text: "Título vazio.", minutes: 2, show: "7" }, { title: "Só título" }] });
+    check(untitled.labels.join(" | ") === "Ver no diagrama: Passo | Ver no diagrama: passo 2 | Ver no diagrama: passo 3" && !untitled.empty.length && !untitled.stray.length, "passo sem title → sem <b> vazio, e o botão diz o número do passo", untitled);
+    check((await page.locator(".ex-steps b").count()) === 2 && (await page.locator(".ex-steps li").count()) === 4 && /^2.min$/.test(await text(page, ".ex-steps small")), "os passos com título, só com texto ou só com título aparecem todos");
+    await page.getByRole("button", { name: "Ver no diagrama: passo 3" }).click();
+    check((await text(page, "#counter")) === "7", "o botão de um passo sem título funciona");
+    await page.getByRole("button", { name: "Ver no diagrama: passo 2" }).click();
+    check((await text(page, "#counter")) === "0", "show: 0 é um valor válido e chega ao diagrama");
+  });
+
   await scenario("§7.12: curso novo só com registo no manifesto", width, { url: fixtureApp }, async (page) => {
     check((await heading(page)) === course.title, "o curso por omissão mantém-se");
     await page.locator(`.course-list a[href="#/${FIXTURE}"]`).click();

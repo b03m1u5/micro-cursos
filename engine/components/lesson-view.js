@@ -2,6 +2,7 @@
    Os títulos e os textos dos blocos vêm todos do ficheiro da lição. */
 import { html, keepUnits, paragraphs, render, richText, termButton } from "../core/html.js";
 import { courseFile, isPublished } from "../core/data.js";
+import { readExercise } from "../core/exercise.js";
 import { courseHref, lessonHref } from "../core/router.js";
 import { mountDiagramHost } from "./diagram-host.js";
 import { showToast } from "./toast.js";
@@ -58,28 +59,28 @@ const reveal = (label, texts, glossary) => html`
     <div class="a-body">${paragraphs(texts, glossary)}</div>
   </details>`;
 
-/* Mini-exercício opcional, depois dos 4 blocos. Só aparece se a lição tiver `exercise`. */
+/* Mini-exercício opcional, depois dos 4 blocos. Recebe o resultado de readExercise(), já validado. */
 function exerciseSection(exercise, { course: { glossary } }) {
   const { title, minutes, intro, materials, safety, steps, answer } = exercise;
   return html`
     <section class="block-extra exercise reading" id="exercicio" aria-labelledby="exercicio-titulo">
       <div class="block-head">
         <span class="block-num" aria-hidden="true">+</span>
-        <div><div class="eyebrow">Mini-exercício opcional${minutes && ` · ${minutes}\u00a0min`}</div><h2 id="exercicio-titulo" tabindex="-1">${keepUnits(title)}</h2></div>
+        <div><div class="eyebrow">Mini-exercício opcional${minutes !== null && ` · ${minutes}\u00a0min`}</div><h2 id="exercicio-titulo" tabindex="-1">${keepUnits(title)}</h2></div>
       </div>
       ${paragraphs(intro, glossary)}
-      ${materials?.length && html`
+      ${materials.length > 0 && html`
         <h3>Material</h3>
         <ul class="ex-materials">${materials.map((item) => html`<li>${richText(item, glossary)}</li>`)}</ul>`}
-      ${safety && html`<p class="ex-safety">${richText(safety, glossary)}</p>`}
+      ${safety !== "" && html`<p class="ex-safety">${richText(safety, glossary)}</p>`}
       <h3>Passos</h3>
-      <ol class="ex-steps">${steps.map((step) => html`
+      <ol class="ex-steps">${steps.map((step, i) => html`
         <li><div>
-          <b>${keepUnits(step.title)}</b>${step.minutes && html` <small>${step.minutes}\u00a0min</small>`}
+          ${step.title !== "" && html`<b>${keepUnits(step.title)}</b>`}${step.minutes !== null && html` <small>${step.minutes}\u00a0min</small>`}
           ${paragraphs(step.text, glossary)}
-          ${step.show && html`<button type="button" class="toggle" data-show="${step.show}" aria-label="Ver no diagrama: ${step.title}">Ver no diagrama</button>`}
+          ${step.show !== null && html`<button type="button" class="toggle" data-show="${step.show}" aria-label="Ver no diagrama: ${step.title || `passo ${i + 1}`}">Ver no diagrama</button>`}
         </div></li>`)}</ol>
-      ${answer && reveal("Ver resultados esperados", answer, glossary)}
+      ${answer.length > 0 && reveal("Ver resultados esperados", answer, glossary)}
     </section>`;
 }
 
@@ -107,7 +108,7 @@ function nextLink(course, lesson) {
 
 export function renderLesson(root, { course, lesson, content, store }) {
   const context = { course, content };
-  const { exercise } = content;
+  const exercise = readExercise(content.exercise, `${course.slug}/${lesson.file}`);
   const blocks = BLOCKS.filter(({ key }) => content.blocks[key]);
   const phase = course.phases.find((candidate) => candidate.number === lesson.phase);
   const { number } = lesson;
@@ -119,11 +120,11 @@ export function renderLesson(root, { course, lesson, content, store }) {
         <h1 tabindex="-1">${keepUnits(lesson.title)}</h1>
         ${lesson.titleEn && html`<p class="lesson-en" lang="en">${lesson.titleEn}</p>`}
         <div class="meta-row">
-          ${lesson.minutes && html`<span class="pill">≈ ${lesson.minutes} min</span>`}
+          ${lesson.minutes > 0 && html`<span class="pill">≈ ${lesson.minutes} min</span>`}
           ${content.materials && html`<span class="pill">${content.materials}</span>`}
           <span class="pill ok" id="done-pill" hidden>Concluída ✓</span>
         </div>
-        <ol class="toc" aria-label="Blocos da lição">${blocks.map(({ key }, i) => html`<li><button type="button" data-scroll-to="bloco-${i + 1}"><b>${i + 1}</b> ${content.blocks[key].shortTitle ?? content.blocks[key].title}</button></li>`)}${exercise && html`<li><button type="button" data-scroll-to="exercicio"><b>+</b> ${exercise.shortTitle ?? exercise.title}</button></li>`}</ol>
+        <ol class="toc" aria-label="Blocos da lição">${blocks.map(({ key }, i) => html`<li><button type="button" data-scroll-to="bloco-${i + 1}"><b>${i + 1}</b> ${content.blocks[key].shortTitle ?? content.blocks[key].title}</button></li>`)}${exercise && html`<li><button type="button" data-scroll-to="exercicio"><b>+</b> ${exercise.shortTitle}</button></li>`}</ol>
       </header>
       ${blocks.map((block, i) => blockSection(block, i, context))}
       ${exercise && exerciseSection(exercise, context)}
