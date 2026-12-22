@@ -105,7 +105,7 @@ export const mount = createMount("switching-jack", (kit) => {
   });
 
   function explain() {
-    if (state.killed) return `Botão momentâneo: só atua enquanto o carregas. Este é normalmente fechado e corta o sinal. Larga-o e o som volta.`;
+    if (state.killed) return `Botão momentâneo: só atua enquanto carregas nele. Este é normalmente fechado e corta o sinal. Larga-o e o som volta.`;
     if (!state.closed) return `O ${term("spst", "SPST")} está aberto: é um ${term("open-circuit", "Open Circuit")}. Fica assim até o voltares a fechar, ao contrário do botão momentâneo.`;
     if (state.plugged && !state.external) return `A ficha está no jack, mas a outra ponta do ${term("patch-cable", "Patch Cable")} está solta. O contacto normal abriu na mesma, por isso não chega nem o sinal interno nem o externo.`;
     if (state.plugged) return `A ficha empurrou a mola do ${JACK} e abriu o contacto normal. O VCO interno ficou desligado, e agora manda o sinal do cabo.`;

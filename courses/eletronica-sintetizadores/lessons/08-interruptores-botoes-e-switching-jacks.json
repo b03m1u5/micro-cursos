@@ -8,7 +8,7 @@
       "analogy": "Pensa numa linha de comboio. Uma cancela deixa passar ou não deixa: é um [[spst]]. Uma agulha manda o comboio para uma de duas linhas: é um [[spdt]]. Um botão momentâneo é uma cancela com mola, que volta ao sítio assim que a largas. O [[switching-jack]] é uma agulha que ninguém precisa de acionar: é o próprio cabo, ao entrar, que empurra a mola e muda o caminho. Em todos os casos o circuito só tem duas perguntas: há caminho, e por onde vai?",
       "terms": [
         { "term": "spdt", "text": "Um polo, duas posições: escolhe entre dois caminhos. O [[spst]] é a versão mais simples, só com ligado e desligado." },
-        { "term": "momentary-switch", "text": "Só atua enquanto o carregas. Pode ser normalmente aberto (liga ao premir) ou normalmente fechado (corta ao premir)." },
+        { "term": "momentary-switch", "text": "Só atua enquanto carregas nele. Pode ser normalmente aberto (liga ao premir) ou normalmente fechado (corta ao premir)." },
         { "term": "switching-jack", "text": "Um jack com um contacto extra encostado à mola da ponta. Sem ficha está fechado. Com ficha, abre." }
       ]
     },
@@ -32,7 +32,7 @@
       "title": "Interruptores e um jack com normalização",
       "shortTitle": "Diagrama",
       "intro": "Segue o caminho azul do [[vco]] até à saída. Insere o cabo no [[switching-jack]] e vê o contacto normal a abrir. Depois solta a outra ponta do cabo, experimenta o [[spst]] e mantém premido o botão momentâneo.",
-      "caption": "O botão “Kill” deste circuito é normalmente fechado: corta enquanto o carregas. Simplificação: as formas de onda aparecem muito mais lentas do que são. O som é opcional e começa sempre desligado.",
+      "caption": "O botão “Kill” deste circuito é normalmente fechado: corta enquanto carregas nele. Simplificação: as formas de onda aparecem muito mais lentas do que são. O som é opcional e começa sempre desligado.",
       "fallback": "um [[vco]] interno que passa por um [[spdt]] (escolhe onda em serra ou quadrada), pelo contacto normal de um [[switching-jack]], por um [[spst]] e por um botão momentâneo, até à saída. Sem cabo, ouve-se o VCO interno. Com o cabo inserido, o contacto normal abre e ouve-se o sinal externo. Se a outra ponta do cabo estiver solta, há silêncio. Também há silêncio com o SPST aberto, ou enquanto o botão está premido."
     },
     "check": {

@@ -153,7 +153,7 @@ export const mount = createMount("mini-module-power", (kit) => {
     kit.text("[data-svg-rotation]", `${state.rotation}%`);
     $("[data-svg-plug]").style.transform = state.plugged ? "translateY(-14px)" : "translateY(10px)";
     $("[data-svg-spring]").style.transform = state.plugged ? "rotate(12deg)" : "";
-    live("[data-svg-spring]", state.plugged || powered);
+    live("[data-svg-spring]", state.plugged || potVolts() > 0);
     live("[data-svg-cv]", state.plugged || potVolts() > 0);
     $("[data-svg-cap-symbol]").style.opacity = time > 0 ? 1 : 0.2;
     kit.text("[data-svg-cap]", time > 0 ? cap : "sem C");

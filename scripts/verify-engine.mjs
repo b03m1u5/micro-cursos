@@ -341,6 +341,13 @@ const DIAGRAM_CHECKS = {
   },
   async "mini-module-power"(page) {
     await near(page, 2.5, 0.01, "9 V, pot a 50% → 2,50 V");
+    const springLive = () => page.locator("[data-svg-spring]").evaluate((el) => el.classList.contains("live"));
+    await setRange(page, "[data-rotation]", 0);
+    check(!(await springLive()), "pot a 0%, sem cabo → mola do jack apagada");
+    await setRange(page, "[data-rotation]", 1);
+    check(await springLive(), "pot acima de 0%, sem cabo → mola do jack acesa");
+    await page.locator("[data-reset]").click();
+    await page.waitForTimeout(700); // τ = 100 ms: a saída volta a 2,50 V
     await setRange(page, "[data-cap]", 4);
     await setRange(page, "[data-rotation]", 100);
     await near(page, 2.7, 0.35, "100 µF: a saída não salta quando o pot roda");
