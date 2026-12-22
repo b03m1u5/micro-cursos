@@ -1,0 +1,52 @@
+{
+  "number": 5,
+  "slug": "sintese-1-dimmer-de-led-9-v-e-raio-x-da-breadboard",
+  "materials": "Opcional: breadboard e 5 componentes",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Uma [[breadboard]] é uma patchbay em miniatura. Cada coluna de 5 furos é um [[multiple]]: o que lá encaixares fica ligado, sem soldar. As duas linhas compridas são como o barramento de um rack: levam a alimentação a toda a placa. O rego do meio separa as duas metades.",
+        "Esta Síntese junta as quatro lições anteriores num circuito que podes ter na mão. A pilha empurra (Lição 1). Uma resistência fixa protege o [[led]] (Lição 2). Um [[potentiometer]] em [[series]] com ela regula a [[current]] (Lição 3). O [[ground]] e a [[polarity]] dizem onde ligar cada perna (Lição 4). O resultado é um dimmer."
+      ],
+      "terms": [
+        { "term": "breadboard", "text": "Placa com tiras metálicas por baixo dos furos. Cada tira é um [[node|nó]] do [[schematic]]." },
+        { "term": "power-rail", "text": "A linha comprida marcada + ou −. Leva os 9 V e o [[ground]] a toda a placa." },
+        { "term": "potentiometer", "text": "Aqui, uma resistência que regulas com a mão, entre 0 Ω e 10 kΩ. A Lição 6 abre-o por dentro." }
+      ]
+    },
+    "applications": {
+      "title": "Nos sintetizadores e no áudio",
+      "shortTitle": "No áudio",
+      "items": [
+        {
+          "icon": "icons/led.svg",
+          "title": "O [[vactrol]]: um dimmer que controla som",
+          "text": "Fecha um [[led]] numa caixa escura com uma resistência sensível à luz e tens um [[vactrol]]. Mais [[current]] no [[led]], menos [[resistance]] do outro lado. É a peça que dá a resposta suave e “orgânica” a low-pass gates clássicos e a alguns tremolos e compressores. O teu dimmer é a metade luminosa desse circuito."
+        },
+        {
+          "icon": "icons/board.svg",
+          "title": "Pedais que nascem numa [[breadboard]]",
+          "text": "Antes de soldar um fuzz, monta-se numa [[breadboard]] e trocam-se componentes de ouvido: outra resistência, outro ganho, outro som. Dois hábitos poupam horas: fio vermelho só para o +, fio preto só para o [[ground]], e cabos de áudio curtos, porque fios compridos e soltos apanham zumbido."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Raio-X da breadboard e mini-exercício",
+      "shortTitle": "Diagrama e exercício",
+      "intro": "Roda o dimmer e segue a [[current]] por dentro das tiras. Usa “Tira a examinar”, ou carrega num furo, para saberes o que está ligado a quê. Depois experimenta os dois erros de montagem mais comuns. Por baixo do diagrama tens o mini-exercício opcional de 20 min para montares o circuito a sério.",
+      "caption": "Simplificação: mostramos 18 colunas e um só par de barramentos. Nas placas compridas, os barramentos podem estar interrompidos a meio: confirma com o multímetro. LED vermelho com queda fixa de 2 V.",
+      "fallback": "uma [[breadboard]] com um dimmer: +9 V na coluna 3, 470 Ω da coluna 3 à 8, [[potentiometer]] de 10 kΩ entre as colunas 8 e 10, [[led]] da 10 (perna comprida) à 14 e fio preto da 14 ao [[ground]]. Os 5 furos de cada coluna estão ligados por dentro. A [[current]] vai de 0,67 mA a 14,9 mA. **Mini-exercício opcional (20 min):** com a pilha desligada, monta estas ligações, confirma a perna comprida do [[led]], liga a pilha e roda o eixo. Mede cerca de 9 V na coluna 3 e 2 V na coluna 10. No fim, muda a resistência da coluna 8 para a 7 e explica porque se apaga o [[led]]."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Montaste o dimmer e o [[led]] não acende em nenhuma posição do [[potentiometer]]. Com a ponta preta do [[multimeter]] no [[ground]], lês 9 V no barramento +, 9 V na coluna 3, 9 V na coluna 7 e 0 V na coluna 8. A resistência de 470 Ω sai da coluna 3 e o [[potentiometer]] começa na coluna 8. Onde está a avaria? E, depois de corrigida, quanta [[current]] passa com o [[potentiometer]] a meio (5 kΩ)?",
+      "answer": [
+        "A outra perna da resistência está na **coluna 7**, não na 8. Colunas vizinhas não se tocam, por isso há um [[open-circuit]]. Confirma-se pelas medições: 9 V nas duas pontas da resistência quer dizer que não passa [[current]] por ela.",
+        "Mudas a perna para a coluna 8 e tudo fica em [[series]]: 470 Ω + 5 kΩ = 5,47 kΩ. O [[led]] fica com 2 V e sobram 7 V: 7 V / 5,47 kΩ = **1,28 mA**.",
+        "No máximo, o [[potentiometer]] vale 0 Ω e ficam só os 470 Ω: 7 V / 470 Ω = **14,9 mA**, ainda seguro. É para isso que serve a resistência fixa. Repara também que o brilho muda quase todo no fim do curso do eixo. A Lição 6 explica porquê."
+      ]
+    }
+  }
+}

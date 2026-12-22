@@ -28,6 +28,22 @@
     { "id": "op-amp", "en": "Op-Amp", "pt": "Amplificador operacional", "lesson": 14, "definition": "Um circuito integrado amplificador muito versátil: buffers, filtros, misturadores e osciladores." },
     { "id": "vco", "en": "VCO", "pt": "Oscilador controlado por tensão", "lesson": 16, "definition": "Voltage-Controlled Oscillator: gera a nota, e a sua frequência segue uma tensão de controlo." },
     { "id": "vcf", "en": "VCF", "pt": "Filtro controlado por tensão", "lesson": 18, "definition": "Voltage-Controlled Filter: molda o timbre, e o cutoff segue uma tensão de controlo." },
-    { "id": "eurorack", "en": "Eurorack", "pt": "Eurorack", "lesson": 1, "definition": "O formato modular de sintetizadores com alimentação de ±12 V, em que cada módulo indica o seu consumo em mA." }
+    { "id": "eurorack", "en": "Eurorack", "pt": "Eurorack", "lesson": 1, "definition": "O formato modular de sintetizadores com alimentação de ±12 V, em que cada módulo indica o seu consumo em mA." },
+    { "id": "forward-voltage", "en": "Forward Voltage", "pt": "Tensão direta", "unit": "Vf · V", "lesson": 2, "definition": "A tensão que um LED ou outro díodo gasta quando conduz: cerca de 2 V num LED vermelho e 3,2 V num azul ou branco. Quase não muda com a corrente." },
+    { "id": "series-resistor", "en": "Series Resistor", "pt": "Resistência limitadora", "unit": "Ω", "lesson": 2, "definition": "A resistência ligada em série com um LED para limitar a corrente: R = (Vs − Vf) / I." },
+    { "id": "lfo", "en": "LFO", "pt": "Oscilador de baixa frequência", "lesson": 26, "definition": "Low-Frequency Oscillator: uma onda lenta, abaixo do que se ouve, que faz variar outro parâmetro, como o tom ou o volume." },
+    { "id": "total-resistance", "en": "Total Resistance", "pt": "Resistência equivalente", "unit": "Ω", "lesson": 3, "definition": "O valor da resistência única que substitui um conjunto. Em série somam-se os valores; em paralelo fica menor do que a mais pequena." },
+    { "id": "passive-mixer", "en": "Passive Mixer", "pt": "Misturador passivo", "lesson": 3, "definition": "Junta vários sinais só com resistências, sem alimentação. É simples, mas perde volume a cada entrada." },
+    { "id": "multiple", "en": "Multiple", "pt": "Múltiplo", "lesson": 3, "definition": "Um conjunto de jacks ligados entre si que copia um sinal para vários destinos. A versão com buffer evita que o sinal perca tensão." },
+    { "id": "output-impedance", "en": "Output Impedance", "pt": "Impedância de saída", "unit": "Ω", "lesson": 3, "definition": "A resistência interna de uma saída. Quanto mais corrente lhe pedires, mais tensão se perde nela." },
+    { "id": "control-voltage", "en": "Control Voltage", "pt": "Tensão de controlo", "unit": "CV · V", "lesson": 21, "definition": "Uma tensão que comanda um parâmetro, como a nota de um VCO ou o corte de um filtro, em vez de ser som." },
+    { "id": "node", "en": "Node", "pt": "Nó", "lesson": 4, "definition": "Todos os pontos de um circuito unidos por fio. Têm a mesma tensão, por mais comprido que seja o fio." },
+    { "id": "conventional-current", "en": "Conventional Current", "pt": "Sentido convencional da corrente", "lesson": 4, "definition": "A convenção de desenhar a corrente do + para o −. Os eletrões andam no sentido contrário, mas os cálculos dão o mesmo." },
+    { "id": "anode", "en": "Anode", "pt": "Ânodo", "unit": "A · +", "lesson": 4, "definition": "O terminal positivo de um díodo ou LED: a perna comprida. A corrente entra por aqui." },
+    { "id": "cathode", "en": "Cathode", "pt": "Cátodo", "unit": "K · −", "lesson": 4, "definition": "O terminal negativo de um díodo ou LED: a perna curta, do lado achatado. No símbolo é o traço." },
+    { "id": "center-negative", "en": "Center-Negative", "pt": "Centro negativo", "lesson": 4, "definition": "Uma ficha de alimentação com o − no pino central e o + por fora. É a norma na maioria dos pedais de 9 V." },
+    { "id": "power-rail", "en": "Power Rail", "pt": "Barramento de alimentação", "lesson": 5, "definition": "Uma linha que distribui a alimentação por todo o circuito: as linhas + e − de uma breadboard ou os ±12 V de um rack." },
+    { "id": "jumper-wire", "en": "Jumper Wire", "pt": "Fio de ligação", "lesson": 5, "definition": "Um fio curto com pontas rígidas que liga dois furos de uma breadboard." },
+    { "id": "vactrol", "en": "Vactrol", "pt": "Optoacoplador resistivo", "lesson": 5, "definition": "Um LED e uma resistência sensível à luz fechados na mesma cápsula. A corrente no LED controla a resistência, sem ligação elétrica entre os dois lados." }
   ]
 }

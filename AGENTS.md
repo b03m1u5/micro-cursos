@@ -37,7 +37,7 @@ mockups/           Fase 0: referência visual/UX que abre via file://
   assets/          CSS/JS partilhados dos mockups (scripts clássicos, sem módulos)
   screenshots/     capturas 1440px e 390px
 scripts/static-server.mjs    servidor estático local (127.0.0.1)
-scripts/verify-engine.mjs    verificação headless do motor e da Lição 1
+scripts/verify-engine.mjs    verificação headless do motor e das Lições 1–5
 scripts/verify-mockups.mjs   verificação headless dos mockups
 scripts/fixtures/            curso mínimo usado só pelo verify-engine.mjs
 package.json                 sem dependências; "type": "module" faz o
@@ -75,6 +75,11 @@ package.json                 sem dependências; "type": "module" faz o
   desligado. `mount()` e `destroy()` são idempotentes e `destroy()` liberta
   listeners, temporizadores, rAF e áudio. Se o id faltar ou `mount()` falhar,
   o motor mostra o texto `blocks.diagram.fallback`.
+- `diagrams/lib/kit.js`: peças comuns aos diagramas do curso (`defineDiagram()`
+  trata do ciclo de vida, formatação pt-PT, símbolos SVG). Usa-o nos novos.
+- Mini-exercício das Sínteses: o motor só desenha os 4 blocos, por isso o
+  exercício é desenhado pelo módulo do diagrama (ver `breadboard-xray.js`) e
+  resumido em `blocks.diagram.fallback`, para existir mesmo se o módulo falhar.
 
 ## Formato de cada lição
 
@@ -87,7 +92,7 @@ com um mini-exercício opcional de 20 min.
 
 ```sh
 find engine courses scripts mockups -name '*.js' -o -name '*.mjs' | while read -r f; do node --check "$f" || exit 1; done
-node scripts/verify-engine.mjs      # motor, Lição 1 e fixture; atualiza engine/screenshots/
+node scripts/verify-engine.mjs      # motor, Lições 1–5 e fixture; atualiza engine/screenshots/
 node scripts/verify-mockups.mjs     # mockups da Fase 0
 ```
 

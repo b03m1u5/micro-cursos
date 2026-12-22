@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verificação headless do motor e da Lição 1 (Fase 1), a 1440px e 390px.
+// Verificação headless do motor, das Lições 1–5 e dos seus diagramas, a 1440px e 390px.
 // Uso:  node scripts/verify-engine.mjs
 // Requer playwright-core + um Chromium do Playwright instalado.
 // Se o playwright-core não estiver resolúvel, define PLAYWRIGHT_CORE=/caminho/para/node_modules/playwright-core
@@ -38,7 +38,9 @@ console.log("dados do curso");
 check(manifest.courses.filter((c) => c.default).length === 1 && manifest.courses.every((c) => c.slug && c.title && c.summary), "courses/index.json: slug, title, summary e um só default");
 check(course.lessons.length === 40 && course.lessons.every((lesson, i) => lesson.number === i + 1), "40 lições numeradas de 1 a 40", course.lessons.map((l) => l.number));
 check([1, 2, 3, 4].every((n) => phase(n).length === 10), "4 fases com 10 lições cada");
-check(published.length === 1 && published[0].number === 1, "só a Lição 1 está publicada", published.map((l) => l.number));
+check(published.map((l) => l.number).join() === "1,2,3,4,5", "as Lições 1–5 estão publicadas", published.map((l) => l.number));
+check(course.lessons.slice(5).every((l) => l.status === "coming-soon" && l.file === null && l.diagramId === null && l.diagramModule === null), "as Lições 6–40 continuam “Em breve”, sem ficheiros");
+check(course.lessons.filter((l) => l.synthesis).every((l) => l.number === l.synthesis * 5) && course.lessons[4].synthesis === 1, "a Lição 5 é a Síntese 1");
 check(new Set(terms.map((t) => t.id)).size === terms.length && terms.every((t) => t.en && t.pt && t.definition), "glossário: ids únicos, com EN, PT e definição");
 for (const lesson of published) {
   const raw = fs.readFileSync(path.join(root, "courses", SLUG, lesson.file), "utf8");
@@ -48,6 +50,9 @@ for (const lesson of published) {
   check(meta.number === lesson.number && meta.slug === lesson.slug, `Lição ${lesson.number}: ficheiro corresponde ao course.json`);
   check(Object.keys(blocks).join() === "mentalModel,applications,diagram,check" && blocks.mentalModel.terms.length === 3 && blocks.applications.items.length === 2 && blocks.diagram.fallback && blocks.check.answer.length, `Lição ${lesson.number}: 4 blocos completos (3 termos, 2 ligações, fallback, resposta)`);
   check(!missing.length, `Lição ${lesson.number}: todos os termos destacados existem no glossário`, missing);
+  const source = fs.readFileSync(path.join(root, "courses", SLUG, lesson.diagramModule), "utf8");
+  const inDiagram = [...source.matchAll(/\bterm\("([a-z0-9-]+)"/g)].map((m) => m[1]);
+  check(lesson.diagramModule === `diagrams/${lesson.diagramId}.js` && inDiagram.length && inDiagram.every((id) => terms.some((t) => t.id === id)), `Lição ${lesson.number}: ${lesson.diagramId} só usa termos do glossário`, inDiagram.filter((id) => !terms.some((t) => t.id === id)));
 }
 const courseText = filesIn(`courses/${SLUG}`).filter((f) => /\.(json|js)$/.test(f)).map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
 const badUnits = courseText.match(/\d(?:mA|kΩ|Ω|mAh)(?!\p{L})|\d\.\d+ (?:V|mA|kΩ|Ω)/gu);
@@ -167,6 +172,7 @@ async function checkStyle(page) {
 }
 
 const text = (page, selector) => page.locator(selector).first().textContent();
+const plain = async (page, selector) => (await text(page, selector)).replaceAll("\u00a0", " "); // sem espaços inseparáveis
 const heading = (page) => text(page, "#app h1");
 const setRange = (page, selector, value) => page.locator(selector).evaluate((el, v) => { el.value = String(v); el.dispatchEvent(new Event("input", { bubbles: true })); }, value);
 const dots = (page) => page.evaluate(() => [...document.querySelectorAll(".ol-dots circle")].map((c) => `${c.getAttribute("cx")},${c.getAttribute("cy")}`).join("|"));
@@ -195,7 +201,7 @@ const badPaths = {
 const badSlugs = ["", "..", ".", "a/b", "..%2f..", "a\\b", "A", "a?b", "a#b", "https://example.com", `${SLUG}\n`, null];
 
 async function restOfLessonWorks(page) {
-  await page.locator('.term[data-term="current"], .term[data-term="sample-term"]').first().click();
+  await page.locator('#bloco-1 .term').first().click();
   check(await glossaryOpen(page), "o glossário continua a abrir");
   await page.keyboard.press("Escape");
   await page.locator("details.answer summary").click();
@@ -204,6 +210,200 @@ async function restOfLessonWorks(page) {
   check((await page.locator("#done-btn").getAttribute("aria-pressed")) === "true", "“Marcar como concluída” continua a funcionar");
 }
 
+/* ---------- Diagramas das Lições 2–5 ---------- */
+
+const click = (page, selector) => page.locator(selector).first().click();
+const offsets = (page) => page.evaluate(() => [...document.querySelectorAll("[data-flow]")].map((p) => p.getAttribute("stroke-dashoffset")).join("|"));
+const pressed = async (page, selector) => (await page.locator(selector).first().getAttribute("aria-pressed")) === "true";
+const shown = (page, selector) => page.locator(selector).evaluate((el) => el.style.display !== "none");
+
+/* O que cada diagrama tem de mostrar: valores confirmados à mão com a Lei de Ohm. */
+const diagramChecks = {
+  async "led-budget"(page) {
+    const read = () => plain(page, "[data-i]");
+    const resistor = (index) => setRange(page, "[data-r]", index); // 0 = sem R; depois a série E12 desde 47 Ω
+    check((await read()) === "14,9 mA" && /\(9,0 V − 2,0 V\) \/ 470 Ω = 14,9 mA/.test(await plain(page, "[data-formula]")), "(9 V − 2 V) / 470 Ω = 14,9 mA", await read());
+    check((await plain(page, "[data-budget]")) === "9,0 V = 7,0 V na resistência + 2,0 V no LED", "a barra reparte 9 V = 7 V + 2 V", await plain(page, "[data-budget]"));
+    await click(page, '[data-supply="12"]');
+    await click(page, '[data-led="blue"]');
+    await resistor(9);
+    check((await plain(page, "[data-r-out]")) === "220 Ω" && (await read()) === "40,0 mA" && /queimado/.test(await text(page, "[data-svg-state]")) && (await page.locator(".diag-note.warn").count()) === 1 && (await shown(page, "[data-burnt]")), "cenário da lição: azul, 12 V, 220 Ω → 40,0 mA, queimado e com aviso", await read());
+    await resistor(20);
+    check((await plain(page, "[data-r-out]")) === "1,8 kΩ" && (await read()) === "4,89 mA" && !(await page.locator(".diag-note.warn").count()), "resposta da lição: 1,8 kΩ → 4,89 mA, sem aviso", await read());
+    await click(page, "[data-pick]");
+    check((await plain(page, "[data-r-out]")) === "1 kΩ" && (await read()) === "8,80 mA", "“Escolher R para 10 mA” → 1 kΩ (E12) → 8,80 mA", await read());
+    await click(page, "[data-bypass]");
+    check((await read()) === "sem limite" && (await pressed(page, "[data-bypass]")) && /queima/.test(await text(page, "[data-note]")), "sem resistência → “sem limite” e aviso, sem dividir por zero", await read());
+    await click(page, "[data-bypass]");
+    check((await read()) === "8,80 mA", "voltar a pôr a resistência repõe o valor anterior", await read());
+    await click(page, '[data-supply="24"]');
+    await click(page, '[data-led="red"]');
+    check((await read()) === "22,0 mA" && /Acima de 20 mA/.test(await plain(page, "[data-note]")), "±12 V, vermelho, 1 kΩ → 22,0 mA com aviso", await read());
+    await resistor(18);
+    check(/dissipa 0,40 W/.test(await plain(page, "[data-note]")), "aviso de potência acima de 0,25 W", await plain(page, "[data-note]"));
+    await setRange(page, "[data-v]", 2);
+    check((await read()) === "0,00 mA" && /não ultrapassa/.test(await text(page, "[data-note]")) && (await page.locator("[data-pick]").isDisabled()), "fonte ≤ Forward Voltage → apagado e sem R a sugerir", await read());
+    await setRange(page, "[data-v]", 0);
+    check((await read()) === "0,00 mA" && /Sem Voltage/.test(await text(page, "[data-note]")), "fonte a 0 V → 0,00 mA", await read());
+    await click(page, "[data-reset]");
+    check((await read()) === "14,9 mA", "Repor → 14,9 mA", await read());
+    await page.locator("[data-v]").focus();
+    await page.keyboard.press("ArrowRight");
+    check((await plain(page, "[data-v-out]")) === "9,5 V", "sliders funcionam pelo teclado");
+  },
+
+  async "series-parallel"(page) {
+    const read = () => plain(page, "[data-i]");
+    const part = (topology, name) => plain(page, `[data-topology="${topology}"] [data-svg="${name}"]`);
+    const parts = async (topology) => (await Promise.all(["r1-v", "r1-i", "r2-v", "r2-i"].map((name) => part(topology, name)))).join(" ");
+    check((await read()) === "2,81 mA" && (await parts("series")) === "2,8 V 2,81 mA 6,2 V 2,81 mA", "série: 9 V / 3,2 kΩ = 2,81 mA nas duas; 2,8 V + 6,2 V", await parts("series"));
+    await page.locator('button[data-pick="parallel"]').focus();
+    await page.keyboard.press("Enter");
+    check((await read()) === "13,1 mA" && (await parts("parallel")) === "9,0 V 9,00 mA 9,0 V 4,09 mA" && (await plain(page, "[data-svg-req]")) === "688 Ω", "paralelo (pelo teclado): 688 Ω, 9,0 V nas duas, 9,00 + 4,09 = 13,1 mA", await parts("parallel"));
+    check(!(await shown(page, '[data-topology="series"]')) && (await shown(page, '[data-topology="parallel"]')), "só a topologia escolhida está visível");
+    check((await plain(page, '[data-cell="series-r"]')) === "3,2 kΩ" && (await plain(page, '[data-cell="parallel-r"]')) === "688 Ω", "a tabela compara as duas ligações");
+    await click(page, "[data-open]");
+    check((await read()) === "9,00 mA" && (await part("parallel", "r1-i")) === "9,00 mA" && (await part("parallel", "r2-v")) === "desligada", "paralelo com R2 desligada: R1 continua a 9,00 mA", await read());
+    await click(page, 'button[data-pick="series"]');
+    check((await read()) === "0,00 mA" && (await plain(page, "[data-svg-req]")) === "aberto" && (await part("series", "r1-i")) === "0,00 mA", "série com R2 desligada: para tudo", await read());
+    await click(page, "[data-reset]");
+    await click(page, 'button[data-pick="parallel"]');
+    await setRange(page, "[data-r1]", 0);
+    await setRange(page, "[data-r2]", 0);
+    await setRange(page, "[data-v]", 12);
+    check((await read()) === "240 mA" && (await plain(page, "[data-svg-req]")) === "50 Ω" && (await page.locator(".diag-note.warn").count()) === 1, "100 Ω ∥ 100 Ω a 12 V → 50 Ω, 240 mA com aviso", await read());
+    await setRange(page, "[data-v]", 0);
+    check((await read()) === "0,00 mA" && /Sem Voltage/.test(await text(page, "[data-note]")), "pilha a 0 V → 0,00 mA", await read());
+    await click(page, "[data-reset]");
+    check((await read()) === "2,81 mA" && (await pressed(page, 'button[data-pick="series"]')), "Repor → série, 2,81 mA", await read());
+  },
+
+  async "schematic-xray"(page) {
+    const nodes = async () => `${await plain(page, '[data-node="vcc"]')} ${await plain(page, '[data-node="mid"]')}`;
+    const highlighted = () => page.locator(".sx-on").evaluateAll((groups) => groups.map((g) => g.dataset.part).join());
+    check((await nodes()) === "9,0 V 2,0 V" && /7,00 mA/.test(await plain(page, "[data-note]")), "certo: nós a 9,0 V e 2,0 V, 7,00 mA", await nodes());
+    for (const name of ["battery", "resistor", "led", "vcc", "mid", "gnd"]) {
+      await click(page, `button[data-pick="${name}"]`);
+      check((await highlighted()) === `${name},${name}` && (await pressed(page, `button[data-pick="${name}"]`)), `“${await text(page, `button[data-pick="${name}"]`)}” fica destacado nos dois desenhos`, await highlighted());
+    }
+    const drawing = page.locator(".sx-pair figure:last-child svg");
+    const scale = (await drawing.boundingBox()).width / 300; // viewBox de 300 de largura; a resistência está em (160, 70)
+    await drawing.click({ position: { x: 160 * scale, y: 70 * scale } });
+    check((await highlighted()) === "resistor,resistor" && (await plain(page, "[data-reading]")) === "7,0 V", "clicar no esquema destaca também na montagem: 7,0 V na resistência", await highlighted());
+    await click(page, 'button[data-pick="mid"]');
+    await click(page, "[data-flip-led]");
+    check((await nodes()) === "9,0 V 9,0 V" && (await plain(page, "[data-reading]")) === "9,0 V" && (await text(page, '[data-leg="left"]')) === "K", "LED virado → 9 V dos dois lados da resistência (cenário da lição)", await nodes());
+    await click(page, "[data-flip-battery]");
+    check((await nodes()) === "−9,0 V −2,0 V" && /anulam/.test(await text(page, "[data-note]")), "pilha e LED invertidos → −9,0 V e −2,0 V, volta a conduzir", await nodes());
+    await click(page, "[data-flip-led]");
+    check((await nodes()) === "−9,0 V −9,0 V" && (await text(page, '[data-sign="left"]')) === "−" && (await page.locator(".diag-note.warn").count()) === 1, "só a pilha invertida → −9,0 V e aviso", await nodes());
+    await page.locator("[data-reset]").focus();
+    await page.keyboard.press("Enter");
+    check((await nodes()) === "9,0 V 2,0 V" && (await highlighted()) === "gnd,gnd", "Repor pelo teclado", await nodes());
+  },
+
+  async "breadboard-xray"(page) {
+    const read = () => plain(page, "[data-i]");
+    check((await read()) === "1,28 mA" && /470 Ω \+ 5 kΩ/.test(await plain(page, "[data-formula]")), "dimmer a meio: 7 V / 5,47 kΩ = 1,28 mA", await read());
+    await setRange(page, "[data-k]", 100);
+    check((await read()) === "14,9 mA" && (await plain(page, "[data-k-out]")) === "0 Ω", "máximo: 0 Ω, limitado pelos 470 Ω a 14,9 mA", await read());
+    await setRange(page, "[data-k]", 0);
+    check((await read()) === "0,67 mA" && (await plain(page, "[data-k-out]")) === "10 kΩ", "mínimo: 10 kΩ → 0,67 mA", await read());
+    await setRange(page, "[data-k]", 50);
+    const strips = await page.locator("[data-strip]").count();
+    check(strips === 38 && /coluna 8, a–e/.test(await text(page, "[data-s-out]")) && /cerca de 8,4 V/.test(await plain(page, "[data-s-info]")), "38 tiras (2 barramentos + 18 colunas × 2); coluna 8 a 8,4 V", await plain(page, "[data-s-info]"));
+    await page.locator("[data-s]").focus();
+    await page.keyboard.press("ArrowRight");
+    check(/coluna 9, a–e/.test(await text(page, "[data-s-out]")) && /Nada ligado/.test(await text(page, "[data-s-info]")), "tiras exploráveis pelo teclado");
+    await page.locator('[data-hit="0"]').click({ position: { x: 100, y: 5 } });
+    check((await text(page, "[data-s-out]")) === "barramento +" && (await page.locator(".bx-on").getAttribute("data-strip")) === "0", "clicar num furo examina a tira", await text(page, "[data-s-out]"));
+    await click(page, "[data-xray]");
+    check((await page.locator("[data-strip]").evaluateAll((s) => s.filter((r) => getComputedStyle(r).display !== "none").length)) === 1, "Raio-X desligado: só fica a tira examinada");
+    await click(page, "[data-xray]");
+    check((await page.locator("[data-strip]").evaluateAll((s) => s.filter((r) => getComputedStyle(r).display !== "none").length)) === strips, "Raio-X ligado: vêem-se todas as tiras");
+    await click(page, '[data-fault="open"]');
+    await setRange(page, "[data-s]", 8);
+    check((await read()) === "0,00 mA" && /Open Circuit/.test(await text(page, "[data-note]")) && /9,0 V/.test(await plain(page, "[data-s-info]")), "coluna errada → 0,00 mA, 9 V na coluna 7 (cenário da lição)", await plain(page, "[data-s-info]"));
+    await click(page, '[data-fault="short"]');
+    check((await read()) === "0,00 mA" && /1,65 mA/.test(await plain(page, "[data-formula]")) && (await shown(page, '[data-led="short"]')) && !(await shown(page, '[data-led="none"]')), "LED numa só coluna → apagado, 1,65 mA na pilha", await plain(page, "[data-formula]"));
+    await click(page, "[data-reset]");
+    check((await read()) === "1,28 mA", "Repor → 1,28 mA", await read());
+
+    // Mini-exercício da Síntese 1
+    const exercise = page.locator("[data-exercise]");
+    const minutes = (await exercise.locator("ol small").allTextContents()).map((t) => parseInt(t, 10));
+    check((await exercise.isVisible()) && /Mini-exercício opcional · 20.min/.test(await exercise.textContent()), "§7.3: mini-exercício opcional de 20 min visível");
+    check(minutes.length === 6 && minutes.reduce((a, b) => a + b) === 20 && (await exercise.locator("ul li").count()) >= 5, "6 passos que somam 20 min e lista de material", minutes);
+    await exercise.locator("[data-show]").nth(3).click();
+    check(/coluna 14/.test(await text(page, "[data-s-out]")) && (await page.locator("[data-board]").evaluate((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })), "“Ver no diagrama” mostra a tira do passo");
+    await exercise.locator('.term[data-term="multimeter"]').first().click();
+    check(await glossaryOpen(page), "termos do exercício abrem o glossário");
+    await page.keyboard.press("Escape");
+  },
+};
+
+/* Leva todos os sliders aos extremos e carrega em todos os botões, à procura de valores impossíveis. */
+const sweep = (page) => page.evaluate(() => {
+  const element = document.querySelector("[data-diagram]");
+  const ranges = [...element.querySelectorAll("input[type=range]")];
+  const buttons = [...element.querySelectorAll("button:not(.term):not([data-reset])")];
+  const bad = new Set();
+  let states = 0, overflow = 0;
+  const inspect = (label) => {
+    states++;
+    const found = element.innerHTML.match(/NaN|Infinity|undefined|∞|[-−]0,0+ /);
+    if (found) bad.add(`${label}: ${found[0]}`);
+    overflow = Math.max(overflow, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  };
+  for (let combo = 0; combo < 3 ** ranges.length; combo++) {
+    ranges.forEach((range, i) => {
+      const step = Math.floor(combo / 3 ** i) % 3;
+      range.value = [range.min, (Number(range.min) + Number(range.max)) / 2, range.max][step];
+      range.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    inspect(`extremos ${combo}`);
+    for (const button of buttons) { button.click(); inspect(`${combo} + ${button.textContent}`); }
+  }
+  element.querySelector("[data-reset]").click();
+  scrollTo(0, 0);
+  return { bad: [...bad], states, overflow };
+});
+
+const lifecycleOf = (page, module) => page.evaluate(async (url) => {
+  const { mount } = await import(url);
+  const element = document.querySelector("[data-diagram]");
+  const options = { lang: "pt-PT", reducedMotion: false, audio: true };
+  const instance = mount(element, options);
+  const result = { sameInstance: instance === mount(element, options), framesBefore: window.__probe.frames.size };
+  const old = [...element.children], markup = () => old.map((el) => el.outerHTML).join("");
+  const controls = [...element.querySelectorAll("input[type=range], button:not(.term)")];
+  const use = () => controls.forEach((el) => { if (el.type === "range") { el.value = el.max; el.dispatchEvent(new Event("input", { bubbles: true })); } else el.click(); });
+  use(); // deixa um anúncio (temporizador) pendente
+  instance.destroy();
+  instance.destroy();
+  result.empty = element.childNodes.length === 0;
+  result.framesAfter = window.__probe.frames.size;
+  controls.filter((el) => el.type === "range").forEach((el) => { el.value = el.min; });
+  const before = markup();
+  controls.forEach((el) => { el.dispatchEvent(new Event("input", { bubbles: true })); el.click(); });
+  await new Promise((r) => setTimeout(r, 600));
+  result.deaf = markup() === before;
+  for (let i = 0; i < 3; i++) { const again = mount(element, options); mount(element, options); if (i < 2) { again.destroy(); again.destroy(); } }
+  instance.destroy(); // a instância antiga não pode afetar a nova
+  result.grids = element.querySelectorAll(".diagram-grid").length;
+  result.framesRemounted = window.__probe.frames.size;
+  result.audio = window.__probe.audio.length;
+  // Sem opções também monta, e um elemento já vazio não dá erro.
+  const spare = document.createElement("div");
+  document.body.append(spare);
+  const bare = mount(spare);
+  result.bare = spare.querySelectorAll(".diagram-grid").length === 1;
+  bare.destroy();
+  spare.remove();
+  result.framesEnd = window.__probe.frames.size;
+  return result;
+}, `${origin}/courses/${SLUG}/${module}`);
+
 for (const width of [1440, 390]) {
   await scenario("índice, primeira visita", width, { url: app, ...still }, async (page) => {
     check((await page.evaluate(() => location.hash)) === `#/${SLUG}`, "sem hash → curso por omissão do manifesto");
@@ -211,7 +411,8 @@ for (const width of [1440, 390]) {
     check(await page.locator(".welcome").isVisible(), "boas-vindas visíveis");
     check((await text(page, "#pg-done")) === "0" && /10 lições/.test(await text(page, ".progress-count")), "progresso 0 / 10 lições");
     check((await text(page, "#pg-continue")) === "Começar pela Lição 1 →", "“Começar pela Lição 1”");
-    check((await page.locator(".lessons .lesson-row").count()) === 10 && (await page.locator(".lessons a").count()) === 1, "Fase 1: 10 lições, só a Lição 1 é um link");
+    check((await page.locator(".lessons .lesson-row").count()) === 10 && (await page.locator(".lessons a").count()) === published.length, "Fase 1: 10 lições, só as Lições 1–5 são links");
+    check((await text(page, '.lesson-row[data-lesson="5"] .synth')) === "Síntese 1", "a Lição 5 aparece marcada como Síntese 1");
     check((await page.locator(".soon-list li").count()) === 30, "30 títulos “Em breve” nas fases 2–4");
     const soonTitles = await page.locator(".soon-list li span").allTextContents();
     check(soonTitles.join("|") === course.lessons.slice(10).map((l) => l.title).join("|"), "títulos 11–40 iguais aos do course.json");
@@ -221,7 +422,7 @@ for (const width of [1440, 390]) {
     await page.locator(".soon-list li").first().click();
     await page.locator(".lesson-row.soon").first().click();
     check((await page.evaluate(() => location.hash)) === `#/${SLUG}`, "clicar num título “Em breve” não navega");
-    for (const n of [2, 11, 40]) {
+    for (const n of [6, 11, 40]) {
       await goTo(page, `#/${SLUG}/licao/${n}`, "Em breve");
       check((await page.locator(".block").count()) === 0 && (await stored(page)) === null, `#/…/licao/${n} mostra “Em breve” e não conta como visita`);
     }
@@ -235,7 +436,7 @@ for (const width of [1440, 390]) {
     check((await page.evaluate(() => location.hash)) === `#/${SLUG}/licao/1` && (await heading(page)) === lessonTitle, "índice → Lição 1 por hash");
     check((await page.evaluate(() => document.activeElement?.tagName)) === "H1", "o foco passa para o título da página");
     check((await page.locator(".block").count()) === 4 && (await page.locator(".keyterm .term").count()) >= 3 && (await page.locator(".link-card").count()) === 2, "4 blocos, 3 termos-chave ligados ao glossário e 2 ligações");
-    check((await page.locator("#next-lesson").evaluate((el) => el.tagName)) === "DIV", "“Seguinte” não é navegável enquanto a Lição 2 está “Em breve”");
+    check((await page.locator("#next-lesson").getAttribute("href")) === `#/${SLUG}/licao/2`, "“Seguinte” leva à Lição 2");
     await page.locator(".toc button").nth(2).click();
     const jumped = await page.evaluate(() => ({ top: document.getElementById("bloco-3").getBoundingClientRect().top, hash: location.hash }));
     check(jumped.top >= 60 && jumped.top < 120 && jumped.hash.endsWith("/licao/1"), "atalhos dos blocos fazem scroll sem mexer no endereço", jumped);
@@ -338,7 +539,7 @@ for (const width of [1440, 390]) {
     await page.locator("#pg-done").waitFor();
     check((await frames(page)) === 0, "sair da lição destrói o diagrama (0 rAF pendentes)", await frames(page));
     check((await text(page, "#pg-done")) === "1" && (await page.locator(".lesson-row.done").count()) === 1 && !(await page.locator(".welcome").count()), "índice: 1/10, visto na Lição 1, sem boas-vindas");
-    check((await text(page, "#pg-continue")) === "Rever a Lição 1 →", "tudo o que está publicado feito → “Rever a Lição 1”", await text(page, "#pg-continue"));
+    check((await text(page, "#pg-continue")) === "Continuar · Lição 2 →", "Lição 1 feita → “Continuar · Lição 2”", await text(page, "#pg-continue"));
     await page.goBack();
     await ready(page);
     await page.locator("#done-btn").click();
@@ -347,7 +548,10 @@ for (const width of [1440, 390]) {
     await page.evaluate((key) => localStorage.setItem(key, '{"completed":"x","lastVisited":'), KEY);
     await page.reload({ waitUntil: "networkidle" });
     check((await text(page, "#pg-done")) === "0", "progresso corrompido no localStorage não parte a página");
-    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ completed: [1], lastVisited: 1, updatedAt: null })), KEY);
+    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ completed: [1, 2, 3, 4, 5], lastVisited: 5, updatedAt: null })), KEY);
+    await page.reload({ waitUntil: "networkidle" });
+    check((await text(page, "#pg-done")) === "5" && (await text(page, "#pg-continue")) === "Rever a Lição 5 →", "tudo o que está publicado feito → 5/10 e “Rever a Lição 5”", await text(page, "#pg-continue"));
+    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ completed: [1, 2], lastVisited: 3, updatedAt: null })), KEY);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload({ waitUntil: "networkidle" });
     await screenshot(page, "index-com-progresso", width);
@@ -365,6 +569,60 @@ for (const width of [1440, 390]) {
     await page.keyboard.press("Escape");
   });
 
+  for (const lesson of published.slice(1)) {
+    const { number, diagramId, diagramModule } = lesson;
+    const url = `${app}#/${SLUG}/licao/${number}`;
+    await scenario(`Lição ${number}: ${diagramId}`, width, { url }, async (page) => {
+      await ready(page);
+      check((await heading(page)).replaceAll("\u00a0", " ") === lesson.title && (await page.locator(".block").count()) === 4 && (await page.locator(".keyterm").count()) === 3 && (await page.locator(".link-card").count()) === 2, "título, 4 blocos, 3 termos-chave e 2 ligações");
+      const next = page.locator("#next-lesson");
+      check(number < published.length ? (await next.getAttribute("href")) === `#/${SLUG}/licao/${number + 1}` : (await next.evaluate((el) => el.tagName)) === "DIV", number < published.length ? `“Seguinte” leva à Lição ${number + 1}` : "“Seguinte” não é navegável enquanto a Lição 6 está “Em breve”");
+      const clipped = await page.locator("#app").evaluate((el) => [...el.querySelectorAll("*")].filter((n) => !(n instanceof SVGElement) && n.clientWidth && n.scrollWidth > n.clientWidth + 1).map((n) => n.className || n.tagName));
+      check(!clipped.length, "nenhum texto sai da sua caixa", clipped);
+      const moving = await offsets(page);
+      await page.waitForTimeout(200);
+      check(moving !== (await offsets(page)) && (await frames(page)) === 1, "pontos de corrente animados com um só rAF");
+      check(!(await audioStates(page)).length && !(await page.locator("[data-sound]").count()), "sem som e sem AudioContext");
+
+      await diagramChecks[diagramId](page);
+      await page.waitForTimeout(500);
+      check((await text(page, "[data-live]")).length > 20, "aria-live anuncia o resultado", await text(page, "[data-live]"));
+      await click(page, "[data-diagram] .diag-note .term");
+      check(await glossaryOpen(page), "termos dentro do diagrama abrem o glossário");
+      await page.keyboard.press("Escape");
+
+      const extremes = await sweep(page);
+      check(!extremes.bad.length && extremes.states > 5, `sem NaN, Infinity nem −0 em ${extremes.states} estados`, extremes.bad);
+      check(extremes.overflow <= 0, "sem scroll horizontal em nenhum desses estados", `${extremes.overflow}px`);
+
+      const life = await lifecycleOf(page, diagramModule);
+      check(life.sameInstance && life.framesBefore === 1 && life.bare, "mount() repetido devolve a mesma instância; as opções são facultativas", life);
+      check(life.empty && life.framesAfter === 0 && life.deaf, "destroy() ×2 limpa DOM, rAF, listeners e temporizador", life);
+      check(life.grids === 1 && life.framesRemounted === 1 && life.framesEnd === 1 && life.audio === 0, "destroy() + mount() ×3 → uma só instância, sem áudio", life);
+
+      check(!(await page.locator(".a-body").isVisible()), "resposta escondida por omissão");
+      await restOfLessonWorks(page);
+      check((await stored(page)).completed.join() === String(number), "progresso guardado para esta lição");
+      await page.reload({ waitUntil: "networkidle" }); // volta a uma instância montada pelo motor
+      await ready(page);
+      check((await frames(page)) === 1, "depois de recarregar, o diagrama volta a montar");
+      await page.locator(".crumbs a").click();
+      await page.locator("#pg-done").waitFor();
+      check((await frames(page)) === 0, "sair da lição destrói o diagrama");
+    });
+    await scenario(`Lição ${number}, movimento reduzido`, width, { url, ...still }, async (page) => {
+      await ready(page);
+      const before = await offsets(page);
+      await page.waitForTimeout(300);
+      check(before === (await offsets(page)) && (await page.locator("[data-flow]").count()) > 0 && (await frames(page)) === 0, "prefers-reduced-motion: pontos visíveis mas parados, 0 rAF");
+      await screenshot(page, `licao-0${number}`, width);
+    });
+  }
+  await scenario("Lição 5 sem diagrama", width, { url: `${app}#/${SLUG}/licao/5`, ...still, routes: { "**/breadboard-xray.js*": (route) => route.fulfill({ contentType: "text/javascript", body: 'export function mount() { throw new Error("falha simulada"); }' }) } }, async (page) => {
+    await fallback(page);
+    check(/Mini-exercício opcional \(20.min\)/.test(await text(page, ".fb-alt")), "se o diagrama falhar, o mini-exercício continua disponível em texto");
+  });
+
   await scenario("sem rede depois de carregar", width, { url: app }, async (page, context) => {
     await page.waitForTimeout(500); // pré-carregamento em segundo plano
     await page.waitForLoadState("networkidle");
@@ -373,6 +631,14 @@ for (const width of [1440, 390]) {
     await ready(page);
     const icons = await page.locator(".lc-icon img").evaluateAll((images) => Promise.all(images.map((i) => i.decode().then(() => true, () => false))));
     check((await text(page, "[data-i]")) === "19,1 mA" && icons.every(Boolean), "Lição 1 e diagrama abrem sem rede");
+    for (const lesson of published.slice(1)) {
+      await page.locator("#next-lesson").click();
+      await page.waitForFunction((hash) => location.hash === hash, `#/${SLUG}/licao/${lesson.number}`);
+      await page.locator("#app h1", { hasText: lesson.title.replace("9 V", "9\u00a0V") }).waitFor();
+      await ready(page);
+      const loaded = await page.locator(".lc-icon img").evaluateAll((images) => Promise.all(images.map((i) => i.decode().then(() => true, () => false))));
+      check(loaded.length === 2 && loaded.every(Boolean), `Lição ${lesson.number} e ${lesson.diagramId} abrem sem rede`);
+    }
   });
 
   const withLesson = (changes) => async (route) => {
