@@ -30,6 +30,8 @@ engine/            motor reutilizável, sem conteúdo de curso
   screenshots/     capturas 1440px e 390px geradas por verify-engine.mjs
 courses/index.json manifesto: slug, title, summary, default
 courses/<slug>/    course.json, glossary.json, lessons/, diagrams/, icons/
+  diagrams/lib/    peças partilhadas pelos diagramas do curso (não exportam mount)
+  screenshots/     capturas das lições 6–10 geradas por verify-engine.mjs
 mockups/           Fase 0: referência visual/UX que abre via file://
   index.html       índice do curso (estados: real, primeira visita, demo, erro)
   licao-01.html    Lição 1 completa com o diagrama ohm-loop

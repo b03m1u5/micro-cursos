@@ -1,0 +1,49 @@
+{
+  "number": 8,
+  "slug": "interruptores-botoes-e-switching-jacks",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa numa linha de comboio. Uma cancela deixa passar ou não deixa: é um [[spst]]. Uma agulha manda o comboio para uma de duas linhas: é um [[spdt]]. Um botão momentâneo é uma cancela com mola, que volta ao sítio assim que a largas. O [[switching-jack]] é uma agulha que ninguém precisa de acionar: é o próprio cabo, ao entrar, que empurra a mola e muda o caminho. Em todos os casos o circuito só tem duas perguntas: há caminho, e por onde vai?",
+      "terms": [
+        { "term": "spdt", "text": "Um polo, duas posições: escolhe entre dois caminhos. O [[spst]] é a versão mais simples, só com ligado e desligado." },
+        { "term": "momentary-switch", "text": "Só atua enquanto o carregas. Pode ser normalmente aberto (liga ao premir) ou normalmente fechado (corta ao premir)." },
+        { "term": "switching-jack", "text": "Um jack com um contacto extra encostado à mola da ponta. Sem ficha está fechado. Com ficha, abre." }
+      ]
+    },
+    "applications": {
+      "title": "Nos sintetizadores e no áudio",
+      "shortTitle": "No áudio",
+      "items": [
+        {
+          "icon": "icons/jack.svg",
+          "title": "Semi-modulares: há som sem nenhum cabo",
+          "text": "Num sintetizador semi-modular, o [[vco]] já está ligado ao [[vcf]] por dentro, através do contacto normal de um jack. Diz-se que está [[normalled]]. Quando ligas um [[patch-cable]] a essa entrada, a ligação interna abre-se e passa a mandar o sinal do cabo."
+        },
+        {
+          "icon": "icons/pedal.svg",
+          "title": "A pilha do pedal que se gasta sozinha",
+          "text": "Em muitos pedais, a entrada é um jack estéreo usado como interruptor. A manga da ficha mono une dois contactos e liga o negativo da pilha à [[ground]]. Se deixares o cabo na entrada, o pedal continua a gastar pilha, mesmo com o [[led]] apagado. Tirar o cabo é desligá-lo."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Interruptores e um jack com normalização",
+      "shortTitle": "Diagrama",
+      "intro": "Segue o caminho azul do [[vco]] até à saída. Insere o cabo no [[switching-jack]] e vê o contacto normal a abrir. Depois solta a outra ponta do cabo, experimenta o [[spst]] e mantém premido o botão momentâneo.",
+      "caption": "O botão “Kill” deste circuito é normalmente fechado: corta enquanto o carregas. Simplificação: as formas de onda aparecem muito mais lentas do que são. O som é opcional e começa sempre desligado.",
+      "fallback": "um [[vco]] interno que passa por um [[spdt]] (escolhe onda em serra ou quadrada), pelo contacto normal de um [[switching-jack]], por um [[spst]] e por um botão momentâneo, até à saída. Sem cabo, ouve-se o VCO interno. Com o cabo inserido, o contacto normal abre e ouve-se o sinal externo. Se a outra ponta do cabo estiver solta, há silêncio. Também há silêncio com o SPST aberto, ou enquanto o botão está premido."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Estás a tocar num semi-modular e o [[lfo]] interno move o filtro, sem nenhum cabo ligado. Pões um [[patch-cable]] na entrada “Filter CV” para experimentar uma ideia, mas ainda não ligaste a outra ponta. O filtro para logo de se mexer. O [[lfo]] avariou-se? O que aconteceu, e como o confirmas sem abrir a caixa?",
+      "answer": [
+        "Nada se avariou. O [[lfo]] estava [[normalled]] à entrada “Filter CV” através do contacto normal do [[switching-jack]]. A ficha empurrou a mola e **abriu esse contacto**. O jack só sabe que entrou uma ficha: não sabe se há sinal na outra ponta.",
+        "Para confirmar, **tira o cabo**: o contacto volta a fechar e o filtro volta a mexer-se. Depois liga a outra ponta à saída do [[lfo]], se existir: o movimento regressa, agora através do cabo.",
+        "Há quem use isto de propósito: uma ficha sem nada na outra ponta serve para desligar uma ligação interna."
+      ]
+    }
+  }
+}

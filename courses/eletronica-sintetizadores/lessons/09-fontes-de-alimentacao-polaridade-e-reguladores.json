@@ -1,0 +1,49 @@
+{
+  "number": 9,
+  "slug": "fontes-de-alimentacao-polaridade-e-reguladores",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa no abastecimento de água de uma casa. Uma válvula de sentido único impede a água de andar para trás: é o [[diode]] de proteção. Um depósito aguenta os momentos em que a rede fraqueja: é o condensador de filtragem. Uma válvula redutora entrega sempre a mesma pressão às torneiras: é o [[voltage-regulator]]. Essa válvula tem duas regras. Precisa de receber um pouco mais de pressão do que a que entrega. E tudo o que trava transforma-se em calor.",
+      "terms": [
+        { "term": "voltage-regulator", "text": "Entrega uma [[voltage]] fixa: um 7805 dá 5 V, um 7812 dá +12 V e um 7912 dá −12 V." },
+        { "term": "dropout-voltage", "text": "A margem mínima entre a entrada e a saída. Num 78xx são cerca de 2 V: um 7805 precisa de pelo menos 7 V." },
+        { "term": "power-dissipation", "text": "O calor no regulador: P = (V antes − V depois) × I. Mais diferença ou mais [[current]] dão mais calor." }
+      ]
+    },
+    "applications": {
+      "title": "Nos sintetizadores e no áudio",
+      "shortTitle": "No áudio",
+      "items": [
+        {
+          "icon": "icons/ribbon.svg",
+          "title": "A risca vermelha do cabo [[eurorack]]",
+          "text": "O cabo plano de um módulo traz +12 V, [[ground]] e −12 V. Por convenção, a risca vermelha marca o lado dos −12 V. Ligado ao contrário, troca os carris e pode queimar o módulo num instante. Por isso muitos módulos têm um [[diode]] em cada carril: gasta 0,3 V a 0,7 V, mas bloqueia a [[polarity]] errada."
+        },
+        {
+          "icon": "icons/hum.svg",
+          "title": "O zumbido de 100 Hz de uma fonte barata",
+          "text": "Um adaptador antigo sem regulação deixa passar [[ripple]]: a [[voltage]] sobe e desce 100 vezes por segundo, o dobro dos 50 Hz da rede. Num pedal de ganho alto isso ouve-se como um zumbido grave. Um condensador maior alisa os vales, e o regulador apaga o que resta, desde que os vales não desçam abaixo do seu mínimo."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Uma etapa de alimentação sem fumo mágico",
+      "shortTitle": "Diagrama",
+      "intro": "Segue a [[voltage]] da fonte até à [[load]]. Baixa Vin até o regulador deixar de regular, sobe a [[current]] até ele aquecer e reduz o condensador para veres o [[ripple]]. Por fim, inverte a [[polarity]] com e sem díodo.",
+      "caption": "Simplificação: 65 °C por watt sem dissipador e 15 °C por watt com dissipador, a partir de 25 °C, com proteção térmica aos 125 °C. O díodo tem uma queda fixa. No modo ±12 V, o carril negativo é um espelho do positivo, com um 7912, e os valores são por carril.",
+      "fallback": "uma fonte, um [[diode]] de proteção em série, um condensador de filtragem para a [[ground]], um [[voltage-regulator]] e uma [[load]]. Com 12 V, um díodo de 0,7 V, 1000 µF, um 7805 e 100 mA, a saída é de 5 V e o regulador dissipa cerca de 0,58 W (63 °C). Se a entrada do 7805 descer abaixo de 7 V, a saída também cai. Com 500 mA e sem dissipador, o regulador sobreaquece e desliga-se. Com a [[polarity]] invertida, o díodo bloqueia e a saída fica a 0 V. Sem díodo, os componentes queimam."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Construíste um pequeno efeito digital que precisa de 5 V e consome 300 mA. Usas uma fonte de 12 V estabilizada, um [[diode]] de 0,7 V e um 7805 sem dissipador. Funciona durante um minuto, depois desliga-se, e volta a trabalhar quando arrefece. Quanto calor está o 7805 a libertar, porque se desliga, e o que ganhas se usares uma fonte de 9 V?",
+      "answer": [
+        "À entrada do 7805 chegam 12 V − 0,7 V = 11,3 V. A [[power-dissipation]] é P = (11,3 V − 5 V) × 300 mA = **1,89 W**. A cerca de 65 °C por watt, são mais 123 °C acima dos 25 °C da sala: perto de **148 °C**. A proteção térmica desliga-o, ele arrefece e recomeça.",
+        "Com 9 V: P = (8,3 V − 5 V) × 300 mA = **0,99 W**, cerca de 89 °C. Já funciona, mas queima os dedos. A margem também chega: 8,3 V é mais do que os 7 V exigidos pela [[dropout-voltage]].",
+        "A melhor solução junta as duas coisas: fonte de 9 V **e** um pequeno [[heatsink]]. Baixar mais a fonte não ajuda, porque abaixo de cerca de 7,7 V o 7805 deixa de regular."
+      ]
+    }
+  }
+}
