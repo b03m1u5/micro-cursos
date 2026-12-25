@@ -1,6 +1,6 @@
 ---
 name: micro-curso
-description: "Cria um micro-curso interativo novo no projeto micro-cursos do Nuno, sobre qualquer tema, no mesmo formato do curso de Eletrónica & Sintetizadores: lições de 10–15 minutos, diagramas para mexer, “Ver resposta” e progresso guardado. Usar quando o Nuno pede um micro-curso («cria um micro-curso de X», «quero um curso novo sobre X», «faz um micro-curso», 'make a micro-course on X') ou quer continuar um que já existe («acrescenta lições ao micro-curso de X»). Não usar para guias com o método da árvore (skill arvore-aprendizagem), para treino por perguntas (skill socratic-tutor) nem para perguntas soltas («o que é X?»)."
+description: "Cria um micro-curso interativo novo no projeto micro-cursos do Nuno, sobre qualquer tema, no mesmo formato do curso de Eletrónica & Sintetizadores: lições de 10–15 minutos, diagramas para mexer, “Ver resposta” e progresso guardado. Usar quando o Nuno pede um micro-curso («cria um micro-curso de X», «quero um curso novo sobre X», «faz um micro-curso», 'make a micro-course on X') ou quer continuar um que já existe («acrescenta lições ao micro-curso de X»). Não usar para treino por perguntas (skill socratic-tutor) nem para perguntas soltas («o que é X?»)."
 ---
 
 # Micro-curso
