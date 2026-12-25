@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "page": "#f5f1e4", "paper": "#fffdf6", "surface": "#f2eddc",
+    "ink": "#211d14", "ink2": "#453f31", "ink3": "#6a624f", "rule": "#dbd2ba",
+    "accent": "#5b7016", "accentInk": "#47590f", "accentSoft": "#eef2d8"
+  },
+  "texture": { "image": "theme/linho.svg", "size": 4 },
+  "fonts": {
+    "display": ["Charter", "Iowan Old Style", "Georgia", "serif"],
+    "text": ["Charter", "Iowan Old Style", "Georgia", "serif"],
+    "label": ["Etiquetas de Teste", "Menlo", "monospace"]
+  },
+  "faces": [{ "family": "Etiquetas de Teste", "file": "fonts/etiquetas.woff2", "weight": "400" }],
+  "headingWeight": 700,
+  "titleWeight": 400,
+  "labelScale": 1.05
+}

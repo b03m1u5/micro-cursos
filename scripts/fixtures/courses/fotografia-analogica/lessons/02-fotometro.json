@@ -1,0 +1,36 @@
+{
+  "number": 2,
+  "slug": "fotometro",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa num amigo que só conhece uma cor. Mostras-lhe neve ou carvão e ele jura que são cinzentos. O [[light-meter]] é esse amigo: para ele, tudo é [[middle-grey]].",
+      "terms": [
+        { "term": "light-meter", "text": "Mede a luz que o assunto reflete e propõe uma [[exposure]]." },
+        { "term": "middle-grey", "text": "O tom que ele assume sempre. Se o assunto não for assim, tens de corrigir." },
+        { "term": "exposure", "text": "A luz que chega à película. É aqui que aplicas a correção." }
+      ]
+    },
+    "applications": {
+      "title": "Na câmara e no laboratório",
+      "shortTitle": "Na câmara",
+      "items": [
+        { "title": "Um campo de neve", "text": "Dá um ou dois [[stop|pontos]] a mais do que o [[light-meter]] pede. Sem isso, a neve fica cinzenta." },
+        { "title": "Um gato preto", "text": "Tira um [[stop]]. Sem isso, o pelo fica cinzento e perde o contraste." }
+      ]
+    },
+    "diagram": {
+      "title": "O ponteiro e o zero",
+      "shortTitle": "Diagrama",
+      "intro": "O zero é o que o [[light-meter]] pede. Procura três combinações diferentes que o mantenham lá.",
+      "fallback": "a mesma escala de −3 a +3. Várias combinações de [[aperture]] e [[shutter-speed]] deixam o ponteiro no zero."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Fotografas uma parede branca ao sol e segues o [[light-meter]] à risca. Como fica a parede na prova?",
+      "answer": ["Fica **cinzenta**. O [[light-meter]] assumiu [[middle-grey]] e pediu luz a menos. Dá um ou dois [[stop|pontos]] a mais."]
+    }
+  }
+}

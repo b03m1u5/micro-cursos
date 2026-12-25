@@ -3,11 +3,13 @@
 // Uso:  node scripts/verify-engine.mjs
 // Requer playwright-core + um Chromium do Playwright instalado.
 // Se o playwright-core não estiver resolúvel, define PLAYWRIGHT_CORE=/caminho/para/node_modules/playwright-core
+// CHROMIUM_PATH=/caminho/para/o/binário usa um Chromium já instalado, se a versão não for a que o playwright-core espera.
+// Reescreve capturas versionadas: corre-o com scripts/run-in-copy.sh. O catálogo e os temas estão em verify-catalog.mjs.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { labelCollisions, nestedParentheses, nomenclature, readableText } from "./nomenclature.mjs";
+import { brazilianForms, labelCollisions, nestedParentheses, nomenclature, proseOf, readableText } from "./nomenclature.mjs";
 import { root, startServer } from "./static-server.mjs";
 import { plainTerms } from "../engine/core/terms.js";
 
@@ -40,7 +42,7 @@ const published = course.lessons.filter((lesson) => lesson.status === "published
 const phase = (n) => course.lessons.filter((lesson) => lesson.phase === n);
 
 console.log("dados do curso");
-check(manifest.courses.filter((c) => c.default).length === 1 && manifest.courses.every((c) => c.slug && c.title && c.summary), "courses/index.json: slug, title, summary e um só default");
+check(manifest.courses[0].slug === SLUG && manifest.courses.every((c) => c.slug && c.title && c.summary), "courses/index.json: slug, title e summary, com este curso em primeiro");
 check(course.lessons.length === 40 && course.lessons.every((lesson, i) => lesson.number === i + 1), "40 lições numeradas de 1 a 40", course.lessons.map((l) => l.number));
 check([1, 2, 3, 4].every((n) => phase(n).length === 10), "4 fases com 10 lições cada");
 check(published.map((l) => l.number).join() === PUBLISHED.join(), `publicadas: só as lições ${PUBLISHED.join(", ")}`, published.map((l) => l.number));
@@ -77,9 +79,8 @@ check([-9, -0.06, -0.05, -0.045, -0.04, -0, 0, 0.05, 9].map(volts).join(" | ") =
 const courseText = filesIn(`courses/${SLUG}`).filter((f) => /\.(json|js)$/.test(f)).map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
 const badUnits = courseText.match(/\d(?:mA|kΩ|Ω|mAh)(?!\p{L})|\d\.\d+ (?:V|mA|kΩ|Ω)/gu);
 check(!badUnits, "números em pt-PT: espaço antes da unidade e vírgula decimal", badUnits);
-// Os ids em [[capacitor]] não são texto para o aluno: o motor mostra o nome do glossário.
-const brazilian = courseText.replace(/\[\[[a-z0-9-]+/g, "[[").match(/(?<!\p{L})(?:tela|arquivo|usuário|você|capacitor(?!")|elétrons|registrar|contato)(?!\p{L})/giu)?.filter((w) => w !== "Capacitor");
-check(!brazilian?.length, "sem formas pt-BR conhecidas", brazilian);
+const brazilian = brazilianForms(courseText);
+check(!brazilian.length, "sem formas pt-BR conhecidas", brazilian);
 
 // "carril" é a palavra do curso; "barramento" só existe como sinónimo no glossário.
 const busbars = filesIn(`courses/${SLUG}`).filter((f) => /\.(json|js|svg)$/.test(f)).flatMap((f) => fs.readFileSync(path.join(root, f), "utf8").split("\n").filter((line) => /barramento/i.test(line)));
@@ -96,10 +97,6 @@ const misjudged = Object.entries(samples).filter(([sample, count]) => misnamed(s
 check(!misjudged.length, `nomenclatura: o verificador acerta em ${Object.keys(samples).length} exemplos certos e errados`, misjudged);
 const nesting = { "Repara na corrente (Current), que sobe.": 0, "Vc = 5 V × (1 − e^(−t/τ))": 0, "(R1 × R2) / (R1 + R2)": 0, "a velocidade (a corrente (Current)) sobe": 1, "(o LED (Light) e a carga (Load))": 2 };
 check(Object.entries(nesting).every(([sample, count]) => nestedParentheses(sample).length === count), "parêntesis dentro de parêntesis: o verificador acerta nos exemplos e ignora fórmulas");
-// Campos que não são texto para o aluno, ou que são a própria tabela.
-const NOT_PROSE = new Set(["id", "slug", "file", "status", "lang", "diagramId", "diagramModule", "icon", "term", "show", "unit", "pt", "en", "enLong", "forms", "avoid", "names"]);
-const proseOf = (value, where = "") => (typeof value === "string" ? [[where, value]]
-  : Object.entries(value ?? {}).filter(([key]) => !NOT_PROSE.has(key)).flatMap(([key, inner]) => proseOf(inner, `${where}.${key}`)));
 for (const file of ["courses/index.json", ...["course.json", "glossary.json", ...published.map((l) => l.file)].map((f) => `courses/${SLUG}/${f}`)]) {
   const prose = proseOf(readJson(file));
   const problems = prose.flatMap(([where, value]) => misnamed(plainTerms(value, byId).replaceAll("**", "")).map((problem) => `${where} ${problem}`));
@@ -136,8 +133,9 @@ const { origin, close } = await startServer({
   },
 });
 const app = `${origin}/engine/`;
+const courseIndex = `${app}#/${SLUG}`;
 const fixtureApp = `${origin}/fixture/engine/`;
-const browser = await pw.chromium.launch();
+const browser = await pw.chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 
 /* ---------- Path traversal ---------- */
 
@@ -745,8 +743,8 @@ const clippedTexts = (page) => page.locator("#app").evaluate((el) => [...el.quer
 check(published.slice(1).every((l) => Boolean(flowChecks[l.diagramId]) !== Boolean(loopChecks[l.diagramId])), "cada lição a partir da 2 tem os seus testes de diagrama");
 
 for (const width of [1440, 390]) {
-  await scenario("índice, primeira visita", width, { url: app, ...still }, async (page) => {
-    check((await page.evaluate(() => location.hash)) === `#/${SLUG}`, "sem hash → curso por omissão do manifesto");
+  await scenario("índice, primeira visita", width, { url: courseIndex, ...still }, async (page) => {
+    check((await page.evaluate(() => location.hash)) === `#/${SLUG}`, "o endereço direto do índice mantém-se");
     check((await heading(page)) === course.title && (await page.title()).startsWith(course.title), "título do curso");
     check(await page.locator(".welcome").isVisible(), "boas-vindas visíveis");
     check((await text(page, "#pg-done")) === "0" && /10 lições/.test(await text(page, ".progress-count")), "progresso 0 / 10 lições");
@@ -770,7 +768,7 @@ for (const width of [1440, 390]) {
     check(true, "endereços desconhecidos mostram “Página não encontrada”");
   });
 
-  await scenario("navegação e Lição 1", width, { url: app }, async (page) => {
+  await scenario("navegação e Lição 1", width, { url: courseIndex }, async (page) => {
     await page.locator("#pg-continue").click();
     await ready(page);
     check((await page.evaluate(() => location.hash)) === `#/${SLUG}/licao/1` && (await heading(page)) === lessonTitle, "índice → Lição 1 por hash");
@@ -884,7 +882,7 @@ for (const width of [1440, 390]) {
     check(JSON.stringify(Object.keys(saved)) === '["completed","lastVisited","updatedAt"]' && saved.completed.join() === "1" && saved.lastVisited === 1 && !Number.isNaN(Date.parse(saved.updatedAt)), `${KEY} = { completed, lastVisited, updatedAt }`, saved);
     await page.reload({ waitUntil: "networkidle" });
     check((await page.locator("#done-btn").getAttribute("aria-pressed")) === "true", "conclusão mantém-se depois de recarregar");
-    await page.locator(".crumbs a").click();
+    await page.locator(`.crumbs a[href="#/${SLUG}"]`).click();
     await page.locator("#pg-done").waitFor();
     check((await frames(page)) === 0, "sair da lição destrói o diagrama (0 rAF pendentes)", await frames(page));
     check((await text(page, "#pg-done")) === "1" && (await page.locator(".lesson-row.done").count()) === 1 && !(await page.locator(".welcome").count()), "índice: 1/10, visto na Lição 1, sem boas-vindas");
@@ -961,7 +959,7 @@ for (const width of [1440, 390]) {
       await page.reload({ waitUntil: "networkidle" }); // volta a uma instância montada pelo motor
       await ready(page);
       check((await frames(page)) === 1, "depois de recarregar, o diagrama volta a montar");
-      await page.locator(".crumbs a").click();
+      await page.locator(`.crumbs a[href="#/${SLUG}"]`).click();
       await page.locator("#pg-done").waitFor();
       check((await frames(page)) === 0, "sair da lição destrói o diagrama");
     });
@@ -981,7 +979,7 @@ for (const width of [1440, 390]) {
   });
 
   for (const lesson of published.filter((l) => loopChecks[l.diagramId])) {
-    await scenario(`Lição ${lesson.number} · ${lesson.diagramId}`, width, { url: app }, async (page) => {
+    await scenario(`Lição ${lesson.number} · ${lesson.diagramId}`, width, { url: courseIndex }, async (page) => {
       await page.locator(`.lesson-row[data-lesson="${lesson.number}"]`).click();
       await ready(page);
       check((await page.evaluate(() => location.hash)) === `#/${SLUG}/licao/${lesson.number}` && (await heading(page)).replaceAll("\u00a0", " ") === lesson.title, "índice → lição por hash");
@@ -1042,7 +1040,7 @@ for (const width of [1440, 390]) {
     });
   }
 
-  await scenario("sem rede depois de carregar", width, { url: app }, async (page, context) => {
+  await scenario("sem rede depois de carregar", width, { url: courseIndex }, async (page, context) => {
     await page.waitForTimeout(500); // pré-carregamento em segundo plano
     await page.waitForLoadState("networkidle");
     await context.setOffline(true);
@@ -1090,7 +1088,7 @@ for (const width of [1440, 390]) {
     check((await text(page, "[data-i]")) === "19,1 mA", "“Tentar outra vez” recupera o diagrama");
   });
 
-  await scenario("caminhos e slugs inválidos", width, { url: app }, async (page) => {
+  await scenario("caminhos e slugs inválidos", width, { url: courseIndex }, async (page) => {
     const result = await page.evaluate(async ({ slug, paths, slugs }) => {
       const { courseFile } = await import("/engine/core/data.js");
       const accepted = (...args) => { try { return courseFile(...args); } catch { return null; } };
@@ -1119,14 +1117,14 @@ for (const width of [1440, 390]) {
       await restOfLessonWorks(page);
     });
   }
-  await scenario("file da lição hostil", width, { url: app, ...still, routes: { "**/course.json": withLesson({ file: "..%2f..%2fpackage.json" }) } }, async (page) => {
+  await scenario("file da lição hostil", width, { url: courseIndex, ...still, routes: { "**/course.json": withLesson({ file: "..%2f..%2fpackage.json" }) } }, async (page) => {
     await page.waitForTimeout(500); // o pré-carregamento também não pode partir
     await goTo(page, `#/${SLUG}/licao/1`, "Não foi possível carregar esta página");
     check((await page.locator("[data-retry]").count()) === 1, "lição com caminho inválido → página de erro tratada");
   });
 
   for (const [label, init] of [["bloqueado", blockStorage], ["cheio", fullStorage]]) {
-    await scenario(`localStorage ${label}`, width, { url: app, init: [init] }, async (page) => {
+    await scenario(`localStorage ${label}`, width, { url: courseIndex, init: [init] }, async (page) => {
       check(/só nesta sessão/.test(await text(page, "#pg-storage")), "o índice avisa que o progresso fica só nesta sessão");
       await page.locator("#pg-continue").click();
       await ready(page);
@@ -1235,8 +1233,8 @@ for (const width of [1440, 390]) {
   });
 
   await scenario("§7.12: curso novo só com registo no manifesto", width, { url: fixtureApp }, async (page) => {
-    check((await heading(page)) === course.title, "o curso por omissão mantém-se");
-    await page.locator(`.course-list a[href="#/${FIXTURE}"]`).click();
+    check((await page.locator(".cc").count()) === manifest.courses.length + 1, "o catálogo mostra os cursos que já existiam e o novo");
+    await page.locator(`.cc a[href="#/${FIXTURE}"]`).click();
     await page.locator("#app h1", { hasText: "Curso <mínimo>" }).waitFor();
     check((await heading(page)) === 'Curso <mínimo> & "seguro"' && (await page.locator("#app img").count()) === 0, "o curso novo abre e o texto dos dados aparece escapado");
     check((await page.locator(".lessons a").count()) === 3 && (await page.locator(".lesson-row.soon").count()) === 1, "3 lições publicadas e 1 “Em breve”");
@@ -1280,7 +1278,7 @@ const naming = async (page, where, selector) => {
   const nested = lines.flatMap(nestedParentheses);
   check(!nested.length, `${where}: sem parêntesis dentro de parêntesis`, nested);
 };
-await scenario("nomenclatura", 1440, { url: app, init: [NAMING_TOOLS], ...still }, async (page) => {
+await scenario("nomenclatura", 1440, { url: courseIndex, init: [NAMING_TOOLS], ...still }, async (page) => {
   await page.locator("details").evaluateAll((all) => all.forEach((el) => { el.open = true; }));
   await naming(page, "índice", "body");
   for (const n of [11, 40]) { await goTo(page, `#/${SLUG}/licao/${n}`, "Em breve"); await naming(page, `Lição ${n}, “Em breve”`, "#app"); }
@@ -1320,7 +1318,7 @@ await scenario("nomenclatura", 1440, { url: app, init: [NAMING_TOOLS], ...still 
 });
 
 for (const width of [390, 820, 1180, 1440]) {
-  await scenario("rótulos dos diagramas", width, { url: app, init: [NAMING_TOOLS], ...still }, async (page) => {
+  await scenario("rótulos dos diagramas", width, { url: courseIndex, init: [NAMING_TOOLS], ...still }, async (page) => {
     for (const lesson of published) {
       await goTo(page, `#/${SLUG}/licao/${lesson.number}`, lesson.title.replace("9 V", "9\u00a0V"));
       await ready(page);

@@ -3,7 +3,7 @@
 import { html, keepUnits, paragraphs, render, richText, termButton } from "../core/html.js";
 import { courseFile, isPublished } from "../core/data.js";
 import { readExercise } from "../core/exercise.js";
-import { courseHref, lessonHref } from "../core/router.js";
+import { CATALOG_HREF, courseHref, lessonHref } from "../core/router.js";
 import { mountDiagramHost } from "./diagram-host.js";
 import { showToast } from "./toast.js";
 
@@ -115,7 +115,7 @@ export function renderLesson(root, { course, lesson, content, store }) {
   render(root, html`
     <article>
       <header class="lesson-head reading">
-        <nav class="crumbs" aria-label="Localização"><a href="${courseHref(course.slug)}">Índice</a>${phase && html`<span aria-hidden="true">/</span><span>Fase ${phase.number} · ${phase.title}</span><span aria-hidden="true">/</span><span>Lição ${number} de ${phase.lessons.at(-1).number}</span>`}</nav>
+        <nav class="crumbs" aria-label="Localização"><a href="${CATALOG_HREF}">Cursos</a><span aria-hidden="true">/</span><a href="${courseHref(course.slug)}">${course.title}</a>${phase && html`<span aria-hidden="true">/</span><span>Fase ${phase.number} · ${phase.title}</span><span aria-hidden="true">/</span><span>Lição ${number} de ${phase.lessons.at(-1).number}</span>`}</nav>
         <h1 tabindex="-1">${keepUnits(lesson.title)}</h1>
         ${lesson.titleEn && html`<p class="lesson-en" lang="en">${lesson.titleEn}</p>`}
         <div class="meta-row">

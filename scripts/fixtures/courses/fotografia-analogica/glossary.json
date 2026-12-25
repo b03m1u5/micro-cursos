@@ -1,0 +1,12 @@
+{
+  "terms": [
+    { "id": "aperture", "pt": "abertura", "en": "Aperture", "forms": { "aberturas": "Apertures" }, "unit": "f/", "lesson": 1, "definition": "O tamanho do orifício por onde a luz entra na objetiva. Um número f pequeno quer dizer um orifício grande." },
+    { "id": "shutter-speed", "pt": "velocidade de obturação", "en": "Shutter Speed", "unit": "s", "lesson": 1, "definition": "O tempo durante o qual a luz chega à película: 1/125 s, por exemplo." },
+    { "id": "exposure", "pt": "exposição", "en": "Exposure", "unit": "EV", "lesson": 1, "definition": "A quantidade de luz que chega à película. Depende da [[aperture]] e da [[shutter-speed]]." },
+    { "id": "stop", "pt": "ponto", "en": "Stop", "forms": { "pontos": "Stops" }, "unit": "EV", "lesson": 1, "definition": "Um passo que duplica a luz ou a reduz para metade." },
+    { "id": "light-meter", "pt": "fotómetro", "en": "Light Meter", "lesson": 2, "definition": "O instrumento que mede a luz e sugere uma [[exposure]]. Pode estar dentro da câmara." },
+    { "id": "middle-grey", "pt": "cinzento médio", "en": "Middle Grey", "lesson": 2, "definition": "O tom que o [[light-meter]] assume que está a medir, a meio caminho entre o preto e o branco." },
+    { "id": "depth-of-field", "pt": "profundidade de campo", "en": "Depth of Field", "lesson": 1, "definition": "A zona nítida à frente e atrás do assunto focado. Cresce quando fechas a [[aperture]]." },
+    { "id": "negative", "pt": "negativo", "en": "Negative", "forms": { "negativos": "Negatives" }, "lesson": 3, "definition": "A película já revelada, com os tons invertidos: o que era claro fica escuro." }
+  ]
+}

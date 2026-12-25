@@ -1,5 +1,5 @@
 // Regra de nomenclatura: cada termo aparece sempre como "português (English)". A tabela é o glossary.json do curso.
-// Não corre sozinho: é usado por verify-engine.mjs.
+// Não corre sozinho: é usado por verify-engine.mjs, verify-catalog.mjs e validate-course.mjs.
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const anyCase = (text) => [...text].map((c) => (c.toLowerCase() === c.toUpperCase() ? escape(c) : `[${c.toLowerCase()}${c.toUpperCase()}]`)).join(""); // os títulos usam maiúsculas
@@ -55,6 +55,15 @@ export function nestedParentheses(source) {
   });
   return problems;
 }
+
+/* Todos os textos de um ficheiro de dados, como [caminho, texto]. Ficam de fora os campos que não são texto
+   para o aluno e os que são a própria tabela de termos. */
+const NOT_PROSE = new Set(["id", "slug", "file", "status", "lang", "diagramId", "diagramModule", "icon", "term", "show", "unit", "pt", "en", "enLong", "forms", "avoid", "names", "theme", "coverTerm", "coverImage"]);
+export const proseOf = (value, where = "") => (typeof value === "string" ? [[where, value]]
+  : Object.entries(value ?? {}).filter(([key]) => !NOT_PROSE.has(key)).flatMap(([key, inner]) => proseOf(inner, where ? `${where}.${key}` : key)));
+
+/* Formas pt-BR conhecidas. Os ids em [[capacitor]] não são texto para o aluno: o motor mostra o nome do glossário. */
+export const brazilianForms = (text) => (text.replace(/\[\[[a-z0-9-]+/g, "[[").match(/(?<!\p{L})(?:tela|arquivo|usuário|você|capacitor(?!")|elétrons|registrar|contato)(?!\p{L})/giu) ?? []).filter((word) => word !== "Capacitor");
 
 /* Corre no browser: todo o texto que o aluno vê ou ouve dentro de um elemento, um pedaço por linha. */
 export function readableText(root) {

@@ -1,0 +1,40 @@
+{
+  "number": 1,
+  "slug": "abertura-e-velocidade",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa em encher um copo na torneira. Podes abri-la muito durante pouco tempo ou só um fio durante mais tempo, e o copo enche-se na mesma. Numa câmara, a torneira é a [[aperture]] e o tempo é a [[shutter-speed]].",
+      "terms": [
+        { "term": "aperture", "text": "O orifício da objetiva. De f/8 para f/5,6 entra o dobro da luz e o fundo fica mais desfocado." },
+        { "term": "shutter-speed", "text": "Quanto tempo entra luz. De 1/125 para 1/250 s entra metade e o movimento fica mais nítido." },
+        { "term": "stop", "text": "A moeda de troca. Dás um [[stop]] de um lado, tiras um do outro, e a [[exposure]] não muda." }
+      ]
+    },
+    "applications": {
+      "title": "Na câmara e no laboratório",
+      "shortTitle": "Na câmara",
+      "items": [
+        { "icon": "icons/retrato.svg", "title": "O retrato com o fundo desfocado", "text": "Abre a [[aperture]] para f/2 ou f/2,8. A [[depth-of-field]] encolhe e a cara destaca-se. Compensa com uma [[shutter-speed]] mais rápida." },
+        { "title": "O [[negative]] que não perdoa sombras vazias", "text": "Se faltar luz, as sombras ficam sem detalhe e não há revelação que o recupere. Na dúvida, dá um [[stop]] a mais." }
+      ]
+    },
+    "diagram": {
+      "title": "Troca luz por tempo",
+      "shortTitle": "Diagrama",
+      "intro": "Está sombra e o [[light-meter]] pede f/8 a 1/125 s. Muda a [[aperture]] e compensa com a [[shutter-speed]] até o ponteiro voltar ao zero.",
+      "caption": "Simplificação: numa câmara real, a distância e a objetiva também contam.",
+      "fallback": "uma escala de −3 a +3. Abrir a [[aperture]] ou alongar a [[shutter-speed]] move o ponteiro para o lado da luz a mais. A f/8 e 1/125 s fica no zero."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Tens a câmara em f/8 a 1/125 s e o [[light-meter]] está no zero. Queres desfocar o fundo e abres a [[aperture]] para f/4. Que [[shutter-speed]] mantém a mesma [[exposure]]?",
+      "answer": [
+        "De f/8 a f/4 são dois [[stop|pontos]] a mais: f/8, f/5,6, f/4.",
+        "Tiras os mesmos dois no tempo: 1/125, 1/250, **1/500 s**."
+      ]
+    }
+  }
+}

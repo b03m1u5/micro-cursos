@@ -1,5 +1,6 @@
-/* Direção visual "A · Manual": livro técnico. IBM Plex Sans + Mono, fundo branco,
+/* Tema de base, "A · Manual": livro técnico. IBM Plex Sans + Mono, fundo branco,
    réguas finas, cantos retos, sem sombras e um só azul de destaque.
+   Um curso pode trocar o fundo, as cores e as fontes com o seu theme.json (ver core/theme.js).
    Fontes IBM Plex (SIL OFL 1.1) incluídas localmente; ver assets/fonts/LICENSE-OFL.txt. */
 
 @font-face { font-family: "IBM Plex Sans"; src: url("../assets/fonts/IBMPlexSans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -11,7 +12,10 @@
 @font-face { font-family: "IBM Plex Mono"; src: url("../assets/fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
 
 :root {
-  --paper: #ffffff;
+  --page: #ffffff;       /* fundo da página */
+  --texture: none;       /* textura subtil por cima do fundo */
+  --texture-size: auto;
+  --paper: #ffffff;      /* cartões, barra de topo e botões */
   --surface-2: #f4f4f4;
   --ink: #161616;
   --ink-2: #393939;
@@ -25,5 +29,9 @@
   --warn-soft: #fcf4d6;
   --sans: "IBM Plex Sans", ui-sans-serif, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --display: "IBM Plex Sans", ui-sans-serif, -apple-system, "Helvetica Neue", Arial, sans-serif; /* títulos */
+  --h-weight: 600;
+  --h1-weight: 400;
+  --label-scale: 1;      /* compensa fontes de etiqueta que desenham mais pequeno */
   color-scheme: light;
 }

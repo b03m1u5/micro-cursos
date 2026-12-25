@@ -27,7 +27,7 @@ const pages = [
 ];
 const widths = [1440, 390];
 
-const browser = await pw.chromium.launch();
+const browser = await pw.chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 let failures = 0;
 const setRange = (page, sel, v) => page.locator(sel).evaluate((el, v) => { el.value = String(v); el.dispatchEvent(new Event("input", { bubbles: true })); }, v);
 const fail = (m) => { failures++; console.log("  ✗ " + m); };

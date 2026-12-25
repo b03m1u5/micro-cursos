@@ -1,0 +1,7 @@
+{
+  "terms": [
+    { "id": "starter", "pt": "isco", "en": "Starter", "lesson": 1, "definition": "Farinha e água onde vivem leveduras e bactérias. É ele que faz crescer o pão." },
+    { "id": "feeding", "pt": "refresco", "en": "Feeding", "forms": { "refrescos": "Feedings" }, "lesson": 1, "definition": "Juntar farinha e água novas a uma parte do [[starter]], para lhe dar alimento." },
+    { "id": "peak", "pt": "pico", "en": "Peak", "unit": "h", "lesson": 1, "definition": "O momento em que o [[starter]] atinge o volume máximo, antes de começar a descer." }
+  ]
+}

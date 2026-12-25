@@ -4,6 +4,10 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/static-server.mjs",
-    "verify": "node scripts/verify-engine.mjs"
+    "catalog": "node scripts/update-catalog.mjs",
+    "validate": "node scripts/validate-course.mjs",
+    "test": "node scripts/test-course-tools.mjs",
+    "verify": "scripts/run-in-copy.sh node scripts/verify-engine.mjs",
+    "verify:catalog": "node scripts/verify-catalog.mjs"
   }
 }

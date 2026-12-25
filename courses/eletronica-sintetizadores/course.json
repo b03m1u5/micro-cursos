@@ -1,6 +1,11 @@
 {
   "title": "Eletrónica & Sintetizadores",
   "lang": "pt-PT",
+  "area": "Eletrónica · áudio",
+  "summary": "Eletrónica a partir do zero, sempre ligada ao áudio, aos pedais e aos sintetizadores.",
+  "coverTerm": "voltage",
+  "coverImage": "icons/capa.svg",
+  "theme": "default",
   "intro": "Eletrónica a partir do zero, sempre ligada ao som. Cada lição demora 10–15 minutos e junta um modelo mental, ligações ao mundo dos pedais e dos sintetizadores, um diagrama para mexer e uma verificação prática.",
   "welcome": {
     "title": "Antes de começares: como funciona cada lição",

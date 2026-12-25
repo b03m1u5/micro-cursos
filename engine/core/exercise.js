@@ -1,4 +1,5 @@
-/* Validação do mini-exercício opcional (`exercise`) de uma lição. É o único sítio que conhece o formato em bruto:
+/* Validação do mini-exercício opcional (`exercise`) de uma lição. É o único sítio que conhece o formato em bruto
+   (scripts/validate-course.mjs também usa parseExercise):
    quem o desenha recebe sempre os mesmos campos, com null, "" ou [] no que não houver para mostrar. */
 
 function fail(field, rule) {
@@ -44,7 +45,8 @@ function readStep(step, field) {
   return result;
 }
 
-function read(raw) {
+/* Lança TypeError com o campo e o motivo se o exercício for inválido. */
+export function parseExercise(raw) {
   if (!isObject(raw)) fail("exercise", "tem de ser um objeto");
   const title = text(raw.title, "title");
   if (!title) fail("title", "é obrigatório");
@@ -66,7 +68,7 @@ function read(raw) {
 export function readExercise(raw, source) {
   if (isMissing(raw)) return null;
   try {
-    return read(raw);
+    return parseExercise(raw);
   } catch (error) {
     console.warn(`Mini-exercício ignorado em ${source}: ${error.message}`);
     return null;

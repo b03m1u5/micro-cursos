@@ -1,0 +1,29 @@
+{
+  "title": "Fotografia Analógica",
+  "lang": "pt-PT",
+  "area": "Fotografia · película",
+  "summary": "Da luz ao negativo (Negative): escolher a película, medir a luz e revelar em casa, sem desperdiçar rolos.",
+  "coverTerm": "aperture",
+  "coverImage": "icons/capa.svg",
+  "theme": "theme.json",
+  "intro": "Fotografar em película a partir do zero. Cada lição demora 10–15 minutos e junta um modelo mental, ligações à câmara, um diagrama para mexer e uma verificação prática.",
+  "welcome": {
+    "title": "Antes de começares: como funciona cada lição",
+    "format": [
+      { "title": "Modelo mental", "text": "Uma analogia curta e 3 termos-chave." },
+      { "title": "Na câmara", "text": "Duas ligações ao que fazes com a câmara na mão." },
+      { "title": "Diagrama interativo", "text": "Mexes nos controlos e vês a causa e o efeito ao vivo." },
+      { "title": "Verificação prática", "text": "Um cenário real com a resposta escondida." }
+    ],
+    "note": "Os termos técnicos aparecem em português com o inglês entre parêntesis, como [[aperture]]. Carrega num deles para abrir o glossário."
+  },
+  "phases": [
+    { "number": 1, "title": "Expor bem" },
+    { "number": 2, "title": "Revelar em casa" }
+  ],
+  "lessons": [
+    { "number": 1, "slug": "abertura-e-velocidade", "title": "Abertura (Aperture) e Velocidade de Obturação (Shutter Speed)", "phase": 1, "status": "published", "minutes": 12, "file": "lessons/01-abertura-e-velocidade.json", "diagramId": "exposure", "diagramModule": "diagrams/exposure.js" },
+    { "number": 2, "slug": "fotometro", "title": "Fotómetro (Light Meter)", "phase": 1, "status": "published", "minutes": 10, "file": "lessons/02-fotometro.json", "diagramId": "exposure", "diagramModule": "diagrams/exposure.js" },
+    { "number": 3, "slug": "negativo", "title": "O negativo (Negative)", "phase": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null }
+  ]
+}

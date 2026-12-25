@@ -1,0 +1,37 @@
+{
+  "number": 1,
+  "slug": "isco-refresco-e-pico",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa numa fogueira pequena. A lenha é a farinha, e cada [[feeding]] é pôr mais lenha. As chamas sobem, chegam ao ponto mais alto e baixam quando a lenha acaba. Com o [[starter]] é igual: cresce, chega ao [[peak]] e desce.",
+      "terms": [
+        { "term": "starter", "text": "Farinha e água com vida própria. É o motor do pão." },
+        { "term": "feeding", "text": "Farinha e água novas. Quanto mais alimento, mais tempo o [[starter]] demora a gastá-lo." },
+        { "term": "peak", "text": "O volume máximo. É a melhor altura para juntar o [[starter]] à massa." }
+      ]
+    },
+    "applications": {
+      "title": "Na tua cozinha",
+      "shortTitle": "Na cozinha",
+      "items": [
+        { "title": "O elástico à volta do frasco", "text": "Marca o nível logo a seguir ao [[feeding]]. Quando o volume duplicar, estás perto do [[peak]]." },
+        { "title": "A cozinha fria de janeiro", "text": "A 18 °C tudo demora mais do que a 24 °C. Procura um canto morno." }
+      ]
+    },
+    "diagram": {
+      "title": "Quando chega o pico (Peak)?",
+      "shortTitle": "Diagrama",
+      "intro": "Muda a temperatura da cozinha e repara nas horas até ao [[peak]].",
+      "caption": "Simplificação: é um modelo aproximado. Olha sempre para o frasco.",
+      "fallback": "as horas até ao [[peak]] conforme a temperatura: 6 h a 24 °C, 12 h a 16 °C."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Hoje estão 18 °C na cozinha. Passaram as horas do costume e o [[starter]] mal cresceu. O que fazes?",
+      "answer": ["**Espera pelo [[peak]]**. O frio só atrasou o [[starter]]. Para a próxima, guarda o frasco num sítio mais quente."]
+    }
+  }
+}

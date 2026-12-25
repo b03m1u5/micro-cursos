@@ -1,7 +1,9 @@
 /* Arranque da aplicação: liga o router às vistas. */
 import { courseFile, isPublished, loadCourse, loadLesson, loadManifest } from "./data.js";
 import { progressFor } from "./progress.js";
-import { courseHref, startRouter } from "./router.js";
+import { CATALOG_HREF, courseHref, startRouter } from "./router.js";
+import { applyTheme } from "./theme.js";
+import { renderCatalog, renderCatalogError } from "../components/course-catalog.js";
 import { renderCourseIndex } from "../components/course-index.js";
 import { createGlossary } from "../components/glossary.js";
 import { renderLesson } from "../components/lesson-view.js";
@@ -13,6 +15,7 @@ const APP_NAME = "micro-cursos";
 const root = document.getElementById("app");
 const brand = document.getElementById("brand");
 const brandText = document.getElementById("brand-text");
+const allCourses = document.getElementById("all-courses");
 const glossaryButton = document.getElementById("open-glossary");
 const glossary = createGlossary(document.getElementById("glossary"));
 
@@ -21,21 +24,19 @@ let navigation = 0; // descarta carregamentos ultrapassados por uma navegação 
 
 /* Carrega os dados da rota e devolve a vista pronta a mostrar: { title, course?, atIndex?, show() }. */
 async function resolveView(route) {
-  const manifest = await loadManifest();
-  const home = { href: courseHref(manifest.defaultCourse.slug), label: "Ir para o índice →" };
   if (route.view === "home") {
-    location.replace(home.href); // substitui a entrada no histórico: "Retroceder" não fica preso aqui
-    return null;
+    const entries = await loadCatalog();
+    return { title: "Os teus cursos", show: () => renderCatalog(root, { entries, progressFor }) };
   }
 
   const course = route.slug ? await loadCourse(route.slug) : null;
   const message = (options) => ({ title: options.title, course, show: () => renderMessage(root, options) });
-  if (!course) return message({ title: "Página não encontrada", text: "Este endereço não corresponde a nenhum curso.", link: home });
+  if (!course) return message({ title: "Página não encontrada", text: "Este endereço não corresponde a nenhum curso.", link: { href: CATALOG_HREF, label: "Ver todos os cursos →" } });
 
   const index = { href: courseHref(course.slug), label: "← Índice" };
   const store = progressFor(course.slug);
   if (route.view === "course") {
-    return { title: course.title, course, atIndex: true, show: () => renderCourseIndex(root, { course, courses: manifest.courses, store }) };
+    return { title: course.title, course, atIndex: true, show: () => renderCourseIndex(root, { course, store }) };
   }
 
   const lesson = route.view === "lesson" && course.lessons.find((candidate) => candidate.number === route.number);
@@ -44,6 +45,17 @@ async function resolveView(route) {
 
   const content = await loadLesson(course, lesson);
   return { title: `Lição ${lesson.number} · ${lesson.title}`, course, show: () => renderLesson(root, { course, lesson, content, store }) };
+}
+
+/* Um curso que não se consiga ler aparece assinalado; só uma falha do manifesto é que falha a página. */
+async function loadCatalog() {
+  return Promise.all((await loadManifest()).map(async ({ slug, title }) => {
+    const course = await loadCourse(slug).catch((error) => {
+      console.info(`Curso indisponível (${slug}):`, error);
+      return null;
+    });
+    return { slug, title, course };
+  }));
 }
 
 async function navigate(route, { initial }) {
@@ -59,12 +71,14 @@ async function navigate(route, { initial }) {
   } catch (error) {
     view = failureView(error, route);
   }
-  if (!view || current !== navigation) return;
+  if (current !== navigation) return;
 
+  applyTheme(document.documentElement, view.course?.theme);
   try {
     cleanup = view.show() ?? null;
   } catch (error) { // dados do curso incompletos
     view = failureView(error, route);
+    applyTheme(document.documentElement, null);
     view.show();
   }
   updateShell(view);
@@ -78,16 +92,20 @@ async function navigate(route, { initial }) {
 function failureView(error, route) {
   console.info("Falha ao carregar:", error);
   const title = "Não foi possível carregar esta página";
+  const onRetry = () => navigate(route, { initial: false });
   return {
     title,
-    show: () => renderMessage(root, { title, text: "Confirma a ligação ao servidor e tenta outra vez. O teu progresso não foi alterado.", onRetry: () => navigate(route, { initial: false }) }),
+    show: () => (route.view === "home"
+      ? renderCatalogError(root, { onRetry })
+      : renderMessage(root, { title, text: "Confirma a ligação ao servidor e tenta outra vez. O teu progresso não foi alterado.", onRetry })),
   };
 }
 
 function updateShell({ title, course, atIndex }) {
   document.title = `${title} · ${APP_NAME}`;
   document.documentElement.lang = course?.lang ?? "pt-PT";
-  brand.href = course ? courseHref(course.slug) : "#/";
+  brand.classList.toggle("in-course", Boolean(course));
+  allCourses.hidden = !course;
   brandText.textContent = course && !atIndex ? course.title : APP_NAME;
   glossaryButton.hidden = !course?.glossary.size;
   glossary.setTerms(course?.glossary ?? new Map());

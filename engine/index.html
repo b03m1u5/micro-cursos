@@ -13,8 +13,9 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" id="brand" href="#/"><span class="brand-mark" aria-hidden="true">MC</span><span class="brand-text" id="brand-text">micro-cursos</span></a>
+  <a class="brand" id="brand" href="#/" aria-label="micro-cursos: todos os cursos"><span class="brand-mark" aria-hidden="true">MC</span><span class="brand-text" id="brand-text">micro-cursos</span></a>
   <span class="spacer"></span>
+  <a class="btn" id="all-courses" href="#/" hidden>← <span class="only-wide">Todos os cursos</span><span class="only-narrow">Cursos</span></a>
   <button class="btn" type="button" id="open-glossary" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg>
     Glossário <span class="label-long">PT/EN</span>
@@ -25,7 +26,7 @@
 <main class="wrap" id="app">
   <div class="message">
     <p>A carregar…</p>
-    <p class="muted">Se esta mensagem não desaparecer, confirma que o JavaScript está ativo e que abriste a página a partir de um servidor de ficheiros estáticos, e não diretamente do disco.</p>
+    <p class="muted">Se esta mensagem não desaparecer, confirma que o JavaScript está ativo e que não abriste o ficheiro diretamente do disco: o browser bloqueia a leitura dos cursos em endereços file://. Na pasta do projeto, corre <code>node scripts/static-server.mjs</code> e abre o endereço que aparece no terminal.</p>
   </div>
 </main>
 

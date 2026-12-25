@@ -1,5 +1,6 @@
-/* Router por hash: #/<slug> (índice do curso) e #/<slug>/licao/<n> (lição). */
+/* Router por hash: #/ (catálogo), #/<slug> (índice do curso) e #/<slug>/licao/<n> (lição). */
 
+export const CATALOG_HREF = "#/";
 export const courseHref = (slug) => `#/${encodeURIComponent(slug)}`;
 export const lessonHref = (slug, number) => `${courseHref(slug)}/licao/${number}`;
 

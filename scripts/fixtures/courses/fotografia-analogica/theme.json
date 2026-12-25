@@ -1,0 +1,15 @@
+{
+  "colors": {
+    "page": "#e9ecee", "paper": "#fbfcfc", "surface": "#eef1f2",
+    "ink": "#17191b", "ink2": "#3a3f43", "ink3": "#5d646a", "rule": "#cbd1d5",
+    "accent": "#c22a1c", "accentInk": "#a11d12", "accentSoft": "#fbeae7"
+  },
+  "texture": { "image": "theme/grao.svg", "size": 180 },
+  "fonts": {
+    "display": ["Futura", "Century Gothic", "Avenir Next", "sans-serif"],
+    "text": ["Avenir Next", "Avenir", "Segoe UI", "sans-serif"],
+    "label": ["Futura", "Century Gothic", "Avenir Next", "sans-serif"]
+  },
+  "headingWeight": 500,
+  "titleWeight": 500
+}

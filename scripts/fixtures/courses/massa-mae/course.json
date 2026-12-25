@@ -1,0 +1,14 @@
+{
+  "title": "Fermentação e Pão de Massa Mãe",
+  "lang": "pt-PT",
+  "area": "Cozinha · fermentação",
+  "summary": "Criar um isco (Starter), ler a massa e cozer um pão de crosta estaladiça no forno de casa.",
+  "coverTerm": "starter",
+  "coverImage": "icons/capa.svg",
+  "theme": "theme.json",
+  "intro": "Pão de massa mãe em casa, a partir de farinha e água. Cada lição demora cerca de 10 minutos.",
+  "phases": [{ "number": 1, "title": "O isco (Starter)" }],
+  "lessons": [
+    { "number": 1, "slug": "isco-refresco-e-pico", "title": "Isco (Starter), Refresco (Feeding) e Pico (Peak)", "phase": 1, "status": "published", "minutes": 10, "file": "lessons/01-isco-refresco-e-pico.json", "diagramId": "starter", "diagramModule": "diagrams/starter.js" }
+  ]
+}
