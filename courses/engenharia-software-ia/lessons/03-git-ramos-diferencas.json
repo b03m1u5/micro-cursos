@@ -1,0 +1,51 @@
+{
+  "number": 3,
+  "slug": "git-ramos-diferencas",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "O [[git]] é a máquina do tempo de um projeto. Imagina que estás a montar um livro: a tua secretária com folhas soltas é a pasta de trabalho; a bandeja onde pões só as páginas revistas prontas a encadernar é a área de preparação; e cada edição encadernada na estante é um [[commit]].",
+        "Quando queres experimentar uma ideia grande ou pedir uma alteração a um [[agent]], abres um [[branch]] paralelo para não estragar a versão principal `main`. Antes de aceitares o trabalho, abres a [[diff]] — a folha que marca a vermelho o que foi apagado e a verde o que entrou. Mesmo sem escreveres uma linha de código, consegues ver se o [[agent]] mexeu onde devia."
+      ],
+      "terms": [
+        { "term": "commit", "text": "Um ponto de restauro nomeado no [[git]]. Boa regra: um [[commit]] pequeno por cada passo funcional, para poderes voltar atrás sem perder o dia." },
+        { "term": "branch", "text": "Uma linha paralela de trabalho. O ramo `main` fica sempre num estado que funciona; experiências e correções nascem num [[branch]] separado." },
+        { "term": "diff", "text": "O resumo linha a linha do que mudou entre duas versões. É o instrumento mais importante para reveres trabalho feito por IA." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/diff.svg",
+          "title": "Ler uma [[diff]] em quatro perguntas",
+          "text": "Sem decorar sintaxe, revê qualquer [[diff]] com esta lista: o tamanho da alteração bate certo com o pedido? Mexeu em ficheiros que não pediste? Apagou verificações ou silenciou erros? Deixou chaves ou valores fixos no código? Só esta leitura evita metade dos bugs."
+        },
+        {
+          "icon": "icons/git.svg",
+          "title": "Desfazer sem pânico: restaurar, guardar e reverter",
+          "text": "Se um [[agent]] estragou ficheiros ainda por guardar, restauras o último [[commit]]. Se precisas de mudar de tarefa a meio, guardas o rascunho de lado com `stash`. Se um erro já entrou no histórico, crias um novo [[commit]] que desfaz o anterior sem apagar o rasto."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Árvore de registos de versão (Commits) e leitor de diferença (Diff)",
+      "shortTitle": "Diagrama",
+      "intro": "Escolhe em que [[branch]] estás a trabalhar, avança os passos e inspeciona a [[diff]] gerada por um [[agent]]. Experimenta aceitar uma alteração limpa versus uma alteração suspeita que apaga validações.",
+      "caption": "O ficheiro `.gitignore` diz ao [[git]] que pastas e ficheiros nunca devem entrar no histórico — como dependências instaladas e ficheiros `.env` com segredos.",
+      "fallback": "Uma linha temporal de [[commit|registos de versão]] na linha `main` e num [[branch]] paralelo, acompanhada de um visor de [[diff]] a vermelho e verde que permite alternar entre uma edição limpa, uma edição suspeita e a reversão."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Pediste a um [[agent]] para mudar a cor de um botão na página inicial. Quando abres a [[diff]], vês 14 ficheiros alterados, um teste antigo apagado e o ficheiro `.env` adicionado. O que deves fazer antes de aceitar?",
+      "answer": [
+        "Recusar ou descartar a alteração de imediato. Mudar a cor de um botão devia tocar em um ou dois ficheiros de estilo, nunca em 14 ficheiros nem apagar testes existentes.",
+        "Além disso, o ficheiro `.env` nunca pode entrar num [[commit]]: confirma que está listado no `.gitignore`, descarta as mudanças fora do pedido e volta a pedir num [[branch]] limpo com instruções mais precisas."
+      ]
+    }
+  }
+}

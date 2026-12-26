@@ -1,0 +1,49 @@
+{
+  "number": 1,
+  "slug": "enunciado-e-variantes",
+  "materials": "Papel e caneta, se quiseres desenhar já",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa em pedir um fato a um alfaiate. Se disseres “quero um fato giro”, ele adivinha. Se disseres “é para um casamento em agosto, ao ar livre, e quero dançar”, metade dos tecidos sai logo da mesa. O [[brief]] faz isso ao teu produto: diz para quem é, o que tem de fazer e o que não pode falhar. Cada condição é uma [[constraint]]. Não te tira liberdade, tira-te as ideias que nunca iam resultar. Só depois desenhas, depressa e muito. Cada desenho é uma [[variant]], e nenhuma precisa de ser bonita.",
+      "terms": [
+        { "term": "brief", "text": "Quatro linhas: para quem, para quê, onde se usa e o que não pode falhar. Se não cabe em quatro linhas, ainda não decidiste." },
+        { "term": "constraint", "text": "Tem de se conseguir medir ou testar. “No máximo 80 mm de fundo” serve. “Compacto” não serve." },
+        { "term": "variant", "text": "Outra forma de resolver o mesmo problema. Mudar a cor não conta. Mudar o modo como o telemóvel se segura, sim." }
+      ]
+    },
+    "applications": {
+      "title": "Em projetos reais",
+      "shortTitle": "Em projetos",
+      "items": [
+        {
+          "icon": "icons/ideia.svg",
+          "title": "O conceito TRACE começa largo",
+          "text": "O processo que te trouxe a este curso, publicado por sdglabs, é um conceito para a marca Nothing. Abre com ideias muito diferentes entre si, e a capa mostra uma delas: uma câmara que imprime. Só depois vêm os desenhos, os modelos e as imagens. Quem começa pelo modelo bonito fica preso à primeira ideia."
+        },
+        {
+          "icon": "icons/lista.svg",
+          "title": "A IA como colega de ideias",
+          "text": "Dá o teu [[brief]] à IA e pede-lhe dez [[variant|variantes]] em palavras, não em imagens: uma linha cada, só com o princípio que segura o objeto. Riscas as que falham uma [[constraint]] e desenhas à mão as três que sobram. A IA é boa a encher a lista. Escolher é contigo."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Nove ideias, um só enunciado (Brief)",
+      "shortTitle": "Diagrama",
+      "intro": "Tens nove [[variant|variantes]] de um suporte de telemóvel, desenhadas de lado, com o telemóvel a cor. Aperta o [[brief]] e vê quais sobrevivem. Tenta chegar a duas ou três, e depois a zero.",
+      "caption": "Os fundos, em milímetros, são exemplos nossos para este exercício. Uma ideia riscada não é má: só não serve este pedido.",
+      "fallback": "nove [[variant|variantes]] de um suporte de telemóvel: cunha, chapa dobrada, arco, bloco, cavalete, disco, placas cruzadas, braço e cartão. Cada [[constraint]] risca algumas. Com 80 mm de fundo no máximo, sobram o arco, o bloco, o disco e o cartão. Se também tiver de deixar passar o cabo, sobra só o arco."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Uma amiga pede-te “um suporte giro para o telemóvel, para a cozinha”. Ficas logo com vontade de abrir o Shapr3D. O que lhe perguntas primeiro? E como ficava o [[brief]] em quatro linhas, com pelo menos uma [[constraint]] que se possa medir?",
+      "answer": [
+        "Pergunta pela situação, não pelo gosto: o que faz com o telemóvel na cozinha, onde o pousa, se tem as mãos molhadas e o que corre mal hoje.",
+        "Um exemplo. **Para quem:** alguém que segue receitas enquanto cozinha. **Para quê:** ler o ecrã de pé, sem pegar no telemóvel. **Onde:** numa bancada estreita, com água e farinha. **Não pode falhar:** no máximo 80 mm de fundo e nenhum canto onde a sujidade se junte.",
+        "Repara no que ficou de fora: “giro”. Guarda-o para o fim, para escolheres entre as [[variant|variantes]] que passam. Se o gosto for a única condição, qualquer desenho serve e não consegues explicar porque escolheste aquele."
+      ]
+    }
+  }
+}

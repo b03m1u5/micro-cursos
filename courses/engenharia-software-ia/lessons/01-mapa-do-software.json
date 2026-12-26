@@ -1,0 +1,51 @@
+{
+  "number": 1,
+  "slug": "mapa-do-software",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Imagina um restaurante. A sala onde o freguês vê a ementa e faz o pedido é o [[client]]. A cozinha, onde se confeciona e onde ficam as receitas secretas, é o [[server]]. A despensa arrumada onde se guardam os ingredientes de um dia para o outro é a [[database]]. E o empregado de mesa que leva pedidos e traz pratos, seguindo uma ementa fixa, é a [[api]].",
+        "Quando um engenheiro usa [[agent|agentes]] de IA, não vê o software como um bloco mágico de texto: vê [[layer|camadas]] separadas. Se um prato chega frio, não manda reconstruir o restaurante inteiro — pergunta em que [[layer]] o problema nasceu. Este é o primeiro dos seis modelos mentais do curso: **camadas**, **estado**, [[source-of-truth]], **reversibilidade**, [[feedback-loop]] e **contrato**."
+      ],
+      "terms": [
+        { "term": "layer", "text": "Cada nível do programa com uma função própria — interface, regras, dados ou rede. Separar [[layer|camadas]] permite corrigir uma peça sem partir as outras." },
+        { "term": "client", "text": "O código que corre no browser, no telemóvel ou no computador de quem usa. Tudo o que corre aqui pode ser visto e alterado pelo utilizador." },
+        { "term": "server", "text": "O programa que corre numa máquina sob o teu controlo. É aqui que vivem permissões, preços, chaves privadas e o acesso seguro aos dados." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/camadas.svg",
+          "title": "Pedir à IA na [[layer]] certa",
+          "text": "Quando dizes à IA «o botão guardar não funciona», ela adivinha onde mexer. Quando percebes o mapa, confirmas primeiro se o clique falhou no [[client]], se o pedido foi recusado pelo [[server]] ou se a [[database]] rejeitou o registo. Um pedido preciso vale dez tentativas às cegas."
+        },
+        {
+          "icon": "icons/jogo.svg",
+          "title": "Web, apps móveis e jogos têm o mesmo esqueleto",
+          "text": "Numa loja online o [[client]] é o browser; numa app é o telemóvel; num jogo multijogador o [[client]] desenha o ecrã enquanto o [[server]] decide quem marcou golo. Mesmo num jogo local sem internet, continuas a separar o ecrã das regras e dos dados guardados."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Mapa vivo das camadas (Layers)",
+      "shortTitle": "Diagrama",
+      "intro": "Escolhe uma ação real — abrir uma página, guardar uma nota, pagar uma subscrição ou registar pontuação — e provoca uma falha numa [[layer]] de cada vez. Repara em onde o pedido para e que sintoma aparece no ecrã.",
+      "caption": "Na prática existem ainda os ambientes onde o código corre: o teu computador local, uma pré-visualização de testes e a produção onde estão os utilizadores reais.",
+      "fallback": "Um diagrama em quatro caixas ligadas por setas: Cliente (Client), Interface de Programação (API), Servidor (Server) e Base de Dados (Database). Escolher uma ação mostra o que viaja entre caixas; desligar uma caixa mostra o erro exato visto no ecrã."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Construíste com IA uma pequena loja web. Para ser mais rápido, a IA calculou o desconto de 50 por cento no código do browser e enviou o preço final já calculado para o [[server]] cobrar. Porque é que isto é um erro de [[layer]], e onde devia viver essa conta?",
+      "answer": [
+        "Porque tudo o que corre no [[client]] está nas mãos de quem visita a página. Qualquer pessoa pode abrir as ferramentas do browser, mudar o preço final para 0,01 € e enviar esse valor ao [[server]].",
+        "A regra de calcular preços e descontos tem de viver no [[server]]. O [[client]] envia apenas o identificador do produto e o código do cupão; o [[server]] consulta a [[database]], aplica o desconto e cobra o valor oficial."
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "number": 13,
+  "slug": "seguranca-segredos-custos",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Um hotel tem duas verificações distintas: na receção mostras o bilhete de identidade — isso é a [[authentication]], que prova quem és —, mas o cartão do quarto só abre a tua porta e nunca a do vizinho — isso é a [[authorization]]. A IA lembra-se quase sempre da receção, mas esquece-se muitas vezes de trancar as portas dos quartos.",
+        "O mesmo vale para cada [[secret]] — como chaves de [[api]] pagas — e para os custos: nunca deixes a chave mestra colada na montra do browser nem dentro do histórico do [[git]], e põe sempre um [[rate-limit]] e um teto de faturação para que um erro em ciclo ou um curioso na internet não te gere uma fatura de 500 € durante a noite."
+      ],
+      "terms": [
+        { "term": "secret", "text": "Qualquer chave privada, palavra-passe ou credencial. Vive só em `.env` local ou no cofre do servidor. Se entrou num [[commit]] do [[git]], apagar o ficheiro não chega: tens de a rodar imediatamente." },
+        { "term": "authorization", "text": "A verificação no [[server]] — ou via [[rls]] na [[database]] — que garante que cada utilizador só mexe nos seus próprios dados." },
+        { "term": "rate-limit", "text": "Um travão automático ao número de pedidos por minuto ou por conta, protegendo o [[server]] e o teu cartão de crédito contra abusos." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/escudo.svg",
+          "title": "Trocar um número no endereço e a regra do servidor",
+          "text": "Esconder um botão no browser não protege nada. Testa sempre a tua própria app mudando um identificador no URL — de `/fatura/12` para `/fatura/13` — e confirma que o [[server]] e a [[rls]] devolvem `403`, validam entradas contra injeção de SQL ou XSS e guardam palavras-passe apenas com hash."
+        },
+        {
+          "icon": "icons/agente.svg",
+          "title": "Segurança do próprio [[agent]] e pacotes falsos",
+          "text": "Também tens de proteger o teu computador enquanto trabalhas com IA: dá o menor privilégio possível, evita aprovar comandos destrutivos, desconfia de pacotes desconhecidos que o [[agent]] sugere instalar e cuidado com páginas externas que escondem instruções maliciosas para o [[agent]] executar."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Simulador de auditoria de segurança e custos",
+      "shortTitle": "Diagrama",
+      "intro": "Ativa três cenários reais de ataque ou acidente — chave de IA no código do browser, utilizador a trocar o ID no endereço e um ciclo infinito de pedidos pagos — e liga as defesas no [[server]], na [[rls]] e no [[rate-limit]] para ver o risco desaparecer.",
+      "caption": "Se recolhes dados pessoais na União Europeia, aplica desde o início o básico do RGPD: pede só o necessário, cifra em trânsito com HTTPS e sabe como apagar uma conta a pedido.",
+      "fallback": "Um painel de auditoria com três cenários de risco e quatro defesas ligáveis — segredo no servidor, autorização com [[rls]], [[rate-limit]] e teto de faturação — mostrando se os dados e o orçamento ficam protegidos."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Sem querer fizeste `git push` de um ficheiro `.env` com a tua chave privada de uma [[api]] paga para um [[repository]] remoto. Um minuto depois apagaste o ficheiro, fizeste novo [[commit]] e voltaste a enviar. O problema ficou resolvido?",
+      "answer": [
+        "Não. No [[git]], apagar um ficheiro num [[commit]] seguinte não o remove dos registos anteriores do histórico — a chave continua legível para qualquer pessoa ou robô que inspecione o histórico.",
+        "A primeira ação obrigatória é **rodar o [[secret]]**: revogar imediatamente a chave exposta no painel do fornecedor e gerar uma nova. Só depois limpas o `.gitignore` e verificas o histórico."
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "number": 12,
+  "slug": "depuracao-e-leitura-de-codigo",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Se entrares numa oficina e disseres «o carro está estranho», o mecânico perde a manhã a adivinhar. Se disseres «faz um estalo na roda direita sempre que travo a descer», vai direto ao problema. A [[debugging]] é esse método científico: reproduzir o erro de forma fiável, ler as pistas reais — o [[stack-trace]] e os registos —, formular uma hipótese e só então corrigir a [[root-cause]].",
+        "Quando dizes a um [[agent]] apenas «não funciona», ele tenta remendar o sintoma visível — muitas vezes escondendo o erro num bloco silencioso em vez de o resolver. Saber ler uma [[stack-trace]] e apontar a [[root-cause]] transforma cinco rondas frustrantes numa correção cirúrgica."
+      ],
+      "terms": [
+        { "term": "debugging", "text": "O método disciplinado de localizar um erro: passos exatos de reprodução, resultado esperado, resultado obtido e prova antes de mexer no código." },
+        { "term": "stack-trace", "text": "O mapa das chamadas que levaram ao erro, com nome do ficheiro e número da linha. Procura primeiro a linha mais próxima do teu próprio código, ignorando bibliotecas internas." },
+        { "term": "root-cause", "text": "O motivo verdadeiro que gerou a falha. Um remendo tapa o sintoma hoje e cria dois erros piores na semana seguinte." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/diff.svg",
+          "title": "Detetar «remendos silenciosos» da IA",
+          "text": "Quando revisitas a [[diff]] de uma correção, desconfia se o [[agent]] apenas envolveu uma função num `try/catch` vazio, devolveu um valor inventado em caso de erro ou apagou uma validação. Exige sempre: explica a [[root-cause]] em duas frases antes de editares."
+        },
+        {
+          "icon": "icons/git.svg",
+          "title": "Isolar depressa: bissecção e leitura pelo ponto de entrada",
+          "text": "Quando algo funcionava ontem e hoje partiu, `git bisect` parte o histórico ao meio sucessivamente até apontar o [[commit]] exato que introduziu o erro. Para ler código desconhecido, segue sempre o fio a partir do ponto de entrada em vez de ler ficheiros soltos."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Caça à causa raiz (Root Cause): sintoma, remendo e correção",
+      "shortTitle": "Diagrama",
+      "intro": "Escolhe um dos três erros reais e compara o que acontece quando respondes com um pedido vago, quando aplicas um remendo silencioso ou quando lês o [[stack-trace]] e atacas a [[root-cause]] com um [[test]] de regressão.",
+      "caption": "O melhor relato de erro para qualquer [[agent]] tem sempre quatro peças: passos para reproduzir, o que esperavas, o que aconteceu e o texto exato do erro.",
+      "fallback": "Um painel de depuração com três cenários de bug e três modos de resposta — pedido vago, remendo silencioso e diagnóstico pelo [[stack-trace]] — mostrando se o problema desaparece mesmo ou se volta escondido."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "A lista de encomendas falhou com um erro de campo indefinido no [[stack-trace]]. O [[agent]] diz «já resolvi» e na [[diff]] vês que ele acrescentou um bloco que ignora o erro e mostra uma lista vazia sempre que a chamada falha. Porque deves recusar esta solução?",
+      "answer": [
+        "Porque isto não resolveu a [[root-cause]]: apenas silenciou o erro e passou a mentir ao utilizador, mostrando zero encomendas quando na verdade houve uma falha técnica.",
+        "Deves pedir ao [[agent]] para ler a linha apontada no [[stack-trace]], explicar porque é que o campo chegou vazio, corrigir a origem na [[api]] ou no [[client]] e juntar um [[test]] que reproduza esse caso."
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "number": 7,
+  "slug": "rede-http-contratos",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Sempre que carregas num botão numa página web ou numa app, o [[client]] envia uma carta registada ao [[server]]. O endereço legível é traduzido pelo [[dns]] para o número do destino; o envelope segue as regras do [[http]] — método como `GET` para ler ou `POST` para enviar, cabeçalhos com a tua identificação e um corpo em JSON.",
+        "O [[server]] responde sempre com um número que conta a história inteira: **2xx** correu bem, **3xx** redirecionou, **4xx** o pedido do [[client]] tinha um problema e **5xx** o [[server]] partiu lá dentro. Entre os dois existe um [[contract]] rigoroso: se um lado mudar o nome de um campo sem avisar o outro, a conversa parte."
+      ],
+      "terms": [
+        { "term": "http", "text": "O protocolo de pedidos e respostas da web. Saber distinguir `200`, `401`, `403`, `404` e `500` poupa horas de tentativas com a IA." },
+        { "term": "api", "text": "O balcão de rotas do [[server]] — como `/projetos` ou `/pagamentos` — onde o [[client]] ou outros programas pedem ações e recebem respostas estruturadas." },
+        { "term": "contract", "text": "O formato combinado entre quem pede e quem responde: campos obrigatórios, tipos e códigos de erro. Quase todos os bugs de integração nascem de quebrar o [[contract]]." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/rede.svg",
+          "title": "Separador Rede do browser e `curl`: ver o que viajou mesmo",
+          "text": "Quando uma página fica em branco, abre as ferramentas de programador do browser no separador Rede. Vês num segundo se o pedido saiu, se foi travado por regras de origem CORS, se deu tempo esgotado ou se o [[server]] devolveu `401` — sem sessão — em vez de `403` — sem permissão."
+        },
+        {
+          "icon": "icons/camadas.svg",
+          "title": "Pedidos normais, [[webhook|notificações automáticas]] e tempo real",
+          "text": "A maior parte da web usa pedidos simples de ida e volta. Para eventos externos — como um pagamento confirmado — o parceiro envia uma [[webhook]] ao teu [[server]]. Para jogos ao vivo ou chat, abre-se uma ligação contínua bidirecional com custos maiores de manter."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Inspetor interativo de protocolo HTTP (HTTP)",
+      "shortTitle": "Diagrama",
+      "intro": "Escolhe o método do pedido, se envias sessão válida, se tens permissão sobre o registo, se o caminho existe e se o [[server]] está saudável. Observa o código devolvido pelo [[http]] e o que dizer ao [[agent]] em cada caso.",
+      "caption": "Em produção usa sempre HTTPS — a versão cifrada do [[http]] com certificado válido — para ninguém na rede ler sessões, cookies ou palavras-passe em trânsito.",
+      "fallback": "Um inspetor de pedidos entre Cliente e Servidor com interruptores para sessão, permissão, caminho existente e estado do servidor, devolvendo os códigos 200, 401, 403, 404 ou 500 e a explicação correspondente."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Um utilizador já fez login na tua app, mas ao abrir `/projetos/42` o ecrã mostra erro e o separador Rede indica resposta `403`. O [[agent]] sugere «refazer o ecrã de login». Porque é que essa sugestão está errada?",
+      "answer": [
+        "Porque `401` significa falta de identidade — a pessoa não tem sessão válida —, enquanto **`403` significa falta de permissão**: o [[server]] já sabe quem é o utilizador, mas decidiu que ele não pode ver o projeto 42.",
+        "O problema não está no ecrã de login, mas sim nas regras de acesso do [[server]] ou no identificador do projeto pedido. É aí que deves mandar o [[agent]] investigar."
+      ]
+    }
+  }
+}

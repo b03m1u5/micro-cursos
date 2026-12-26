@@ -1,0 +1,41 @@
+{
+  "terms": [
+    { "id": "brief", "pt": "enunciado", "en": "Brief", "forms": { "enunciados": "Briefs" }, "lesson": 1, "definition": "O resumo do que vais desenhar: para quem, para quê, onde se usa e o que não pode falhar. Cabe em quatro linhas." },
+    { "id": "constraint", "pt": "restrição", "en": "Constraint", "forms": { "restrições": "Constraints" }, "lesson": 1, "definition": "Uma condição que o produto tem de cumprir e que se consegue verificar, como “no máximo 80 mm de fundo”." },
+    { "id": "variant", "pt": "variante", "en": "Variant", "forms": { "variantes": "Variants" }, "lesson": 1, "definition": "Uma resposta diferente ao mesmo [[brief]]. Muda o princípio, não só a cor ou o tamanho." },
+
+    { "id": "view", "pt": "vista", "en": "View", "forms": { "vistas": "Views" }, "lesson": 2, "definition": "O objeto desenhado a direito, de frente, de lado ou de cima, sem profundidade. As medidas não ficam deformadas." },
+    { "id": "perspective", "pt": "perspetiva", "en": "Perspective", "forms": { "perspetivas": "Perspectives" }, "lesson": 2, "definition": "O desenho com profundidade, como o olho vê. Mostra bem a ideia, mas não serve para medir." },
+    { "id": "dimension", "pt": "cota", "en": "Dimension", "forms": { "cotas": "Dimensions" }, "unit": "mm", "lesson": 2, "definition": "Uma medida escrita no desenho, com setas a mostrar de onde até onde vai." },
+
+    { "id": "agent", "pt": "agente", "en": "Agent", "forms": { "agentes": "Agents" }, "lesson": 3, "definition": "Uma IA que executa passos: corre programas, vê o resultado e corrige, até chegar ao objetivo que lhe deste." },
+    { "id": "parameter", "pt": "parâmetro", "en": "Parameter", "forms": { "parâmetros": "Parameters" }, "lesson": 3, "definition": "Uma medida com nome, que podes mudar sem refazer a peça. Exemplo: base = 80." },
+    { "id": "code-cad", "pt": "modelação por código", "en": "Code-CAD", "lesson": 3, "definition": "Descrever uma peça num texto que o computador executa, em vez de a desenhar com cliques. O build123d é uma ferramenta gratuita para isso." },
+    { "id": "mcp", "pt": "protocolo de contexto do modelo", "en": "MCP", "enLong": "Model Context Protocol", "lesson": 3, "definition": "A “ficha” comum que liga uma IA a um programa, como o Blender ou o Rhino, para ela poder mexer lá dentro." },
+    { "id": "fillet", "pt": "canto arredondado", "en": "Fillet", "forms": { "cantos arredondados": "Fillets" }, "unit": "mm", "lesson": 3, "definition": "Uma aresta viva trocada por uma curva, com um raio escolhido por ti." },
+    { "id": "center-of-gravity", "pt": "centro de gravidade", "en": "Center of Gravity", "lesson": 3, "definition": "O ponto onde podes imaginar todo o peso de um objeto. Se ficar fora da base, o objeto tomba." },
+
+    { "id": "solid", "pt": "sólido", "en": "Solid", "forms": { "sólidos": "Solids" }, "lesson": 4, "definition": "Um modelo feito de faces exatas: planos, cilindros, curvas. O programa sabe onde está cada furo e que diâmetro tem." },
+    { "id": "mesh", "pt": "malha", "en": "Mesh", "forms": { "malhas": "Meshes" }, "lesson": 4, "definition": "Um modelo feito só de triângulos. Uma curva passa a ser uma sequência de lados a direito." },
+    { "id": "step", "pt": "STEP", "en": "STEP", "lesson": 4, "definition": "O formato de ficheiro que leva um [[solid]] de um programa de CAD para outro. Não leva a receita nem os passos." },
+    { "id": "stl", "pt": "STL", "en": "STL", "lesson": 4, "definition": "Um formato de ficheiro com uma [[mesh]]. Usa-se para imprimir em 3D e não guarda as unidades." },
+    { "id": "direct-modeling", "pt": "modelação direta", "en": "Direct Modeling", "lesson": 4, "definition": "Ajustar a peça a puxar e a empurrar faces, sem voltar à receita. É assim que se trabalha no Shapr3D com um ficheiro importado." },
+
+    { "id": "verification", "pt": "verificação", "en": "Verification", "everyday": true, "lesson": 6, "definition": "Comparar, com números, o que recebeste com o que pediste, antes de gastar material." },
+    { "id": "bounding-box", "pt": "caixa envolvente", "en": "Bounding Box", "unit": "mm", "lesson": 6, "definition": "A caixa mais pequena onde a peça cabe. Dá três números: largura, fundo e altura." },
+    { "id": "section-view", "pt": "vista em corte", "en": "Section View", "forms": { "vistas em corte": "Section Views" }, "lesson": 6, "definition": "A peça mostrada como se a tivesses cortado com uma faca, para se ver por dentro." },
+    { "id": "feedback-loop", "pt": "ciclo de correção", "en": "Feedback Loop", "lesson": 6, "definition": "Fazer, medir, corrigir e repetir. É o que separa um [[agent]] de uma IA que só responde." },
+
+    { "id": "clearance", "pt": "folga", "en": "Clearance", "forms": { "folgas": "Clearances" }, "unit": "mm", "lesson": 7, "definition": "O espaço que deixas entre duas peças para uma entrar na outra. Neste curso é a diferença total: medida do furo menos medida do pino." },
+    { "id": "layer", "pt": "camada", "en": "Layer", "forms": { "camadas": "Layers" }, "unit": "mm", "lesson": 7, "definition": "Cada fatia de plástico que a impressora deposita. A peça parte mais facilmente entre duas fatias do que ao longo delas." },
+    { "id": "print-orientation", "pt": "orientação de impressão", "en": "Print Orientation", "lesson": 7, "definition": "Para que lado a peça assenta na mesa da impressora. Decide a direção das [[layer|camadas]]." },
+    { "id": "overhang", "pt": "saliência", "en": "Overhang", "forms": { "saliências": "Overhangs" }, "unit": "°", "lesson": 7, "definition": "Uma parte da peça que fica no ar, sem nada por baixo. A regra prática é não passar dos 45° a contar da vertical." },
+    { "id": "support-material", "pt": "material de suporte", "en": "Support Material", "lesson": 7, "definition": "Plástico impresso só para segurar uma [[overhang]]. Tira-se no fim e costuma deixar marcas." },
+
+    { "id": "cmf", "pt": "cor, material e acabamento", "en": "CMF", "enLong": "Colour, Material, Finish", "lesson": 8, "definition": "As três escolhas que mudam o que um produto transmite sem lhe mexer na forma." },
+    { "id": "render", "pt": "render", "en": "Render", "forms": { "renders": "Renders" }, "lesson": 8, "definition": "Uma imagem realista calculada a partir de um modelo, com luz, câmara e materiais." },
+    { "id": "roughness", "pt": "rugosidade", "en": "Roughness", "lesson": 8, "definition": "Quanto uma superfície espalha a luz. Baixa é polida e com brilho estreito; alta é mate." },
+
+    { "id": "product-family", "pt": "família de produtos", "en": "Product Family", "forms": { "famílias de produtos": "Product Families" }, "lesson": 9, "definition": "Vários produtos que partilham as mesmas regras: encaixes, raios, proporções e materiais." }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "number": 17,
+  "slug": "web-saas-produtos-ia",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Um produto [[saas]] é como um prédio de escritórios partilhado: centenas de empresas usam o mesmo edifício, a mesma receção e os mesmos elevadores, mas cada porta tem chave própria para ninguém ver os documentos do vizinho. No software, isso significa componentes claros na interface, formulários validados no servidor, contas com isolamento rigoroso, subscrições fiáveis e páginas rápidas que funcionam bem em computador e telemóvel.",
+        "Quando colocas IA lá dentro, acrescentas uma peça que não responde sempre igual. Por isso um engenheiro trata cada [[prompt]] do produto como código versionado no [[git]], mede mudanças com uma [[eval]] antes de publicar, usa respostas em fluxo contínuo para parecer rápido e calcula o custo real por utilizador para não perder dinheiro em cada cliente."
+      ],
+      "terms": [
+        { "term": "saas", "text": "Um produto web multi-utilizador com contas, subscrições, isolamento de dados e páginas pensadas para pesquisa SEO e ecrãs de todos os tamanhos." },
+        { "term": "prompt", "text": "As instruções enviadas pelo teu [[server]] a um modelo de IA. Alterar duas palavras pode estragar casos antigos: guarda-o no [[git]] e revê-o em [[diff]]." },
+        { "term": "eval", "text": "Uma bateria de exemplos reais que testa automaticamente se uma nova [[prompt]] ou um novo modelo melhorou a qualidade sem disparar o custo." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/nuvem.svg",
+          "title": "A matemática invisível de um [[saas]] com IA",
+          "text": "Se cobras 9 € por mês a um cliente e um utilizador entusiasta faz 400 pedidos pesados a um modelo caro, a tua margem desaparece. Usa modelos mais leves nas tarefas simples, aplica [[rate-limit]] por plano, evita enviar contexto desnecessário e vigia o custo por conta."
+        },
+        {
+          "icon": "icons/agente.svg",
+          "title": "Sem [[eval]], mudar uma [[prompt]] é jogar aos dados",
+          "text": "Quando afinas uma [[prompt]] porque um cliente se queixou de um caso, podes partir outros cinco que funcionavam bem. Guarda 20 exemplos reais numa [[eval]] e corre-a sempre que alterares a [[prompt]] ou trocares de modelo."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Simulador de software como serviço (SaaS) com IA",
+      "shortTitle": "Diagrama",
+      "intro": "Ajusta o preço da subscrição, o número médio de pedidos de IA por utilizador, o peso do modelo escolhido e liga ou desliga o [[rate-limit]] e a [[eval]]. Vê a margem mensal por cliente e o risco de regressão silenciosa.",
+      "caption": "Num produto [[saas]], compra a [[authentication]] e a faturação prontas e investe a tua diferenciação nos fluxos, nos dados e na qualidade da [[eval]].",
+      "fallback": "Um simulador económico e de qualidade para um [[saas]] com IA com cursores de preço, pedidos por mês e modelo, além de interruptores para [[rate-limit]] e [[eval]], calculando custo, margem e risco."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "O teu produto [[saas]] resume documentos com IA por 10 € mensais. Um cliente pede para melhorar o resumo de contratos jurídicos; alteras a [[prompt]] diretamente em produção sem correr nenhuma [[eval]] e trocas para um modelo quatro vezes mais caro. Que dois problemas arriscas criar?",
+      "answer": [
+        "Primeiro, sem uma [[eval]] com casos variados, podes ter melhorado os contratos jurídicos mas degradado os resumos de faturas e relatórios que os restantes clientes já usavam todos os dias.",
+        "Segundo, quadruplicar o custo por pedido sem ajustar o preço, o [[rate-limit]] ou usar o modelo caro só onde é necessário pode tornar cada cliente ativo num prejuízo mensal."
+      ]
+    }
+  }
+}

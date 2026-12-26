@@ -1,0 +1,73 @@
+{
+  "number": 10,
+  "slug": "sintese-2-base-de-um-produto",
+  "materials": "Sem material: papel ou editor de texto e browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "A Fase 2 deu-te o raio-X de como um produto real funciona por dentro: estrutura do projeto, rede, dados e [[architecture]]. Três conceitos unem tudo quando o projeto começa a ter utilizadores reais: ter uma única [[source-of-truth]], saber quando uma [[cache]] está a mostrar dados velhos e manter uma [[backup]] cujo restauro já testaste.",
+        "Pensa numa mercearia: o livro de inventário no escritório é a [[source-of-truth]]; o papel colado na porta com o número de caixas é uma [[cache]] — rápido de ler, mas pode mentir se alguém vendeu uma caixa e esqueceu de atualizar o papel —; e a cópia guardada num cofre fora da loja é a [[backup]]."
+      ],
+      "terms": [
+        { "term": "source-of-truth", "text": "O único sítio oficial de cada dado. Se o mesmo valor é editado em dois locais independentes, mais cedo ou mais tarde vão entrar em contradição." },
+        { "term": "cache", "text": "Uma cópia rápida para acelerar leituras. Quando um utilizador diz «já mudei mas continua igual», quase sempre há uma [[cache]] por limpar." },
+        { "term": "backup", "text": "Uma cópia periódica dos dados guardada fora do servidor principal. Uma [[backup]] que nunca restauraste num teste é apenas esperança." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/dados.svg",
+          "title": "Porque é que «já gravei mas o ecrã mostra o antigo»",
+          "text": "Muitas apps mantêm uma [[cache]] no browser ou no [[server]] para não bater na [[database]] a cada clique. Se uma alteração grava na [[source-of-truth]] mas não invalida a [[cache]], o ecrã mostra o passado até recarregares."
+        },
+        {
+          "icon": "icons/camadas.svg",
+          "title": "A regra dos cinco minutos antes de pedir código",
+          "text": "Antes de abrires uma nova funcionalidade com um [[agent]], responde em cinco linhas: onde está a [[source-of-truth]]? Que rotas da [[api]] mudam? Precisa de [[migration]] ou de [[queue]]? Cinco minutos aqui poupam cinco horas de remendos."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Mesa de desenho de um produto real",
+      "shortTitle": "Diagrama",
+      "intro": "Configura o desenho de uma app pequena — escolhe onde vive a [[source-of-truth]], se a [[cache]] é invalidada ao gravar, se tens [[backup]] com restauro testado e se as tarefas lentas usam [[queue]]. Vê imediatamente os pontos fortes e as fragilidades do sistema.",
+      "caption": "Um produto sólido não precisa de ser grande nem caro: precisa de decisões claras sobre onde manda cada dado e como se recupera de uma falha.",
+      "fallback": "Uma mesa de quatro interruptores de desenho — [[source-of-truth]] única, invalidação de [[cache]], [[queue]] para tarefas lentas e [[backup]] testada — que atualiza um indicador de robustez e aponta o risco de cada opção desligada."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "A tua app guarda a lista de tarefas no `localStorage` do browser e também numa [[database]] no [[server]], sem decidir qual manda quando diferem. Além disso, o alojamento promete cópias automáticas diárias, mas nunca experimentaste restaurar nenhuma. Que dois riscos reais estás a correr?",
+      "answer": [
+        "Sem uma [[source-of-truth]] definida, um utilizador que edite no computador e no telemóvel vai acabar com listas contraditórias e dados sobrescritos sem aviso.",
+        "E uma [[backup]] automática que nunca foi testada num restauro pode estar vazia, corrompida ou sem as chaves certas — só descobres no pior dia possível, quando precisares mesmo dela."
+      ]
+    }
+  },
+  "exercise": {
+    "title": "Desenha a planta técnica da tua próxima app ou jogo",
+    "shortTitle": "Exercício",
+    "minutes": 20,
+    "intro": "Sem escrever código nem abrir a IA, vais fazer o trabalho que um engenheiro faz antes de arrancar: desenhar o mapa de dados, contratos e decisões de um produto teu.",
+    "materials": [
+      "Uma folha de papel ou um ficheiro de texto vazio",
+      "Uma ideia real de produto web, app ou jogo que queiras construir"
+    ],
+    "safety": "Este exercício é apenas de desenho e planeamento — não altera nenhum projeto nem base de dados existente.",
+    "steps": [
+      { "title": "Define a fonte de verdade (Source of Truth)", "minutes": 5, "text": "Escreve as 3 ou 4 entidades principais do teu produto — por exemplo, utilizador, projeto, tarefa —, 4 campos de cada uma e onde ficam guardadas de forma oficial." },
+      { "title": "Lista três regras que nunca podem falhar", "minutes": 4, "text": "Escreve três invariantes de dados — por exemplo, um utilizador não pode apagar projetos de outro, ou o saldo nunca fica negativo." },
+      { "title": "Desenha dois contratos (Contracts) da interface de programação (API)", "minutes": 4, "text": "Para as duas ações principais, escreve o método [[http]], o caminho, o que entra em JSON e que códigos de sucesso e erro podem sair." },
+      { "title": "Decide construir vs comprar e filas", "minutes": 4, "text": "Marca o que vais comprar pronto — login, pagamentos, e-mail — e se alguma ação demora mais de 2 segundos e precisa de uma [[queue]]." },
+      { "title": "Escreve o plano de cópia de segurança (Backup)", "minutes": 3, "text": "Anota onde ficam guardadas as cópias da [[database]] e quando vais testar o primeiro restauro numa base de dados de teste." }
+    ],
+    "answer": [
+      "Se conseguiste responder aos cinco passos numa página, já tens mais clareza estrutural do que a maioria dos projetos construídos à pressa com IA.",
+      "Quando entregares esta folha a um [[agent]], ele deixa de inventar a [[architecture]] por omissão e passa a construir exatamente sobre as tuas regras."
+    ]
+  }
+}

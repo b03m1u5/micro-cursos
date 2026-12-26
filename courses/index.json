@@ -4,6 +4,16 @@
       "slug": "eletronica-sintetizadores",
       "title": "Eletrónica & Sintetizadores",
       "summary": "Eletrónica a partir do zero, sempre ligada ao áudio, aos pedais e aos sintetizadores."
+    },
+    {
+      "slug": "design-industrial-ia",
+      "title": "Design Industrial com Agentes (Agents) de IA",
+      "summary": "Desenhas à mão, a IA constrói o modelo 3D e tu afinas, do conceito à peça impressa."
+    },
+    {
+      "slug": "engenharia-software-ia",
+      "title": "Engenharia de Software com Agentes (Agents) de IA",
+      "summary": "Do zero a dirigir agentes de IA como engenheiro: Git, rede, dados, testes, segurança, publicação e os quatro tipos de produto."
     }
   ]
 }

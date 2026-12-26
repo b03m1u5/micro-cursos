@@ -1,0 +1,72 @@
+{
+  "number": 20,
+  "slug": "sintese-4-exame-vibe-coder",
+  "materials": "Sem material: só o browser e o teu caderno",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Chegaste ao topo do mapa. Um engenheiro que dirige [[agent|agentes]] de IA não é alguém que sabe todas as respostas de cor — é alguém que sabe reconhecer qualquer [[trade-off]], manter [[observability]] ativa para descobrir falhas antes dos utilizadores e desenhar operações críticas com [[idempotency]] para nada duplicar quando a rede tropeça.",
+        "No início do curso tinhas uma frase técnica sobre [[worktree|árvores de trabalho]], `.worktreeinclude`, [[diff|diferenças]] e [[pull-request|pedidos de integração]] que parecia outra língua. Agora tens vocabulário e critérios para descodificar qualquer conversa de engenharia e levar produtos web, apps e jogos do zero ao mundo real."
+      ],
+      "terms": [
+        { "term": "observability", "text": "Registos estruturados, alertas de erro e métricas em produção. Sem [[observability]], só descobres que a app partiu quando um cliente zangado te escreve." },
+        { "term": "idempotency", "text": "A garantia de que processar o mesmo pedido ou a mesma [[webhook]] duas vezes dá exatamente o mesmo resultado de o processar uma vez — vital em pagamentos e encomendas." },
+        { "term": "trade-off", "text": "A consciência de que toda a escolha técnica troca uma vantagem por um custo: velocidade vs rigor, comprar vs construir, web vs nativo." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/testes.svg",
+          "title": "As três prioridades que dão 80 por cento do retorno",
+          "text": "Se um dia só puderes manter três hábitos rígidos nos teus projetos, escolhe estes: trabalhar sempre com [[git]] e [[diff]] (Lições 3 e 4), exigir verificações automáticas na [[ci]] (Lição 11) e dirigir [[agent|agentes]] com [[spec]] curta e [[context]] limpo (Lição 14). E nunca descures dados nem segurança (Lições 8 e 13)."
+        },
+        {
+          "icon": "icons/escudo.svg",
+          "title": "Os dez erros caros que deixas para trás",
+          "text": "Nunca mais perdes versões boas sem [[commit]], nunca mais aceitas mudanças sem ler a [[diff]], nunca mais deixas um [[secret]] no cliente ou no [[git]], nunca mais validas só no browser, nunca mais pedes «corrige» sem [[stack-trace]] e nunca mais publicas sem [[backup]] testada nem [[observability]]."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Exame final: simulador das oito frases de engenharia",
+      "shortTitle": "Diagrama",
+      "intro": "Percorre as oito frases reais de um dia normal de engenharia — incluindo a tua frase original sobre [[worktree|árvores de trabalho]] — e verifica em cada uma que [[layer|camadas]] estão envolvidas e qual é a primeira ação certa a tomar.",
+      "caption": "Dominas o curso quando lês qualquer uma destas oito frases em voz alta, explicas o significado por palavras tuas e sabes exatamente o que pedir a seguir ao teu [[agent]].",
+      "fallback": "Um seletor interativo das oito frases reais de engenharia — erro de tipos na [[ci]], variável em falta em produção, erro 403 com [[rls]], conflito no [[lockfile]], [[rollback]] com [[stack-trace]], tarefa em fila, chave vazada no [[git]] e fluxo com [[worktree|árvores de trabalho]] e [[pull-request|pedidos de integração]] — mostrando camadas afetadas e primeira ação."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Recebes este aviso da equipa: «A [[webhook]] de pagamento chegou repetida por falha de rede e cobrou o cliente duas vezes; além disso, a [[migration]] correu na pré-visualização mas em produção falta uma [[env-var]].» Traduz as duas situações por palavras tuas e diz qual é a ação imediata para cada uma.",
+      "answer": [
+        "Na primeira situação faltou [[idempotency]] no tratamento da [[webhook]]: o [[server]] devia guardar o identificador único de cada evento já processado na [[database]] e ignorar entregas repetidas, devolvendo o cliente ao valor devido e juntando um [[test]] que simule o envio duplo.",
+        "Na segunda situação o código funcionou em testes porque tinha a configuração certa, mas o ambiente de produção ainda não tem a [[env-var]] definida no painel do alojamento. A ação imediata é adicionar a [[env-var]] em produção — ou fazer [[rollback]] se estiver a quebrar utilizadores — e confirmar pelos registos de [[observability]] que o erro desapareceu."
+      ]
+    }
+  },
+  "exercise": {
+    "title": "O exame prático completo das oito frases",
+    "shortTitle": "Exercício",
+    "minutes": 20,
+    "intro": "Sem consultar as respostas antes, vais passar no exame final do engenheiro que trabalha com IA: explicar as oito frases do simulador por palavras tuas e montar a lista de lançamento do teu próximo projeto.",
+    "materials": [
+      "O simulador das oito frases acima",
+      "Um caderno ou documento para escrever as tuas respostas"
+    ],
+    "safety": "Exercício de revisão e consolidação — sem alterações em projetos nem servidores.",
+    "steps": [
+      { "title": "Explica as frases 1 a 4 sem olhar", "minutes": 5, "text": "Escreve numa frase simples o significado e a primeira ação para: falha de [[typecheck]] na [[ci]], [[env-var]] em falta em produção, erro `403` por [[rls]] e [[conflict]] no [[lockfile]]." },
+      { "title": "Explica as frases 5 a 8 sem olhar", "minutes": 5, "text": "Faz o mesmo para: [[rollback]] com [[stack-trace]], tarefa lenta em [[queue]], [[secret]] no histórico do [[git]] e o teu fluxo original de [[worktree|árvores de trabalho]], `.worktreeinclude`, [[diff]] e [[pull-request]]." },
+      { "title": "Confirma no simulador e marca falhas", "minutes": 4, "text": "Compara cada uma das oito respostas com o diagrama acima e anota qual das lições anteriores vale a pena rever cinco minutos." },
+      { "title": "Monta a tua lista de pré-lançamento", "minutes": 6, "text": "Escreve uma lista curta de seis pontos para colares junto ao ecrã antes de qualquer [[deploy]]: [[backup]] testada, segredos fora do cliente, [[rate-limit]], [[observability]], [[rollback]] pronto e [[test]] verde na [[ci]]." }
+    ],
+    "answer": [
+      "Se explicaste as oito frases com segurança e sabes exatamente que pedido preciso farias ao [[agent]] em cada uma, já pensas sobre software do ponto de vista do engenheiro.",
+      "O passo seguinte é aplicar o ciclo diário de seis passos ao teu próximo produto web, app ou jogo — começando sempre por uma [[vertical-slice]] pequena e verificável."
+    ]
+  }
+}

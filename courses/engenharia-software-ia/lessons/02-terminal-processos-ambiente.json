@@ -1,0 +1,51 @@
+{
+  "number": 2,
+  "slug": "terminal-processos-ambiente",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Se a interface gráfica com ícones é o balcão de atendimento, o [[terminal]] é o intercomunicador direto com a casa das máquinas. Em vez de clicares em pastas, escreves um comando com argumentos e opções, e o sistema devolve dois canais de texto: a saída normal e a saída de erro, seguidos de um código numérico — 0 significa sucesso; qualquer outro número significa que algo falhou.",
+        "Quando um comando arranca uma app local, nasce um [[process]] na memória do computador, à escuta numa [[port]] numerada — como o endereço local na [[port]] 3000. E para esse programa saber chaves ou configurações sem as escrever no código, lê cada [[env-var]] do ambiente onde arrancou."
+      ],
+      "terms": [
+        { "term": "terminal", "text": "A linha de comandos onde tu e os [[agent|agentes]] correm scripts, instalam pacotes e testam o projeto. Saber lê-lo evita aprovar comandos perigosos." },
+        { "term": "process", "text": "Um programa vivo em execução. Enquanto não o fechares, continua a ocupar memória e a sua [[port]] — é por isso que às vezes vês o erro de porta ocupada." },
+        { "term": "env-var", "text": "Uma definição externa — guardada num ficheiro `.env` local ou no painel do servidor — que muda o comportamento do programa sem alterar o código." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/terminal.svg",
+          "title": "Ler o que o [[agent]] pede para correr",
+          "text": "Antes de aprovares um comando no [[terminal]], olha para três sinais: em que pasta estás, se usa caminhos relativos ou absolutos, e se tem comandos destrutivos como `rm -rf`, `sudo` ou `--force`. Um segundo de leitura evita apagar ficheiros fora do projeto."
+        },
+        {
+          "icon": "icons/pasta.svg",
+          "title": "Gestores de pacotes e o erro da [[port]] ocupada",
+          "text": "Ferramentas como `brew`, `npm` ou `pip` instalam programas no caminho de procura `PATH`. Se tentares arrancar o teu projeto e o [[terminal]] avisar que a [[port]] 3000 já está em uso, não há nada estragado no código: há outro [[process]] antigo que ficou aberto."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Painel do terminal e portas (Ports)",
+      "shortTitle": "Diagrama",
+      "intro": "Arranca serviços locais nas [[port|portas]] 3000 e 4173, experimenta desligar o ficheiro de [[env-var|variáveis de ambiente]] ou lançar dois [[process|processos]] na mesma [[port]]. Observa o código de saída e o motivo real de cada erro.",
+      "caption": "Um comando pode ligar a saída de outro com uma barra vertical — um encadeamento chamado pipe — para filtrar registos ou contar linhas sem abrir ficheiros intermédios.",
+      "fallback": "Um painel interativo com duas portas locais, 3000 e 4173, interruptores para processos ativos e ficheiro de [[env-var|variáveis de ambiente]], mostrando o código de saída 0 em sucesso ou 1 em conflito de porta e configuração em falta."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Clonaste um projeto novo para o teu computador, arrancaste o servidor local e o [[terminal]] parou logo com código de saída 1 e a mensagem: falta a [[env-var]] da chave de base de dados. Um minuto depois, ao tentar de novo numa segunda janela, aparece erro de [[port]] 3000 em uso. O que causou cada um dos dois erros?",
+      "answer": [
+        "O primeiro erro não é um bug no código: o ficheiro `.env` local não vem no repositório por segurança, pelo que tens de o criar com a [[env-var]] pedida antes de arrancar.",
+        "O segundo erro significa que já existe outro [[process]] a escutar na [[port]] 3000 noutra janela ou em segundo plano. A solução é parar esse [[process]] antigo ou arrancar o novo noutra [[port]], como a 3001."
+      ]
+    }
+  }
+}

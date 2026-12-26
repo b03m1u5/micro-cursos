@@ -1,0 +1,51 @@
+{
+  "number": 11,
+  "slug": "verificacao-tipos-testes-ci",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Confiar numa IA sem verificações automáticas é como mandar construir uma ponte e inaugurar sem medir cargas. Um engenheiro monta três portões automáticos antes de qualquer código entrar na `main`: o [[linter]] e a [[typecheck]] apanham erros estruturais antes de o programa correr; cada [[test]] prova que as regras e fluxos continuam certos; e a [[ci]] corre tudo isto automaticamente a cada [[pull-request]].",
+        "Mais importante ainda: um [[agent]] que consegue correr testes e ver o erro sozinho produz código várias vezes melhor do que um que trabalha às escuras. Em vez de seres tu o testador manual de todos os botões, dás à IA instrumentos objetivos de verdade."
+      ],
+      "terms": [
+        { "term": "typecheck", "text": "A verificação estática que confirma se os formatos de dados batem certo em todo o projeto — apanha quebras até em ficheiros em que não tocaste." },
+        { "term": "test", "text": "Código que verifica o teu código: unitário para uma regra isolada, de integração entre peças e de ponta a ponta num browser real como o Playwright." },
+        { "term": "ci", "text": "O robô que corre automaticamente todas as verificações a cada [[pull-request]], bloqueando a fusão se algo ficar vermelho." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/testes.svg",
+          "title": "Apanhar testes falsos escritos pela IA",
+          "text": "Quando pedes um [[test]] a um [[agent]], ele às vezes escreve um teste que passa sempre — por exemplo, testa uma cópia inventada em vez da função real. Pede sempre para ver o [[test]] falhar primeiro com o bug presente e só depois passar com a correção."
+        },
+        {
+          "icon": "icons/diff.svg",
+          "title": "Porque falha a [[ci]] num ficheiro em que não mexeste",
+          "text": "Imagina que mudaste o nome de um campo na função de utilizadores. O teu ficheiro funciona, mas a [[typecheck]] na [[ci]] descobre que a página de faturação ainda esperava o nome antigo. É exatamente para isso que estes portões existem."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Portão de integração contínua (CI) e verificadores",
+      "shortTitle": "Diagrama",
+      "intro": "Injeta quatro problemas reais — erro de sintaxe, campo renomeado noutro ficheiro, regra de desconto partida e teste vazio que não verifica nada — e liga ou desliga o [[linter]], a [[typecheck]] e cada [[test]] para ver o que passa para a `main`.",
+      "caption": "Escrever critérios de aceitação claros antes do código transforma-os diretamente nos testes que a [[ci]] vai proteger para sempre.",
+      "fallback": "Um portão de [[ci]] com quatro interruptores de bugs e três barreiras ligáveis: [[linter]], [[typecheck]] e [[test|testes automáticos]], mostrando se o erro é apanhado ou se escapa para a produção."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "A [[ci]] ficou vermelha no teu [[pull-request]] com um erro de [[typecheck]] num ficheiro de faturas onde tu nem o [[agent]] mexeram. O [[agent]] sugere desligar a regra de tipos nesse ficheiro para ficar verde depressa. O que deves responder?",
+      "answer": [
+        "Recusar. Desligar a [[typecheck]] é como tapar a luz de aviso do motor com fita-cola: o erro continua lá e vai rebentar nos utilizadores reais.",
+        "O erro nesse ficheiro mostra que uma mudança tua alterou um [[contract]] que as faturas usam. Deves pedir ao [[agent]] para atualizar o ficheiro de faturas de acordo com o novo formato e voltar a correr a [[ci]] até ficar verde sem atalhos."
+      ]
+    }
+  }
+}

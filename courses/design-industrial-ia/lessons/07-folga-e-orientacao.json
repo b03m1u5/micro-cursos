@@ -1,0 +1,49 @@
+{
+  "number": 7,
+  "slug": "folga-e-orientacao",
+  "materials": "Opcional: impressora 3D, para a peça de teste",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa numa gaveta e numa resma de papel. A gaveta só desliza porque é um pouco mais pequena do que o buraco: essa diferença é a [[clearance]]. A resma aguenta muito se a puxares ao longo das folhas, mas abre-se logo se as descolares. Uma peça impressa é uma resma: folhas de plástico coladas, uma [[layer]] de cada vez. A [[print-orientation]] decide para que lado ela se abre.",
+      "terms": [
+        { "term": "clearance", "text": "A diferença entre o furo e o pino que lá entra. Põe-se no desenho, não se resolve com lixa." },
+        { "term": "print-orientation", "text": "Para que lado a peça assenta na mesa. Muda a força, o acabamento e o plástico gasto." },
+        { "term": "overhang", "text": "Uma parte sem nada por baixo. A mais de 45° da vertical, o normal é precisar de [[support-material]]." }
+      ]
+    },
+    "applications": {
+      "title": "Em projetos reais",
+      "shortTitle": "Em projetos",
+      "items": [
+        {
+          "icon": "icons/encaixe.svg",
+          "title": "A peça de teste que te poupa dias",
+          "text": "Antes da peça a sério, imprime um pino de 10 mm e uma tira com cinco furos: 10,1, 10,2, 10,3, 10,4 e 10,5 mm. O que entrar como gostas é a [[clearance]] da tua impressora, com aquele plástico. É a mesma ideia da placa de teste do teu guia de móveis em CNC."
+        },
+        {
+          "icon": "icons/camadas.svg",
+          "title": "O suporte, deitado de lado",
+          "text": "O encosto leva o peso do telemóvel e o empurrão do teu dedo. Impresso de pé, cada [[layer]] atravessa-o e ele parte pela dobra. Deitado de lado, cada [[layer]] desenha o perfil inteiro, da aba ao encosto, e não há nenhuma [[overhang]]. No Bambu Studio, basta rodares a peça antes de a fatiares."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Rodar, fatiar, encaixar",
+      "shortTitle": "Diagrama",
+      "intro": "À esquerda, roda a peça e vê as fatias, as zonas no ar e o sítio onde ela parte. Depois deita-a de lado. À direita, muda a [[clearance]] entre o pino e o furo até deslizar.",
+      "caption": "Simplificação: o espaço à volta do pino está muito aumentado para se ver. Os limites são pontos de partida para impressoras de filamento: os teus vêm da peça de teste.",
+      "fallback": "uma peça em L e um pino num furo. De pé, a peça não tem nada no ar, mas o braço vertical parte entre fatias. Virada ao contrário, precisa de [[support-material]]. Deitada de lado, não tem nenhum dos dois problemas. O pino não entra com 0,1 mm, entra justo com 0,2 mm e desliza com 0,3 a 0,5 mm."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Imprimiste uma caixa com tampa. O pino da tampa tem 10 mm e o furo 10,1 mm: não entra. Forças, e o pino parte rente à tampa, com uma quebra plana e lisa. O pino foi impresso de pé. Quantos problemas tens, e o que mudas em cada um?",
+      "answer": [
+        "Dois, e com causas diferentes. O primeiro é a [[clearance]]: 10,1 − 10 = **0,1 mm** é pouco para uma impressora de filamento. Testa furos de 10,2, 10,3 e 10,4 mm e fica com o primeiro que entra como queres.",
+        "O segundo é a [[print-orientation]]. Uma quebra plana e lisa quer dizer que se descolou entre fatias: impresso de pé, o pino tem as [[layer|camadas]] atravessadas. Imprime-o deitado, como peça à parte, para elas correrem ao longo dele.",
+        "Repara na ordem. Engrossar o pino parece a solução óbvia, mas não entrava no furo e continuava a partir no mesmo sítio. Descobre primeiro a causa, muda uma coisa de cada vez e volta a testar."
+      ]
+    }
+  }
+}

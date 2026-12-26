@@ -1,0 +1,51 @@
+{
+  "title": "Engenharia de Software com Agentes (Agents) de IA",
+  "lang": "pt-PT",
+  "area": "Engenharia de software · IA",
+  "summary": "Do zero a dirigir agentes de IA como engenheiro: Git, rede, dados, testes, segurança, publicação e os quatro tipos de produto.",
+  "coverTerm": "worktree",
+  "coverImage": "icons/capa.svg",
+  "theme": "theme.json",
+  "intro": "Não precisas de decorar sintaxe para construir produtos web, apps e jogos com [[agent|agentes]] de IA: precisas de saber ler, decidir e verificar. Este curso começa do zero absoluto e leva-te em 20 lições de 12–15 minutos do mapa de um programa até [[worktree|árvores de trabalho]] em paralelo, bases de dados, segurança, publicação e o exame final das 8 frases reais de engenharia.",
+  "welcome": {
+    "title": "Antes de começares: como funciona cada lição",
+    "format": [
+      { "title": "Modelo mental", "text": "Uma analogia do dia a dia e 3 termos-chave." },
+      { "title": "No terreno", "text": "Duas ligações concretas a produtos web, apps, jogos e ao trabalho com IA." },
+      { "title": "Diagrama interativo", "text": "Mexes nos controlos e vês a causa e o efeito ao vivo." },
+      { "title": "Verificação prática", "text": "Um cenário realista de engenharia com a resposta escondida." }
+    ],
+    "note": "Cada termo técnico aparece em português com o inglês entre parêntesis, como [[diff]]. Carrega nele para abrir o glossário. As lições 5, 10, 15 e 20 são Sínteses com um mini-exercício prático de 20 minutos."
+  },
+  "phases": [
+    { "number": 1, "title": "O chão: máquina, Git e trabalho em paralelo" },
+    { "number": 2, "title": "Como um projeto funciona: estrutura, rede, dados e desenho" },
+    { "number": 3, "title": "Confiança, segurança e dirigir agentes" },
+    { "number": 4, "title": "Pôr no mundo e os quatro tipos de produto" }
+  ],
+  "lessons": [
+    { "number": 1, "slug": "mapa-do-software", "title": "Mapa do Software: Camadas (Layers), Cliente (Client) e Servidor (Server)", "phase": 1, "status": "published", "minutes": 12, "file": "lessons/01-mapa-do-software.json", "diagramId": "software-layers", "diagramModule": "diagrams/software-layers.js" },
+    { "number": 2, "slug": "terminal-processos-ambiente", "title": "Terminal, Processos (Processes) e Variáveis de Ambiente (Environment Variables)", "phase": 1, "status": "published", "minutes": 13, "file": "lessons/02-terminal-processos-ambiente.json", "diagramId": "terminal-ports", "diagramModule": "diagrams/terminal-ports.js" },
+    { "number": 3, "slug": "git-ramos-diferencas", "title": "Git, Ramos (Branches) e Diferenças (Diffs)", "phase": 1, "status": "published", "minutes": 14, "file": "lessons/03-git-ramos-diferencas.json", "diagramId": "git-diff-tree", "diagramModule": "diagrams/git-diff-tree.js" },
+    { "number": 4, "slug": "arvores-trabalho-setup-pr", "title": "Árvores de Trabalho (Worktrees), Configuração e Pedidos de Integração (Pull Requests)", "phase": 1, "status": "published", "minutes": 14, "file": "lessons/04-arvores-trabalho-setup-pr.json", "diagramId": "worktree-yard", "diagramModule": "diagrams/worktree-yard.js" },
+    { "number": 5, "slug": "sintese-1-primeiro-pr", "title": "Síntese 1: Do Zero ao Primeiro Pedido de Integração (Pull Request)", "phase": 1, "synthesis": 1, "status": "published", "minutes": 15, "file": "lessons/05-sintese-1-primeiro-pr.json", "diagramId": "phase1-flow", "diagramModule": "diagrams/phase1-flow.js" },
+
+    { "number": 6, "slug": "anatomia-de-um-projeto", "title": "Anatomia de um Projeto: Dependências (Dependencies) e Compilação (Build)", "phase": 2, "status": "published", "minutes": 13, "file": "lessons/06-anatomia-de-um-projeto.json", "diagramId": "project-xray", "diagramModule": "diagrams/project-xray.js" },
+    { "number": 7, "slug": "rede-http-contratos", "title": "Rede, Protocolo HTTP (HTTP) e Contratos (Contracts)", "phase": 2, "status": "published", "minutes": 13, "file": "lessons/07-rede-http-contratos.json", "diagramId": "http-inspector", "diagramModule": "diagrams/http-inspector.js" },
+    { "number": 8, "slug": "dados-estado-migracoes", "title": "Dados, Estado (State) e Migrações (Migrations)", "phase": 2, "status": "published", "minutes": 14, "file": "lessons/08-dados-estado-migracoes.json", "diagramId": "state-migration", "diagramModule": "diagrams/state-migration.js" },
+    { "number": 9, "slug": "arquitetura-e-decisoes", "title": "Arquitetura (Architecture), Acoplamento (Coupling) e Filas de Tarefas (Queues)", "phase": 2, "status": "published", "minutes": 13, "file": "lessons/09-arquitetura-e-decisoes.json", "diagramId": "arch-boundaries", "diagramModule": "diagrams/arch-boundaries.js" },
+    { "number": 10, "slug": "sintese-2-base-de-um-produto", "title": "Síntese 2: Desenhar a Base de um Produto Real", "phase": 2, "synthesis": 2, "status": "published", "minutes": 15, "file": "lessons/10-sintese-2-base-de-um-produto.json", "diagramId": "product-blueprint", "diagramModule": "diagrams/product-blueprint.js" },
+
+    { "number": 11, "slug": "verificacao-tipos-testes-ci", "title": "Verificação de Tipos (Typecheck), Testes Automáticos (Automated Tests) e Integração Contínua (CI)", "phase": 3, "status": "published", "minutes": 14, "file": "lessons/11-verificacao-tipos-testes-ci.json", "diagramId": "ci-gates", "diagramModule": "diagrams/ci-gates.js" },
+    { "number": 12, "slug": "depuracao-e-leitura-de-codigo", "title": "Depuração (Debugging), Rastreio de Erro (Stack Trace) e Causa Raiz (Root Cause)", "phase": 3, "status": "published", "minutes": 14, "file": "lessons/12-depuracao-e-leitura-de-codigo.json", "diagramId": "root-cause-hunt", "diagramModule": "diagrams/root-cause-hunt.js" },
+    { "number": 13, "slug": "seguranca-segredos-custos", "title": "Segurança, Segredos (Secrets), Autorização (Authorization) e Limites de Pedidos (Rate Limits)", "phase": 3, "status": "published", "minutes": 14, "file": "lessons/13-seguranca-segredos-custos.json", "diagramId": "security-audit", "diagramModule": "diagrams/security-audit.js" },
+    { "number": 14, "slug": "dirigir-agentes-spec-contexto", "title": "Dirigir Agentes (Agents): Especificação (Spec) e Contexto (Context)", "phase": 3, "status": "published", "minutes": 14, "file": "lessons/14-dirigir-agentes-spec-contexto.json", "diagramId": "context-meter", "diagramModule": "diagrams/context-meter.js" },
+    { "number": 15, "slug": "sintese-3-orquestrar-agentes", "title": "Síntese 3: Diagnosticar, Proteger e Orquestrar Agentes (Agents)", "phase": 3, "synthesis": 3, "status": "published", "minutes": 15, "file": "lessons/15-sintese-3-orquestrar-agentes.json", "diagramId": "layer-radar", "diagramModule": "diagrams/layer-radar.js" },
+
+    { "number": 16, "slug": "publicar-operar-reverter", "title": "Publicação (Deploy), Reversão (Rollback) e Interruptores de Funcionalidade (Feature Flags)", "phase": 4, "status": "published", "minutes": 14, "file": "lessons/16-publicar-operar-reverter.json", "diagramId": "deploy-rollback", "diagramModule": "diagrams/deploy-rollback.js" },
+    { "number": 17, "slug": "web-saas-produtos-ia", "title": "Software como Serviço (SaaS) e Produtos com Instruções (Prompts) e Avaliações Automáticas (Evals)", "phase": 4, "status": "published", "minutes": 14, "file": "lessons/17-web-saas-produtos-ia.json", "diagramId": "ai-saas-sim", "diagramModule": "diagrams/ai-saas-sim.js" },
+    { "number": 18, "slug": "apps-moveis-e-escritorio", "title": "Sincronização sem Rede (Offline Sync), Assinatura Digital (Code Signing) e Revisão da Loja (Store Review)", "phase": 4, "status": "published", "minutes": 13, "file": "lessons/18-apps-moveis-e-escritorio.json", "diagramId": "mobile-release", "diagramModule": "diagrams/mobile-release.js" },
+    { "number": 19, "slug": "jogos-ciclo-fisica-recursos", "title": "Jogos: Ciclo de Jogo (Game Loop), Tempo entre Fotogramas (Delta Time) e Caixas de Colisão (Hitboxes)", "phase": 4, "status": "published", "minutes": 14, "file": "lessons/19-jogos-ciclo-fisica-recursos.json", "diagramId": "game-loop-sim", "diagramModule": "diagrams/game-loop-sim.js" },
+    { "number": 20, "slug": "sintese-4-exame-vibe-coder", "title": "Síntese 4: O Exame Final do Engenheiro com Agentes (Agents)", "phase": 4, "synthesis": 4, "status": "published", "minutes": 15, "file": "lessons/20-sintese-4-exame-vibe-coder.json", "diagramId": "exam-eight-lines", "diagramModule": "diagrams/exam-eight-lines.js" }
+  ]
+}

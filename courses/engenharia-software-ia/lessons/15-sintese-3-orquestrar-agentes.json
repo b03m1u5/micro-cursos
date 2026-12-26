@@ -1,0 +1,73 @@
+{
+  "number": 15,
+  "slug": "sintese-3-orquestrar-agentes",
+  "materials": "Sem material: editor de texto e browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "A Fase 3 ensinou-te a passar de esperança a confiança. Três ideias resumem o ofício de um engenheiro que dirige IA: construir uma [[vertical-slice]] de cada vez — em vez de tentar fazer dez ecrãs a meio —, dar ao [[agent]] um [[feedback-loop]] curto com testes e browser reais, e fazê-lo trabalhar dentro de um [[sandbox]] seguro com permissões medidas.",
+        "É como provar um bolo à fatia: uma fatia fina mas completa — base, recheio e cobertura — diz-te logo se a receita funciona. Fazer dez quilos de massa antes de testar o forno só multiplica o prejuízo."
+      ],
+      "terms": [
+        { "term": "vertical-slice", "text": "A menor funcionalidade completa de ponta a ponta — botão, regra no servidor, dados e teste — que já entrega valor real e valida o desenho." },
+        { "term": "feedback-loop", "text": "O ciclo curto entre gerar código, correr verificações automáticas e corrigir. Sem ele, o [[agent]] trabalha de olhos vendados." },
+        { "term": "sandbox", "text": "O perímetro seguro onde o [[agent]] pode experimentar sem acesso a dados de produção, sem segredos reais e sem poder apagar o resto do computador." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/agente.svg",
+          "title": "O ciclo diário de seis passos",
+          "text": "1. Delimita numa [[spec]] curta. 2. Isola num [[branch]] ou [[worktree]]. 3. Orienta com critérios objetivos. 4. Implementa uma [[vertical-slice]] com testes. 5. Revê a [[diff]] e segurança. 6. Abre [[pull-request]] para a [[ci]] validar — ou deita fora sem pena."
+        },
+        {
+          "icon": "icons/escudo.svg",
+          "title": "Diagnosticar antes de mandar corrigir",
+          "text": "Quando algo falha durante o [[feedback-loop]], identifica primeiro a [[layer]] certa — browser, rede, servidor, dados ou segurança — e só depois passa o diagnóstico preciso ao [[agent]]."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Radar de falhas por camada (Layer)",
+      "shortTitle": "Diagrama",
+      "intro": "Escolhe um dos quatro sintomas reais de produto — «não grava», «erro 403», «funciona em local mas falha online» ou «fatura disparou de noite» — e percorre o diagnóstico até à [[layer]] certa e à ação exata a pedir ao [[agent]].",
+      "caption": "Quanto mais rápido fores a ligar um sintoma à sua [[layer]] e [[root-cause]], menos rondas perdes com a IA.",
+      "fallback": "Um radar com quatro sintomas selecionáveis ligados a cinco camadas — cliente, rede, servidor, base de dados e segurança — destacando onde nasce o erro e a primeira ação de engenharia a tomar."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Queres construir uma app de gestão de despesas pessoais com login, importação de extratos bancários, gráficos e alertas por e-mail. Como deves partir este trabalho para um [[agent]] em vez de pedir tudo numa só conversa?",
+      "answer": [
+        "Começa por uma única [[vertical-slice]] mínima: criar e listar despesas numa conta de teste, com modelo de dados fechado, validação no [[server]], [[test]] automático e revisão da [[diff]].",
+        "Só depois de essa primeira fatia estar verde na [[ci]] e integrada na `main` abres uma nova sessão limpa e uma nova [[worktree]] para a fatia seguinte — login, depois importação, depois gráficos — mantendo sempre o [[feedback-loop]] curto."
+      ]
+    }
+  },
+  "exercise": {
+    "title": "Escreve uma especificação (Spec) à prova de derrapagens",
+    "shortTitle": "Exercício",
+    "minutes": 20,
+    "intro": "Vais transformar uma ideia tua numa [[spec]] de uma página pronta a entregar a um [[agent]], com [[vertical-slice|fatias verticais]], casos-limite, critérios de verificação e auditoria básica de segurança.",
+    "materials": [
+      "Um editor de texto",
+      "Uma funcionalidade real que queiras construir com IA esta semana"
+    ],
+    "safety": "Este exercício produz apenas um documento de especificação — não executa código nem altera projetos existentes.",
+    "steps": [
+      { "title": "Define o objetivo e a primeira fatia vertical (Vertical Slice)", "minutes": 4, "text": "Escreve em duas frases o que o utilizador consegue fazer no fim desta primeira fatia e nada mais." },
+      { "title": "Lista o que fica fora do âmbito", "minutes": 3, "text": "Escreve três coisas tentadoras que o [[agent]] está proibido de construir nesta tarefa." },
+      { "title": "Aponta cinco casos-limite", "minutes": 5, "text": "Inclui lista vazia, falha de rede, clique duplo, texto demasiado comprido e ecrã estreito de telemóvel." },
+      { "title": "Fecha os critérios de verificação", "minutes": 4, "text": "Escreve três provas objetivas — por exemplo, um [[test]] unitário, um teste no browser e zero avisos na [[typecheck]] — que definem quando está concluído." },
+      { "title": "Junta a verificação de segurança", "minutes": 4, "text": "Anota quem pode chamar esta funcionalidade, onde vivem os [[secret|segredos]] e se precisa de [[rate-limit]] ou [[authorization]]." }
+    ],
+    "answer": [
+      "Uma boa [[spec]] cabe numa página legível e responde sem ambiguidade a «o que fazer», «o que não fazer» e «como provar que está certo».",
+      "Ao entregares esta folha numa sessão limpa, reduzes drasticamente o retrabalho e ganhas uma lista objetiva para rever a [[diff]] no final."
+    ]
+  }
+}

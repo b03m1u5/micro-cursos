@@ -1,0 +1,51 @@
+{
+  "number": 16,
+  "slug": "publicar-operar-reverter",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "«Funciona no meu computador» é como ensaiar uma peça de teatro na sala de estar: ainda falta abrir o teatro ao público. Uma [[deploy]] profissional passa por três palcos — local, pré-visualização por cada [[pull-request]] e produção —, com as [[env-var|variáveis de ambiente]] certas em cada um, domínio configurado no [[dns]] e ligação cifrada por HTTPS.",
+        "E porque todas as equipas publicam erros de vez em quando, um engenheiro prepara sempre dois travões de emergência antes de lançar: o [[rollback]] para voltar à versão anterior em segundos e o [[feature-flag]] para desligar uma novidade problemática sem esperar por nova [[build]]."
+      ],
+      "terms": [
+        { "term": "deploy", "text": "O envio automático da versão aprovada na `main` para o alojamento escolhido — estático, funções sem servidor, VPS ou contentores Docker." },
+        { "term": "rollback", "text": "A manobra imediata que repõe o lançamento anterior enquanto investigas o erro em calma, reduzindo o impacto de horas para segundos." },
+        { "term": "feature-flag", "text": "Um interruptor remoto que ativa ou esconde uma funcionalidade para todos ou só para ti, separando o ato de publicar código do ato de o mostrar ao público." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/nuvem.svg",
+          "title": "Escolher o alojamento certo sem complicar",
+          "text": "Sites e guias vivem melhor em alojamento estático; apps leves escalam bem em funções sem servidor; processos contínuos ou jogos em rede pedem um servidor dedicado ou contentor Docker. Em todos eles, prepara estados de carregamento, erro e vazio, acessibilidade básica e verifica as licenças das bibliotecas usadas."
+        },
+        {
+          "icon": "icons/rede.svg",
+          "title": "Pagamentos, [[webhook|notificações automáticas]] e e-mail transacional",
+          "text": "Quando um cliente paga, o processador envia uma [[webhook]] ao teu [[server]] — às vezes duas vezes se a rede falhar. O teu código tem de ignorar entregas repetidas e usar serviços dedicados para e-mails de recibo ou recuperação de conta, enquanto o registo de erros e a analítica vigiam a saúde em produção."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Linha de publicação (Deploy), alertas e reversão (Rollback)",
+      "shortTitle": "Diagrama",
+      "intro": "Lança uma versão nova com um erro escondido em produção e experimenta ligar ou desligar a pré-visualização de PR, o registo de erros, o [[feature-flag]] e o [[rollback]]. Compara quanto tempo os utilizadores ficam afetados.",
+      "caption": "Antes de publicares uma mudança com [[migration]] na [[database]], garante que o código antigo continua a funcionar durante a transição para o [[rollback]] não partir.",
+      "fallback": "Uma linha de lançamento do código à produção com interruptores para pré-visualização, registo de erros, [[feature-flag]] e [[rollback]], mostrando o tempo de recuperação e o número de utilizadores afetados."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Fizeste [[deploy]] da versão 1.8 e, dois minutos depois, o registo de erros dispara com falhas `500` na página de pagamento. Um colega sugere começar já a corrigir o código em produção com um [[agent]]. O que deve fazer primeiro um engenheiro?",
+      "answer": [
+        "Fazer [[rollback]] imediato para a versão 1.7 — ou desligar o [[feature-flag]] da novidade — para estancar o problema para os utilizadores em segundos.",
+        "Só depois, sem pressão nem clientes parados, abres um registo com o [[stack-trace]], reproduzes o bug localmente, escreves um [[test]] e publicas a correção com a [[ci]] verde."
+      ]
+    }
+  }
+}

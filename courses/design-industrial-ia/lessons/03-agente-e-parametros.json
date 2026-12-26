@@ -1,0 +1,52 @@
+{
+  "number": 3,
+  "slug": "agente-e-parametros",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Pensa num bolo. Podem dar-te uma fatia ou podem dar-te a receita. Com a fatia, tens aquele bolo e mais nenhum. Com a receita, mudas o açúcar e sai outro.",
+        "Quando um [[agent]] te faz uma peça com [[code-cad]], dá-te a receita: uma lista curta de passos, com as medidas no topo. Cada medida é um [[parameter]]. Mudas um número, ele corre a receita outra vez e a peça refaz-se inteira. Não precisas de saber programar. Precisas de saber que números pedir."
+      ],
+      "terms": [
+        { "term": "agent", "text": "Não se limita a responder: corre programas, olha para o resultado e corrige. Tu dás o objetivo e aprovas." },
+        { "term": "code-cad", "text": "A peça escrita em texto. O build123d é gratuito e grava ficheiros [[step]], que o Shapr3D abre." },
+        { "term": "parameter", "text": "Uma medida com nome, como “base = 80”. Dá nome às que vais querer mudar." }
+      ]
+    },
+    "applications": {
+      "title": "Em projetos reais",
+      "shortTitle": "Em projetos",
+      "items": [
+        {
+          "icon": "icons/receita.svg",
+          "title": "O que pedir ao [[agent]] no teu Mac",
+          "text": "No T3 Code, o Claude pode escrever a receita, corrê-la e mostrar-te imagens da peça. Pede sempre três coisas: as medidas com nome no topo, um ficheiro [[step]] e quatro imagens de lados diferentes. Guarda também o ficheiro da receita: a próxima peça parecida começa nele."
+        },
+        {
+          "icon": "icons/ligacao.svg",
+          "title": "A outra via: mexer no programa aberto",
+          "text": "Com o [[mcp]], o [[agent]] trabalha dentro do Blender ou do Rhino que tens aberto. Foi assim que nasceram os modelos do TRACE. Serve bem para experimentar formas e preparar cenas. Para uma peça com medidas certas, a receita é mais fácil de conferir, porque lês os números."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "A receita do suporte",
+      "shortTitle": "Diagrama",
+      "intro": "Muda um [[parameter]] de cada vez e vê o suporte refazer-se. A linha tracejada desce do [[center-of-gravity]] do telemóvel: se passar para lá da base, ele cai. Depois provoca uma avaria: sobe o raio do [[fillet]] até a receita partir.",
+      "caption": "Simplificação: conta só o peso de um telemóvel de 150 × 8 mm e ignora o do suporte. A regra do raio foi testada com a receita em build123d: com 5 mm de espessura, 2,4 mm funciona e 2,5 mm falha.",
+      "fallback": "um suporte de telemóvel desenhado de lado, com quatro medidas que podes mudar: base, ângulo do encosto, espessura e raio. Com 80 mm de base e 70°, fica de pé. Com 35 mm de base, o [[center-of-gravity]] passa para lá da base e ele cai. Se o raio chegar a metade da espessura, a peça não se consegue construir."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Pediste um suporte com 5 mm de espessura e um raio de 2 mm nas arestas da ponta. Funcionou. Para poupar plástico, pedes ao [[agent]] que mude só a espessura, para 3 mm. A receita falha com um erro sobre o raio, em que não mexeste. Porquê? E que valor pedes agora?",
+      "answer": [
+        "A ponta tem uma aresta de cada lado e as duas curvas gastam material. Com 2 mm de raio, precisam de 2 + 2 = **4 mm**. A parede só tem 3 mm.",
+        "O raio tem de ficar abaixo de metade da espessura: 3 / 2 = 1,5. Pede **1,4 mm** ou menos. Com 5 mm, o limite era 2,5 e os 2 mm cabiam.",
+        "Melhor ainda: pede que o raio dependa da espessura, por exemplo 30%. Com 5 mm dá 1,5 mm e com 3 mm dá 0,9 mm. A receita passa a guardar a tua intenção, e não só um número."
+      ]
+    }
+  }
+}

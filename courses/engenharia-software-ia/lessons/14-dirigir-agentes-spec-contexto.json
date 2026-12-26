@@ -1,0 +1,51 @@
+{
+  "number": 14,
+  "slug": "dirigir-agentes-spec-contexto",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Trabalhar com um [[agent]] de IA é como dirigir um mestre de obras muito rápido mas com memória limitada à mesa que tem à frente. Se deixares plantas antigas, rascunhos riscados e três conversas diferentes espalhadas em cima da mesa, ele começa a misturar medidas e a andar em círculos. A essa mesa cheia chama-se [[context]] degradado.",
+        "Um engenheiro começa por entregar uma [[spec]] limpa de meia página — objetivo, casos-limite, critérios de verificação e o que **não** mexer —, revê o plano antes de deixar escrever código, mantém as regras fixas do projeto num ficheiro de guia como `CLAUDE.md`, abre uma sessão nova para cada tarefa e, em mudanças grandes, pede revisão a um segundo [[agent]] sem o [[context]] enviesado do primeiro."
+      ],
+      "terms": [
+        { "term": "agent", "text": "Um colaborador autónomo com acesso a ficheiros, [[terminal]] e ligações via [[mcp]]. Funciona melhor com objetivos pequenos, planos revistos e testes objetivos." },
+        { "term": "spec", "text": "O contrato escrito antes do código: que problema resolve, casos-limite — estado vazio, sem rede, duplo clique —, como verificar e o que fica explicitamente fora do âmbito." },
+        { "term": "context", "text": "A memória ativa da conversa atual. Sessões longas acumulam contradições: quando o [[agent]] começa a repetir erros, parar e abrir sessão limpa poupa horas." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/agente.svg",
+          "title": "Quando estender o [[agent]] com skills, hooks e [[mcp]]",
+          "text": "As regras permanentes vivem num ficheiro de guia como `CLAUDE.md`. Tarefas repetitivas ganham uma skill; verificações obrigatórias ganham hooks automáticos; e o [[mcp]] liga o [[agent]] ao browser ou a ferramentas externas. Escolhe também o modelo e o esforço certos para cada tarefa em vez de gastar o máximo em tudo."
+        },
+        {
+          "icon": "icons/git.svg",
+          "title": "Segundo revisor limpo e saber quando parar",
+          "text": "Um [[agent]] que escreveu 300 linhas tende a defender o próprio código. Abrir um segundo [[agent]] só com a [[diff]] e a [[spec]] apanha erros que o primeiro ignorou. E se um [[agent]] falhou três vezes na mesma correção, não insistas: fecha a sessão, afina a [[spec]] e recomeça limpo."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Medidor de contexto (Context) e taxa de acerto do agente (Agent)",
+      "shortTitle": "Diagrama",
+      "intro": "Ajusta o tamanho da tarefa, o número de mensagens acumuladas na mesma sessão e liga ou desliga a [[spec]], o plano prévio e o segundo [[agent]] revisor. Observa como o ruído no [[context]] afeta a qualidade e o retrabalho.",
+      "caption": "Três frases claras sobre o que fica fora do âmbito evitam mais código indesejado do que três parágrafos de elogios ou pedidos vagos.",
+      "fallback": "Um medidor de saúde do contexto com dois cursores — tamanho da tarefa e duração da sessão — e três interruptores para especificação, plano prévio e segundo revisor, mostrando a taxa estimada de acerto e o risco de andar em círculos."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Estás há 45 minutos na mesma conversa longa com um [[agent]] a tentar construir todo o sistema de contas, pagamentos e notificações de uma só vez. Cada vez que ele corrige um erro, parte outra coisa que já funcionava. Qual é o melhor passo seguinte?",
+      "answer": [
+        "Parar imediatamente de insistir nessa conversa: o [[context]] está poluído por tentativas contraditórias e a tarefa é grande de mais para um único bloco.",
+        "Guarda o que aprendeste numa [[spec]] curta dividida em tarefas pequenas e independentes, reverte o ramo se estiver confuso, abre uma sessão limpa e começa apenas pela primeira tarefa com [[test|testes automáticos]] a fechar o ciclo."
+      ]
+    }
+  }
+}

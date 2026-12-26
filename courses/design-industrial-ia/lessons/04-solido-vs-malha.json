@@ -1,0 +1,49 @@
+{
+  "number": 4,
+  "slug": "solido-vs-malha",
+  "materials": "Opcional: Shapr3D, para o teste de dois minutos",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa numa música. Com a pauta, mudas uma nota. Com a gravação ouves tudo, mas já não consegues mexer numa nota sozinha. Um [[solid]] é a pauta: o ficheiro sabe que ali há um furo redondo, com um certo diâmetro. Uma [[mesh]] é a gravação: centenas de triângulos que parecem um furo. Para imprimir servem as duas. Para ajustares à mão, queres a pauta.",
+      "terms": [
+        { "term": "solid", "text": "Faces exatas. Escolhes um furo, escreves outro diâmetro e está feito. Viaja num ficheiro [[step]]." },
+        { "term": "mesh", "text": "Só triângulos. Viaja num ficheiro [[stl]], e o Shapr3D importa-o apenas como referência." },
+        { "term": "direct-modeling", "text": "Puxar e empurrar faces com o dedo ou com o lápis. Um [[step]] chega sem história, mas aceita estes gestos." }
+      ]
+    },
+    "applications": {
+      "title": "Em projetos reais",
+      "shortTitle": "Em projetos",
+      "items": [
+        {
+          "icon": "icons/cubo.svg",
+          "title": "O teste de dois minutos no teu iPad",
+          "text": "Faz isto antes da próxima lição. Pede ao [[agent]] um cubo de 20 mm com um furo, em [[step]], e abre-o no Shapr3D do iPad. Consegues puxar uma face? Então o circuito funciona. Se não abrir, experimenta no Shapr3D do Mac e vê o que o teu plano inclui, porque isso muda com o tempo."
+        },
+        {
+          "icon": "icons/triangulos.svg",
+          "title": "IA que faz 3D a partir de uma imagem",
+          "text": "Há ferramentas que transformam uma imagem num modelo 3D. O que entregam costuma ser uma [[mesh]]. É bom para bonecos, formas orgânicas e imagens. Para uma peça que encaixa noutra, vais acabar a redesenhá-la por cima."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "O mesmo furo, dois ficheiros",
+      "shortTitle": "Diagrama",
+      "intro": "Move o furo no [[solid]] e vê a medida acompanhar. Depois passa para a [[mesh]] e tenta o mesmo. Sobe o número de lados: o furo fica mais redondo, mas continua a não ser um furo.",
+      "caption": "Placa de 80 × 50 × 6 mm com um furo de 20 mm de diâmetro. O erro é a maior distância entre um lado a direito e a curva verdadeira.",
+      "fallback": "uma placa com um furo. No [[step]], o furo tem posição e diâmetro, e move-se. No [[stl]], há só triângulos: 80 com um furo de 16 lados, 272 com 64 lados. Mais lados dão um furo mais redondo e um ficheiro maior, mas nunca um furo que se possa escolher."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Um amigo manda-te o [[stl]] de um gancho. Queres passar o furo de 5 para 6 mm, mas no Shapr3D não o consegues escolher. Pedes uma versão nova, já com 6 mm, e chega outro [[stl]], com o furo feito com 12 lados. O parafuso de 6 mm prende. Explica os dois problemas e diz o que devias ter pedido.",
+      "answer": [
+        "Primeiro problema: numa [[mesh]] não há furo para escolher, só triângulos. O Shapr3D importa-a como referência, não como peça para editar.",
+        "Segundo: 12 lados a direito cortam a curva. A meio de cada lado, a parede entra 3 × (1 − cos 15°) = **0,1 mm** para dentro do círculo. De um lado ao outro são 0,2 mm, e o furo de 6 mm fica com 5,8 mm.",
+        "Devias pedir o [[step]]. Mudas o diâmetro num gesto e só no fim exportas para imprimir, com boa qualidade. Se só existir a [[mesh]], põe-na por baixo como guia e redesenha a peça. E atenção: um furo de 6 mm para um parafuso de 6 mm já é apertado. A Lição 7 trata disso."
+      ]
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "terms": [
+    { "id": "layer", "pt": "camada", "en": "Layer", "forms": { "camadas": "Layers" }, "everyday": true, "lesson": 1, "definition": "Um nível separado do software com um papel claro: interface, regras, dados ou rede. Cada erro mora numa camada." },
+    { "id": "client", "pt": "cliente", "en": "Client", "forms": { "clientes": "Clients" }, "everyday": true, "lesson": 1, "definition": "A parte do programa que corre no dispositivo de quem usa: o browser, a app no telemóvel ou o jogo no computador." },
+    { "id": "server", "pt": "servidor", "en": "Server", "forms": { "servidores": "Servers" }, "everyday": true, "lesson": 1, "definition": "O computador sob o teu controlo que recebe pedidos, aplica regras críticas, guarda segredos e fala com a base de dados." },
+
+    { "id": "terminal", "pt": "terminal", "en": "Terminal", "everyday": true, "lesson": 2, "definition": "A janela de texto onde escreves comandos diretos ao sistema operativo. É onde os agentes de IA correm quase tudo." },
+    { "id": "process", "pt": "processo", "en": "Process", "forms": { "processos": "Processes" }, "everyday": true, "lesson": 2, "definition": "Um programa em execução na memória do computador. Pode estar à escuta numa porta e pode ser parado ou reiniciado." },
+    { "id": "port", "pt": "porta", "en": "Port", "forms": { "portas": "Ports" }, "everyday": true, "lesson": 2, "definition": "Um número de entrada no computador, como 3000 ou 4173, onde um serviço local recebe ligações." },
+    { "id": "env-var", "pt": "variável de ambiente", "en": "Environment Variable", "forms": { "variáveis de ambiente": "Environment Variables" }, "lesson": 2, "definition": "Um valor de configuração lido de fora do código, como a chave de uma [[api]] ou o endereço da base de dados." },
+
+    { "id": "git", "pt": "Git", "en": "Git", "lesson": 3, "definition": "O sistema de controlo de versões que guarda fotografias do projeto ao longo do tempo e permite voltar atrás." },
+    { "id": "commit", "pt": "registo de versão", "en": "Commit", "forms": { "registos de versão": "Commits" }, "lesson": 3, "definition": "Uma fotografia guardada do projeto com uma mensagem que explica o que mudou e porquê." },
+    { "id": "branch", "pt": "ramo", "en": "Branch", "forms": { "ramos": "Branches" }, "everyday": true, "lesson": 3, "definition": "Uma linha de trabalho paralela que te deixa experimentar ou corrigir algo sem estragar a versão principal." },
+    { "id": "diff", "pt": "diferença", "en": "Diff", "forms": { "diferenças": "Diffs" }, "everyday": true, "lesson": 3, "definition": "A vista linha a linha do que foi apagado a vermelho e acrescentado a verde entre duas versões do código." },
+
+    { "id": "worktree", "pt": "árvore de trabalho", "en": "Worktree", "forms": { "árvores de trabalho": "Worktrees" }, "lesson": 4, "definition": "Uma pasta adicional ligada ao mesmo repositório Git, com outro ramo aberto ao mesmo tempo para trabalhar em paralelo." },
+    { "id": "setup-script", "pt": "script de configuração", "en": "Setup Script", "forms": { "scripts de configuração": "Setup Scripts" }, "lesson": 4, "definition": "Um pequeno programa automático que prepara uma pasta nova: copia ficheiros ignorados pelo Git e instala dependências." },
+    { "id": "pull-request", "pt": "pedido de integração", "en": "Pull Request", "forms": { "pedidos de integração": "Pull Requests" }, "lesson": 4, "definition": "A proposta formal de juntar um ramo à versão principal, com revisão da [[diff]] e verificações automáticas." },
+
+    { "id": "repository", "pt": "repositório", "en": "Repository", "forms": { "repositórios": "Repositories" }, "everyday": true, "lesson": 5, "definition": "A pasta do projeto acompanhada de todo o histórico gerido pelo Git, quer no teu computador quer num serviço remoto." },
+    { "id": "conflict", "pt": "conflito de fusão", "en": "Merge Conflict", "forms": { "conflitos de fusão": "Merge Conflicts" }, "lesson": 5, "definition": "Acontece quando dois ramos alteraram as mesmas linhas e o Git pede que decidas qual versão fica." },
+    { "id": "reversibility", "pt": "reversibilidade", "en": "Reversibility", "everyday": true, "lesson": 5, "definition": "A capacidade de desfazer uma mudança depressa e sem dano, graças a [[commit|registos de versão]] pequenos, ramos e [[backup|cópias de segurança]]." },
+
+    { "id": "dependency", "pt": "dependência", "en": "Dependency", "forms": { "dependências": "Dependencies" }, "everyday": true, "lesson": 6, "definition": "Uma biblioteca de código feita por terceiros que o teu projeto instala para não reinventar tudo do zero." },
+    { "id": "lockfile", "pt": "ficheiro de bloqueio", "en": "Lockfile", "forms": { "ficheiros de bloqueio": "Lockfiles" }, "lesson": 6, "definition": "O registo exato da versão de cada dependência instalada, garantindo que o projeto corre igual em qualquer máquina." },
+    { "id": "build", "pt": "compilação", "en": "Build", "forms": { "compilações": "Builds" }, "everyday": true, "lesson": 6, "definition": "O passo automático que transforma o código-fonte editável nos ficheiros otimizados prontos a correr em produção." },
+
+    { "id": "http", "pt": "protocolo HTTP", "en": "HTTP", "enLong": "Hypertext Transfer Protocol", "lesson": 7, "definition": "A língua comum em que clientes e servidores trocam pedidos e respostas na web, com métodos e códigos numéricos." },
+    { "id": "api", "pt": "interface de programação", "en": "API", "enLong": "Application Programming Interface", "forms": { "interfaces de programação": "APIs" }, "lesson": 7, "definition": "O conjunto de endereços e regras que permite a um programa pedir ações ou dados a outro." },
+    { "id": "contract", "pt": "contrato", "en": "Contract", "forms": { "contratos": "Contracts" }, "everyday": true, "lesson": 7, "definition": "O acordo exato sobre que dados entram e que dados saem entre duas partes do sistema." },
+    { "id": "dns", "pt": "sistema de nomes de domínio", "en": "DNS", "enLong": "Domain Name System", "lesson": 7, "definition": "A lista telefónica da internet que traduz um nome legível para o endereço numérico do servidor." },
+
+    { "id": "state", "pt": "estado", "en": "State", "forms": { "estados": "States" }, "everyday": true, "lesson": 8, "definition": "O conjunto de valores atuais de um programa: quem tem sessão iniciada, que itens estão na lista ou quantas vidas restam." },
+    { "id": "database", "pt": "base de dados", "en": "Database", "forms": { "bases de dados": "Databases" }, "everyday": true, "lesson": 8, "definition": "O sistema pensado para guardar, pesquisar e atualizar dados de forma duradoura e segura entre utilizações." },
+    { "id": "migration", "pt": "migração", "en": "Migration", "forms": { "migrações": "Migrations" }, "everyday": true, "lesson": 8, "definition": "Um ficheiro versionado que altera a estrutura da base de dados passo a passo sem destruir os dados já guardados." },
+    { "id": "race-condition", "pt": "condição de corrida", "en": "Race Condition", "forms": { "condições de corrida": "Race Conditions" }, "lesson": 8, "definition": "Um erro que aparece quando duas operações acontecem quase ao mesmo tempo e o resultado depende de qual acaba primeiro." },
+
+    { "id": "architecture", "pt": "arquitetura", "en": "Architecture", "everyday": true, "lesson": 9, "definition": "A forma como divides um sistema em peças, decides onde vive cada regra e escolhes o que constróis ou compras." },
+    { "id": "coupling", "pt": "acoplamento", "en": "Coupling", "everyday": true, "lesson": 9, "definition": "O grau de dependência entre duas peças de código. Quanto mais alto, mais uma mudança pequena parte o resto." },
+    { "id": "queue", "pt": "fila de tarefas", "en": "Queue", "forms": { "filas de tarefas": "Queues" }, "lesson": 9, "definition": "Uma lista de trabalho para executar em segundo plano sem obrigar o utilizador a ficar à espera na página." },
+
+    { "id": "source-of-truth", "pt": "fonte de verdade", "en": "Source of Truth", "lesson": 10, "definition": "O único sítio oficial onde um dado manda. Todas as outras cópias servem só para mostrar ou acelerar." },
+    { "id": "cache", "pt": "memória temporária", "en": "Cache", "lesson": 10, "definition": "Uma cópia rápida de dados guardada perto de quem lê para poupar tempo, mas que pode ficar desatualizada." },
+    { "id": "backup", "pt": "cópia de segurança", "en": "Backup", "forms": { "cópias de segurança": "Backups" }, "lesson": 10, "definition": "Uma cópia guardada dos dados reais para recuperar em caso de falha. Só conta depois de testares o restauro." },
+
+    { "id": "typecheck", "pt": "verificação de tipos", "en": "Typecheck", "lesson": 11, "definition": "A análise automática que deteta incompatibilidades de dados no código antes sequer de o programa correr." },
+    { "id": "test", "pt": "teste automático", "en": "Automated Test", "forms": { "testes automáticos": "Automated Tests" }, "lesson": 11, "definition": "Um pequeno programa que verifica se uma regra ou fluxo continua a funcionar como esperado sempre que algo muda." },
+    { "id": "ci", "pt": "integração contínua", "en": "CI", "enLong": "Continuous Integration", "lesson": 11, "definition": "Um serviço automático que corre verificações de tipos, estilos e testes em cada [[pull-request]]." },
+    { "id": "linter", "pt": "analisador de código", "en": "Linter", "lesson": 11, "definition": "A ferramenta que lê o código à procura de erros frequentes, variáveis esquecidas e padrões arriscados." },
+
+    { "id": "debugging", "pt": "depuração", "en": "Debugging", "everyday": true, "lesson": 12, "definition": "O processo metódico de reproduzir um erro, isolar onde nasce e confirmar a causa antes de editar o código." },
+    { "id": "stack-trace", "pt": "rastreio de erro", "en": "Stack Trace", "forms": { "rastreios de erro": "Stack Traces" }, "lesson": 12, "definition": "A lista ordenada das funções que estavam a correr no instante exato em que o programa falhou." },
+    { "id": "root-cause", "pt": "causa raiz", "en": "Root Cause", "lesson": 12, "definition": "A origem verdadeira de um problema, por oposição ao sintoma visível ou a um remendo que apenas esconde o erro." },
+
+    { "id": "secret", "pt": "segredo", "en": "Secret", "forms": { "segredos": "Secrets" }, "everyday": true, "lesson": 13, "definition": "Uma chave de [[api]], palavra-passe ou credencial que dá acesso a serviços pagos ou dados privados. Nunca entra no Git nem no cliente." },
+    { "id": "authorization", "pt": "autorização", "en": "Authorization", "everyday": true, "lesson": 13, "definition": "A regra no servidor que decide o que um utilizador já identificado tem permissão para ver ou alterar." },
+    { "id": "authentication", "pt": "autenticação", "en": "Authentication", "everyday": true, "lesson": 13, "definition": "A verificação de identidade que confirma quem é a pessoa que está a tentar entrar no sistema." },
+    { "id": "rate-limit", "pt": "limite de pedidos", "en": "Rate Limit", "forms": { "limites de pedidos": "Rate Limits" }, "lesson": 13, "definition": "Um teto ao número de pedidos aceites por minuto ou por conta, protegendo o serviço contra abusos e faturas surpresa." },
+    { "id": "rls", "pt": "segurança ao nível da linha", "en": "RLS", "enLong": "Row-Level Security", "lesson": 13, "definition": "Regras dentro da própria base de dados que garantem que cada utilizador só lê ou altera os seus registos." },
+
+    { "id": "agent", "pt": "agente", "en": "Agent", "forms": { "agentes": "Agents" }, "everyday": true, "lesson": 14, "definition": "Uma IA com ferramentas para ler ficheiros, editar código, correr comandos e verificar o resultado até cumprir a tarefa." },
+    { "id": "spec", "pt": "especificação", "en": "Spec", "forms": { "especificações": "Specs" }, "everyday": true, "lesson": 14, "definition": "O documento curto escrito antes do código: objetivo, fluxos, casos-limite, critérios de aceitação e o que fica de fora." },
+    { "id": "context", "pt": "contexto", "en": "Context", "everyday": true, "lesson": 14, "definition": "Tudo o que o agente tem em memória na sessão atual. Quanto mais lixo acumulado, menor é a precisão das respostas." },
+    { "id": "mcp", "pt": "protocolo de contexto do modelo", "en": "MCP", "enLong": "Model Context Protocol", "lesson": 14, "definition": "A ligação padronizada que dá a um agente acesso seguro a ferramentas externas como bases de dados, browser ou documentação." },
+
+    { "id": "vertical-slice", "pt": "fatia vertical", "en": "Vertical Slice", "forms": { "fatias verticais": "Vertical Slices" }, "lesson": 15, "definition": "Uma funcionalidade pequena construída de ponta a ponta — ecrã, regra e dados — para validar cedo em vez de construir tudo de uma vez." },
+    { "id": "feedback-loop", "pt": "ciclo de validação", "en": "Feedback Loop", "lesson": 15, "definition": "O circuito rápido de gerar, testar automaticamente, ler o erro e corrigir. Quanto mais curto, melhor o agente trabalha." },
+    { "id": "sandbox", "pt": "ambiente isolado", "en": "Sandbox", "lesson": 15, "definition": "Um espaço protegido onde o código ou o agente corre com permissões limitadas para não danificar o sistema real." },
+
+    { "id": "deploy", "pt": "publicação", "en": "Deploy", "forms": { "publicações": "Deploys" }, "everyday": true, "lesson": 16, "definition": "O ato de colocar uma nova versão do software a correr num ambiente acessível aos utilizadores reais." },
+    { "id": "rollback", "pt": "reversão", "en": "Rollback", "everyday": true, "lesson": 16, "definition": "Voltar imediatamente à versão anterior que estava a funcionar quando uma publicação nova introduz um erro grave." },
+    { "id": "feature-flag", "pt": "interruptor de funcionalidade", "en": "Feature Flag", "forms": { "interruptores de funcionalidade": "Feature Flags" }, "lesson": 16, "definition": "Uma chave de configuração que liga ou desliga uma novidade em produção sem precisar de nova publicação." },
+    { "id": "webhook", "pt": "notificação automática", "en": "Webhook", "forms": { "notificações automáticas": "Webhooks" }, "lesson": 16, "definition": "Um pedido automático que um serviço externo envia ao teu servidor quando algo acontece, como um pagamento confirmado." },
+
+    { "id": "saas", "pt": "software como serviço", "en": "SaaS", "enLong": "Software as a Service", "lesson": 17, "definition": "Um produto web acedido pelo browser, normalmente com contas de utilizador, dados isolados por conta e subscrição." },
+    { "id": "prompt", "pt": "instrução", "en": "Prompt", "forms": { "instruções": "Prompts" }, "everyday": true, "lesson": 17, "definition": "O texto estruturado enviado a um modelo de IA dentro do teu produto. Deve ser versionado no Git como código." },
+    { "id": "eval", "pt": "avaliação automática", "en": "Eval", "forms": { "avaliações automáticas": "Evals" }, "lesson": 17, "definition": "Um conjunto de casos de teste que mede se uma mudança numa instrução ou modelo melhorou ou piorou as respostas da IA." },
+
+    { "id": "offline-sync", "pt": "sincronização sem rede", "en": "Offline Sync", "lesson": 18, "definition": "A capacidade de uma aplicação guardar trabalho localmente sem internet e conciliá-lo com o servidor quando a ligação regressa." },
+    { "id": "code-signing", "pt": "assinatura digital", "en": "Code Signing", "lesson": 18, "definition": "Um selo criptográfico ligado à tua conta de programador que prova ao sistema operativo que a aplicação não foi adulterada." },
+    { "id": "store-review", "pt": "revisão da loja", "en": "Store Review", "lesson": 18, "definition": "A inspeção humana e automática feita pela App Store ou Google Play antes de qualquer versão nova ou correção chegar aos utilizadores." },
+
+    { "id": "game-loop", "pt": "ciclo de jogo", "en": "Game Loop", "lesson": 19, "definition": "O ciclo contínuo que corre dezenas de vezes por segundo num jogo: ler comandos, atualizar regras e desenhar o ecrã." },
+    { "id": "delta-time", "pt": "tempo entre fotogramas", "en": "Delta Time", "lesson": 19, "definition": "O intervalo real passado desde o último fotograma, usado para manter a mesma velocidade em ecrãs de 60 Hz ou 120 Hz." },
+    { "id": "hitbox", "pt": "caixa de colisão", "en": "Hitbox", "forms": { "caixas de colisão": "Hitboxes" }, "lesson": 19, "definition": "A forma geométrica invisível que decide se duas peças tocaram, muitas vezes mais simples e justa do que o desenho visível." },
+    { "id": "asset", "pt": "recurso gráfico ou sonoro", "en": "Asset", "forms": { "recursos gráficos ou sonoros": "Assets" }, "lesson": 19, "definition": "Qualquer imagem, som, música, fonte ou modelo importado para o jogo, com formato, peso e licença própria." },
+
+    { "id": "observability", "pt": "observabilidade", "en": "Observability", "lesson": 20, "definition": "O conjunto de registos, alertas e métricas que te avisa quando algo parte em produção antes de os utilizadores se queixarem." },
+    { "id": "idempotency", "pt": "idempotência", "en": "Idempotency", "lesson": 20, "definition": "A propriedade que garante que repetir o mesmo pedido duas vezes produz o mesmo efeito de o fazer só uma vez, evitando cobranças duplas." },
+    { "id": "trade-off", "pt": "compromisso técnico", "en": "Trade-off", "forms": { "compromissos técnicos": "Trade-offs" }, "lesson": 20, "definition": "A escolha consciente entre duas qualidades que competem, como rapidez agora versus facilidade de manter daqui a um ano." }
+  ]
+}

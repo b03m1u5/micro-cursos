@@ -1,0 +1,78 @@
+{
+  "number": 5,
+  "slug": "sintese-1-do-esboco-ao-shapr3d",
+  "materials": "Opcional: papel, caneta, régua, T3 Code e Shapr3D",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Pensa numa corrida de estafetas. O [[brief]] passa o testemunho ao desenho, o desenho ao [[agent]], o [[agent]] ao Shapr3D. As estafetas perdem-se nas passagens, e aqui também. Em cada passagem, faz a mesma pergunta: o que é que o próximo precisa de saber e eu ainda não escrevi?",
+        "Esta Síntese junta as quatro lições anteriores. Decides o que interessa (Lição 1). Desenhas com [[view|vistas]] e [[dimension|cotas]] (Lição 2). O [[agent]] escreve a receita (Lição 3) e entrega um [[step]] (Lição 4). Tu abres, medes e ajustas à mão."
+      ],
+      "terms": [
+        { "term": "dimension", "text": "O que não escreves no papel, alguém inventa. Aqui vês quanto isso custa no último passo." },
+        { "term": "step", "text": "O testemunho entre a IA e o Shapr3D. Leva a forma exata, mas não a receita." },
+        { "term": "direct-modeling", "text": "O teu ajuste final. Rápido para uma peça, mas não volta sozinho para a receita." }
+      ]
+    },
+    "applications": {
+      "title": "Em projetos reais",
+      "shortTitle": "Em projetos",
+      "items": [
+        {
+          "icon": "icons/ajustar.svg",
+          "title": "Ajustar à mão ou pedir outra vez?",
+          "text": "Se muda uma face, numa só peça, puxa-a no Shapr3D. Se a mudança mexe noutras medidas, ou se a vais querer repetir, muda o [[parameter]] e gera de novo. O que ajustas à mão não volta para a receita, por isso aponta-o."
+        },
+        {
+          "icon": "icons/pasta.svg",
+          "title": "Uma pasta por produto",
+          "text": "Guarda juntos a fotografia do desenho, a receita, o [[step]] e a lista do que mudaste à mão. Daqui a três meses, é essa pasta que te deixa fazer a versão para outro telemóvel sem começar do zero."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Do papel ao modelo ajustado",
+      "shortTitle": "Diagrama",
+      "intro": "Percorre os cinco passos. Depois tira a [[dimension]] da base do papel e faz o caminho outra vez: o [[agent]] inventa um valor e és tu que pagas a diferença no fim. No fim da lição tens o mini-exercício, para fazeres isto a sério.",
+      "caption": "Exemplo simplificado. O valor inventado, 35 mm, é nosso: uma IA pode escolher outro, e nem sempre avisa.",
+      "fallback": "cinco passos: papel, pedido, modelo, medir e ajustar. Com a base escrita no papel, o modelo sai com 80 mm e não há nada a corrigir. Sem ela, sai com 35 mm, o telemóvel cai para trás e tens de puxar a face da base 45 mm à mão."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "O [[step]] do teu suporte abre bem. Medes no Shapr3D: base 80 mm, espessura 5 mm, ranhura 8 mm. No papel tinhas 12 mm para a ranhura, porque o telemóvel com capa tem 11 mm. Puxas a face de dentro da aba ou pedes outra vez ao [[agent]]? Que medidas mudam em cada caso?",
+      "answer": [
+        "Puxar só a face de dentro não chega. Precisas de mais 4 mm e a aba tem 5 mm de espessura: ficava com 1 mm e partia.",
+        "À mão, tens de mover a aba inteira 4 mm para a frente e esticar a base com ela. A base passa de 80 para **84 mm**. Se tens esse espaço na mesa, resolve.",
+        "Pela receita, mudas a ranhura para 12 e o resto refaz-se: a base fica nos 80 mm e é o encosto que recua 4 mm. Aqui é a melhor escolha, porque a ranhura depende do telemóvel e vais querer mudá-la outra vez. Pergunta também porque veio 8: talvez o 12 não se leia na fotografia."
+      ]
+    }
+  },
+  "exercise": {
+    "title": "Do papel ao teu primeiro suporte",
+    "shortTitle": "Exercício",
+    "minutes": 20,
+    "intro": "Fazes o caminho completo com um objeto pequeno. Se ainda não fizeste o teste da Lição 4, faz os passos 1 a 3 e abre o [[step]] no Shapr3D do Mac.",
+    "materials": [
+      "Papel branco e caneta escura",
+      "Régua, para medires o telemóvel com capa",
+      "T3 Code no Mac, com o Claude",
+      "Shapr3D, no iPad ou no Mac"
+    ],
+    "safety": "O [[agent]] vai instalar e correr um programa no teu Mac. Trabalha numa pasta nova e lê cada pedido de autorização antes de aceitares.",
+    "steps": [
+      { "title": "Decide", "minutes": 3, "show": "1", "text": "Escreve o [[brief]] em quatro linhas. Mede a espessura do teu telemóvel com capa e soma 1 mm: é a largura da ranhura. Se der menos de 12 mm, usa 12 mm." },
+      { "title": "Desenha", "minutes": 5, "show": "1", "text": "Faz a [[view]] de lado e a de frente. Põe estas [[dimension|cotas]]: base 80, largura 60, espessura 5, ranhura 12, encosto 90 a 70° e aba 12. Escreve “medidas em mm” e fotografa a folha." },
+      { "title": "Pede", "minutes": 4, "show": "2", "text": "Junta a fotografia e escreve: “Constrói este suporte em Python com build123d. Põe as medidas como variáveis no topo. Exporta STEP e STL. Mostra-me quatro imagens e a caixa de medidas totais. Se faltar uma medida, pergunta antes de construir.”" },
+      { "title": "Mede", "minutes": 3, "show": "4", "text": "Abre o [[step]] no Shapr3D. Mede a base, a espessura, a ranhura e a altura total. Compara com o papel, uma a uma." },
+      { "title": "Ajusta à mão", "minutes": 5, "show": "5", "text": "Puxa a face de trás da base mais 10 mm. Arredonda as arestas que tocam na mão. Aponta o que mudaste. Se gostares, exporta e guarda: imprimes depois da Lição 7." }
+    ],
+    "answer": [
+      "Passo 4, com as medidas do exercício: 80 mm de base, 60 mm de largura e **89,6 mm** de altura total. A altura não está no papel porque se calcula: 5 + 90 × sen 70° = 5 + 84,6 = 89,6.",
+      "Passo 5: a base passa para **90 mm** e a altura fica igual. Se a altura mudou, puxaste a face errada: anula e tenta outra vez.",
+      "Se a ranhura do teu telemóvel for maior do que 12 mm, o encosto recua essa diferença. A altura e a base não mudam.",
+      "Testámos esta receita em build123d. O ficheiro voltou a abrir com um só [[solid]] e com as mesmas medidas. A tua IA pode escrever a receita de outra maneira: o que conta são os números que medes."
+    ]
+  }
+}

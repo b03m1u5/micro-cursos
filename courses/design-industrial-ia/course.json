@@ -1,0 +1,36 @@
+{
+  "title": "Design Industrial com Agentes (Agents) de IA",
+  "lang": "pt-PT",
+  "area": "Design de produto · IA e 3D",
+  "summary": "Desenhas à mão, a IA constrói o modelo 3D e tu afinas, do conceito à peça impressa.",
+  "coverTerm": "agent",
+  "coverImage": "icons/capa.svg",
+  "theme": "theme.json",
+  "intro": "Um processo para desenhar produtos variados: decides, desenhas no papel, um [[agent]] constrói o modelo e tu ajustas no Shapr3D. O mesmo objeto, um suporte de telemóvel, acompanha-te do primeiro traço à impressão. Cada lição demora 12–15 minutos.",
+  "welcome": {
+    "title": "Antes de começares: como funciona cada lição",
+    "format": [
+      { "title": "Modelo mental", "text": "Uma analogia curta e 3 termos-chave." },
+      { "title": "Em projetos", "text": "Duas ligações ao que fazes no papel, no Shapr3D e na impressora." },
+      { "title": "Diagrama interativo", "text": "Mexes nos controlos e vês a causa e o efeito ao vivo." },
+      { "title": "Verificação prática", "text": "Um cenário real com a resposta escondida." }
+    ],
+    "note": "Os termos técnicos aparecem em português com o inglês entre parêntesis, como [[brief]]. Carrega num deles para abrir o glossário. Não precisas de saber programar: o [[agent]] escreve o código e tu decides as medidas."
+  },
+  "phases": [
+    { "number": 1, "title": "Do papel ao modelo" },
+    { "number": 2, "title": "Do modelo ao produto" }
+  ],
+  "lessons": [
+    { "number": 1, "slug": "enunciado-e-variantes", "title": "Enunciado (Brief) e Variantes (Variants)", "phase": 1, "status": "published", "minutes": 12, "file": "lessons/01-enunciado-e-variantes.json", "diagramId": "brief-filter", "diagramModule": "diagrams/brief-filter.js" },
+    { "number": 2, "slug": "vistas-e-cotas", "title": "Vistas (Views) e Cotas (Dimensions)", "phase": 1, "status": "published", "minutes": 12, "file": "lessons/02-vistas-e-cotas.json", "diagramId": "view-ambiguity", "diagramModule": "diagrams/view-ambiguity.js" },
+    { "number": 3, "slug": "agente-e-parametros", "title": "Agente (Agent) e Parâmetros (Parameters)", "phase": 1, "status": "published", "minutes": 14, "file": "lessons/03-agente-e-parametros.json", "diagramId": "stand-recipe", "diagramModule": "diagrams/stand-recipe.js" },
+    { "number": 4, "slug": "solido-vs-malha", "title": "Sólido (Solid) vs. Malha (Mesh)", "phase": 1, "status": "published", "minutes": 13, "file": "lessons/04-solido-vs-malha.json", "diagramId": "solid-vs-mesh", "diagramModule": "diagrams/solid-vs-mesh.js" },
+    { "number": 5, "slug": "sintese-1-do-esboco-ao-shapr3d", "title": "Síntese 1: Do esboço ao Shapr3D", "phase": 1, "synthesis": 1, "status": "published", "minutes": 15, "file": "lessons/05-sintese-1-do-esboco-ao-shapr3d.json", "diagramId": "paper-to-part", "diagramModule": "diagrams/paper-to-part.js" },
+    { "number": 6, "slug": "verificacao", "title": "Verificação (Verification): apanhar os erros da IA", "phase": 2, "status": "published", "minutes": 12, "file": "lessons/06-verificacao.json", "diagramId": "error-gates", "diagramModule": "diagrams/error-gates.js" },
+    { "number": 7, "slug": "folga-e-orientacao", "title": "Folga (Clearance) e Orientação de Impressão (Print Orientation)", "phase": 2, "status": "published", "minutes": 14, "file": "lessons/07-folga-e-orientacao.json", "diagramId": "print-fit", "diagramModule": "diagrams/print-fit.js" },
+    { "number": 8, "slug": "cmf-e-render", "title": "Cor, Material e Acabamento (CMF) e Render", "phase": 2, "status": "published", "minutes": 13, "file": "lessons/08-cmf-e-render.json", "diagramId": "light-and-finish", "diagramModule": "diagrams/light-and-finish.js" },
+    { "number": 9, "slug": "familia-de-produtos", "title": "Família de Produtos (Product Family)", "phase": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null },
+    { "number": 10, "slug": "sintese-2-conceito-completo", "title": "Síntese 2: Conceito completo, das imagens ao protótipo", "phase": 2, "synthesis": 2, "status": "coming-soon", "file": null, "diagramId": null, "diagramModule": null }
+  ]
+}

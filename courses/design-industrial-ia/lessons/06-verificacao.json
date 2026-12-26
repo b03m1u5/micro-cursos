@@ -1,0 +1,49 @@
+{
+  "number": 6,
+  "slug": "verificacao",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa num contabilista novo, rápido e muito seguro de si. Faz-te as contas do mês num instante. Se somar mal, entrega-as com a mesma cara. Tu não refazes tudo: confirmas o total, abres duas faturas e vês se o resultado faz sentido. A [[verification]] de um modelo é isso: três perguntas rápidas, sempre as mesmas, antes de gastares plástico. Tem o tamanho certo? Está bem por dentro? Parece o que desenhaste?",
+      "terms": [
+        { "term": "verification", "text": "Comparar com números o que recebeste e o que pediste. “Parece bem” não conta." },
+        { "term": "bounding-box", "text": "Três números que apanham de uma vez medidas trocadas e unidades erradas." },
+        { "term": "section-view", "text": "Mostra o que está escondido: furos que não atravessam e paredes demasiado finas." }
+      ]
+    },
+    "applications": {
+      "title": "Em projetos reais",
+      "shortTitle": "Em projetos",
+      "items": [
+        {
+          "icon": "icons/lupa.svg",
+          "title": "O tabuleiro que não fechava",
+          "text": "Num caso publicado em 2026, alguém pediu ajuda ao Claude com um tabuleiro de cadeira de rodas que tinha de dobrar a direito. A IA errou o eixo e depois o sentido da dobra. Só depois de várias correções chegou à resposta: 16 mm entre pinos, em vez de 23 mm. Quem apanhou os erros foi a pessoa, a olhar para imagens da peça."
+        },
+        {
+          "icon": "icons/lista.svg",
+          "title": "Faz o [[agent]] conferir-se primeiro",
+          "text": "Acrescenta ao pedido: “mede a [[bounding-box]], conta os furos e mostra uma tabela com o pedido e o obtido”. Fechas um [[feedback-loop]] antes de a peça chegar a ti. Não dispensa a tua conferência: se ele leu mal o desenho, compara com a leitura errada."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Seis erros a caminho da impressora",
+      "shortTitle": "Diagrama",
+      "intro": "A IA entregou um suporte com seis erros escondidos. Liga os controlos, um a um, e vê quais ficam pelo caminho e quais chegam à impressora. Há um que nenhum controlo no ecrã apanha.",
+      "caption": "Exemplo nosso, com erros típicos. Medir é ler a caixa de medidas totais; cortar é ver por dentro; olhar são quatro imagens; testar é imprimir um bocado pequeno.",
+      "fallback": "seis erros e quatro controlos. Medir apanha a base curta e a escala trocada. Cortar apanha o furo tapado e a parede fina. Olhar de quatro lados apanha a aba ao contrário e também o furo tapado. O suporte que escorrega na mesa só se descobre com um teste real."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Pediste um suporte com 80 mm de base, 60 mm de largura e 89,6 mm de altura. A forma parece perfeita, mas o Shapr3D mostra uma [[bounding-box]] de 3,15 × 2,36 × 3,53 mm. O que aconteceu? Confirma com uma conta e diz o que fazes a seguir.",
+      "answer": [
+        "Divide o pedido pelo obtido: 80 / 3,15, 60 / 2,36 e 89,6 / 3,53 dão todos cerca de **25,4**. O fator é sempre o mesmo, por isso a forma está certa e a escala não. E 25,4 é o número de milímetros numa polegada: os valores saíram em polegadas e foram lidos como milímetros.",
+        "Pede ao [[agent]] que exporte em milímetros e volta a medir. Podias aumentar a peça 25,4 vezes à mão, mas a receita continuava errada e o erro voltava na próxima.",
+        "Depois continua. Uma [[bounding-box]] certa não garante o resto: falta a [[section-view]] e falta olhar para a peça dos quatro lados."
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "number": 6,
+  "slug": "anatomia-de-um-projeto",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Quando abres uma pasta de projeto pela primeira vez, parece uma selva de dezenas de ficheiros. Na realidade só existem três tipos de coisas: a **receita** que tu e o [[agent]] editam — o código-fonte e o manifesto `package.json` —, os **ingredientes comprados fora** — cada [[dependency]] instalada — e o **prato cozinhado** que sai da [[build]] pronto a servir.",
+        "O [[lockfile]] é o recibo exato do lote de cada ingrediente. Mesmo que o manifesto peça uma biblioteca na versão `1.4.2`, essa biblioteca traz consigo dezenas de outras bibliotecas indiretas. Sem o [[lockfile]], o projeto pode funcionar hoje no teu computador e partir amanhã no servidor."
+      ],
+      "terms": [
+        { "term": "dependency", "text": "Uma peça de código externa instalada no projeto. Existem as de produção — usadas pelo utilizador final — e as de desenvolvimento, usadas só para testar ou compilar." },
+        { "term": "lockfile", "text": "O ficheiro automático que fixa a versão exata de todas as [[dependency|dependências]] diretas e indiretas. Nunca o edites à mão: regenera-o sempre." },
+        { "term": "build", "text": "O processo que junta, verifica e otimiza o código-fonte em ficheiros finais. Tudo o que nasce numa [[build]] é gerado — se editares aí, perdes o trabalho na próxima execução." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/pasta.svg",
+          "title": "Ler um projeto estranho em cinco minutos",
+          "text": "Abre primeiro o `README`, o manual de instruções para [[agent|agentes]] como `CLAUDE.md` e o manifesto `package.json`. Em cinco minutos ficas a saber como se instala, como arranca em desenvolvimento, como corre a [[build]] e onde está o ficheiro de entrada — mesmo num monorepo com vários projetos na mesma pasta."
+        },
+        {
+          "icon": "icons/diff.svg",
+          "title": "Versões semânticas e conflitos no [[lockfile]]",
+          "text": "Numa versão `2.4.1`, o primeiro número indica mudanças que podem partir código antigo, o segundo acrescenta novidades compatíveis e o terceiro corrige erros. Se surgir um [[conflict]] no [[lockfile]], não tentes editar milhares de linhas: apaga o conflito e deixa o gestor de pacotes regenerá-lo."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Raio-X de um projeto: fonte, dependências (Dependencies) e compilação (Build)",
+      "shortTitle": "Diagrama",
+      "intro": "Seleciona cada pasta ou ficheiro típico de um projeto — código-fonte, manifesto, [[lockfile]], `node_modules`, `.env` e pasta de saída da [[build]] — para ver se entra no [[git]], se se edita à mão ou se se regenera automaticamente.",
+      "caption": "Antes de aceitares uma nova [[dependency]] sugerida por um [[agent]], pergunta sempre: precisamos mesmo de mais uma biblioteca ou 15 linhas de código nosso chegam?",
+      "fallback": "Uma árvore de pastas de um projeto com seis itens selecionáveis mostrando, para cada um, se vai para o Git, se é editável à mão e o papel que tem na compilação."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Um [[agent]] abriu um [[pull-request]] para acrescentar uma biblioteca nova e apareceu um [[conflict]] com 400 linhas no [[lockfile]]. Além disso, alguém editou um ficheiro dentro da pasta `dist/` gerada pela [[build]] para corrigir um texto. Que dois erros estão a acontecer?",
+      "answer": [
+        "Primeiro, nunca se resolve à mão um [[conflict]] no [[lockfile]]: aceita-se a versão da `main` e corre-se de novo o comando de instalação para o gestor de pacotes regenerar um [[lockfile]] coerente.",
+        "Segundo, a pasta `dist/` contém ficheiros gerados pela [[build]], não código-fonte. Qualquer edição feita lá desaparece na próxima [[build]]: o texto tem de ser corrigido no ficheiro fonte e compilado de novo."
+      ]
+    }
+  }
+}

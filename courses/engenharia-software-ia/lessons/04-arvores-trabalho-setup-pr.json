@@ -1,0 +1,51 @@
+{
+  "number": 4,
+  "slug": "arvores-trabalho-setup-pr",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Numa oficina com uma única bancada, dois carpinteiros não conseguem cortar tábuas diferentes sem se atrapalharem. No [[git]] normal passa-se o mesmo: só tens um [[branch]] aberto na pasta do projeto. Uma [[worktree]] monta uma segunda bancada ligada ao mesmo armazém de histórico — outra pasta real no disco, com outro [[branch]] aberto em simultâneo.",
+        "Como essa pasta nova nasce apenas com o que está guardado no [[git]], faltam-lhe os ficheiros ignorados — como o `.env` — e as bibliotecas instaladas. Um ficheiro `.worktreeinclude` e um [[setup-script]] copiam automaticamente esses ficheiros e preparam o ambiente. No fim, cada bancada entrega o seu trabalho num [[pull-request]], onde revês a [[diff]] e decides se entra na `main`."
+      ],
+      "terms": [
+        { "term": "worktree", "text": "Uma pasta adicional ligada ao mesmo histórico do [[git]], permitindo correr dois ou três [[agent|agentes]] em paralelo em tarefas independentes sem colisões." },
+        { "term": "setup-script", "text": "O automatismo que corre quando uma [[worktree]] nasce: copia ficheiros indicados em `.worktreeinclude` e instala dependências para tudo arrancar à primeira." },
+        { "term": "pull-request", "text": "O portão de entrada para a `main`. Junta a explicação da mudança, a [[diff]] completa e as verificações automáticas antes de fundires o código." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/git.svg",
+          "title": "Quando vale a pena abrir [[worktree|árvores de trabalho]] em paralelo",
+          "text": "Paralelizar brilha quando as tarefas tocam em zonas diferentes — por exemplo, um [[agent]] melhora o ecrã de preços enquanto outro escreve uma página de ajuda. Se dois [[agent|agentes]] editarem os mesmos ficheiros ao mesmo tempo, vais perder o tempo ganho a resolver conflitos."
+        },
+        {
+          "icon": "icons/diff.svg",
+          "title": "Proteger a `main` mesmo a trabalhar sozinho",
+          "text": "Usar um [[pull-request]] num projeto só teu não é burocracia: obriga-te a parar dois minutos, ler a [[diff]] num ecrã focado, correr verificações automáticas e juntar tudo num único registo limpo — o chamado squash — com a `main` sempre pronta a publicar."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Estaleiro paralelo de árvores de trabalho (Worktrees)",
+      "shortTitle": "Diagrama",
+      "intro": "Escolhe quantos [[agent|agentes]] trabalham em paralelo e alterna entre partilharem a mesma pasta ou usarem [[worktree|árvores de trabalho]] isoladas com [[setup-script]] ativo. Observa o que acontece aos ficheiros e ao portão do [[pull-request]].",
+      "caption": "Ferramentas de linha de comandos como `gh` deixam criar, rever e fundir cada [[pull-request]] diretamente do [[terminal]], mantendo o histórico remoto sincronizado.",
+      "fallback": "Um estaleiro com até três agentes ligados a um repositório central. Sem [[worktree|árvores de trabalho]], os agentes sobrepõem ficheiros na mesma pasta; com [[worktree|árvores de trabalho]] e configuração automática, cada um entrega a sua [[diff]] limpa ao portão do [[pull-request]]."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Abriste uma nova [[worktree]] para um [[agent]] testar uma integração de pagamentos, mas o servidor local falha logo ao arrancar porque não encontra as chaves nem as bibliotecas instaladas. O código na `main` está intacto. O que faltou configurar?",
+      "answer": [
+        "Uma [[worktree]] nova contém apenas ficheiros rastreados pelo [[git]]. Nem o ficheiro `.env` nem a pasta de dependências instaladas entram no histórico.",
+        "Faltou indicar o `.env` num ficheiro `.worktreeinclude` e correr um [[setup-script]] que instale as dependências automaticamente sempre que uma [[worktree]] é criada."
+      ]
+    }
+  }
+}

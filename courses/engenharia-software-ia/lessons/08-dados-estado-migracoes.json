@@ -1,0 +1,51 @@
+{
+  "number": 8,
+  "slug": "dados-estado-migracoes",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "O código de uma aplicação pode ser reescrito numa tarde; os dados dos utilizadores, se se perderem, nunca mais voltam. Imagina três sítios para guardar informação: um papel de rascunho na mão — a memória volátil que se apaga ao fechar o separador —, um caderno na gaveta de casa — o `localStorage` do browser, que só existe naquele dispositivo — e um armário central com fichas numeradas e fechadura — a [[database]].",
+        "Numa [[database]] relacional como SQLite ou Postgres, os dados vivem em tabelas com ligações, restrições como campo obrigatório ou valor único, índices para pesquisar depressa e transações para garantir que duas alterações acontecem juntas ou nenhuma acontece. Quando o produto cresce e precisas de mudar a estrutura das tabelas, escreves uma [[migration]] cuidadosa para evoluir esse armário de dados sem deitar fora o passado."
+      ],
+      "terms": [
+        { "term": "state", "text": "Os valores atuais do programa — desde um filtro escolhido no ecrã até ao saldo de uma conta. Pergunta sempre onde vive este [[state]] e quem o pode mudar." },
+        { "term": "database", "text": "O repositório duradouro dos dados do produto. Para começar, uma [[database]] relacional resolve 90 por cento dos casos melhor do que sistemas exóticos." },
+        { "term": "migration", "text": "Um ficheiro passo a passo que altera tabelas ou colunas de forma reproduzível e reversível, sem apagar registos de utilizadores existentes." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/dados.svg",
+          "title": "Modelar os dados antes de pedir ecrãs à IA",
+          "text": "Se pedires primeiro a interface, o [[agent]] inventa campos soltos e espalha o [[state]] por cinco sítios. Se desenhares primeiro as tabelas, chaves e restrições — e guardares ficheiros grandes como imagens em armazenamento de objetos fora da tabela —, o resto do código nasce muito mais limpo."
+        },
+        {
+          "icon": "icons/testes.svg",
+          "title": "Evitar uma [[race-condition]] com transações",
+          "text": "Se duas pessoas comprarem o último bilhete no mesmo milissegundo sem uma transação na [[database]], ambas podem ler «resta 1» e ficar com o mesmo lugar. Transações e restrições na [[database]] impedem este tipo de bug silencioso."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Simulador de estado (State) e migração (Migration)",
+      "shortTitle": "Diagrama",
+      "intro": "Escolhe onde guardas os dados — memória, `localStorage` ou [[database]] — e testa o que acontece ao fechar o browser ou abrir noutro dispositivo. Depois experimenta correr uma [[migration]] com campo obrigatório sem valor por omissão versus opcional com preenchimento seguro.",
+      "caption": "Separa sempre os dados de teste dos dados reais: nunca deixes um [[agent]] experimentar consultas SQL ou uma [[migration]] diretamente na [[database]] de produção.",
+      "fallback": "Um painel com dois simuladores: um compara a sobrevivência de dados em memória, localStorage e base de dados ao fechar o browser ou trocar de aparelho; o outro mostra uma migração a falhar com coluna obrigatória vazia ou a passar com coluna opcional e preenchimento."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "A tua app já tem 200 utilizadores reais na [[database]]. Queres acrescentar um campo de país a cada conta. O [[agent]] propõe uma [[migration]] que acrescenta a coluna `pais` como obrigatória sem valor por omissão. O que vai acontecer quando correres isso em produção, e qual é a forma segura?",
+      "answer": [
+        "A [[migration]] vai falhar em produção, porque as 200 linhas existentes ainda não têm país preenchido e violam imediatamente a regra de campo obrigatório.",
+        "A forma segura é em passos: criar primeiro a coluna como opcional — ou com um valor por omissão válido —, preencher os registos antigos numa [[migration]] de dados e só no fim tornar o campo obrigatório se for mesmo necessário."
+      ]
+    }
+  }
+}

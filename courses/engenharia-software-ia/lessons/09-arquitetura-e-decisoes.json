@@ -1,0 +1,51 @@
+{
+  "number": 9,
+  "slug": "arquitetura-e-decisoes",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Construir software sem pensar na [[architecture]] é como ligar todas as lâmpadas, tomadas e o fogão de uma casa no mesmo fio sem quadro elétrico: funciona no primeiro dia, mas quando queres mudar uma tomada na cozinha ficas sem luz na casa inteira. Esse emaranhado chama-se [[coupling]] alto.",
+        "Uma boa [[architecture]] para quem constrói com IA é aborrecidamente simples: separa o ecrã das regras e dos dados, começa por um único projeto bem arrumado em vez de cinco serviços separados, compra peças resolvidas como login ou pagamentos em vez de as inventar, e empurra trabalho lento — como gerar um PDF ou enviar 500 e-mails — para uma [[queue]] em segundo plano."
+      ],
+      "terms": [
+        { "term": "architecture", "text": "O conjunto de decisões estruturais difíceis de mudar depois: onde vivem as regras, como as partes comunicam e o que constróis versus o que compras." },
+        { "term": "coupling", "text": "Quanto uma peça depende dos detalhes internos de outra. Com [[coupling]] baixo, o [[agent]] altera uma funcionalidade sem partir três ecrãs ao lado." },
+        { "term": "queue", "text": "Uma lista de trabalhos executados fora do pedido imediato do utilizador, evitando ecrãs congelados e pedidos que expiram por demora." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/camadas.svg",
+          "title": "Dizer «não, mais simples» à IA",
+          "text": "Se deixares o [[agent]] decidir a [[architecture]], ele tende a sugerir microsserviços, várias bases de dados e bibliotecas da moda. A regra YAGNI — não construas o que ainda não precisas — poupa meses de dívida técnica: começa por um monólito simples e modular."
+        },
+        {
+          "icon": "icons/nuvem.svg",
+          "title": "Construir ou comprar: onde gastar energia",
+          "text": "Nunca peças à IA para inventar de raiz um sistema de gestão de palavras-passe, faturas fiscais ou envio de e-mail em massa. Compra serviços maduros para o que é igual em todos os produtos e concentra o teu tempo no que torna a tua app ou jogo único."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Mesa de arquitetura (Architecture), acoplamento (Coupling) e fila de tarefas (Queue)",
+      "shortTitle": "Diagrama",
+      "intro": "Alterna entre um código todo misturado num único ficheiro versus módulos separados, e entre processar um vídeo durante o pedido [[http]] versus enviá-lo para uma [[queue]] em segundo plano. Compara o tempo de espera do utilizador e quantos ficheiros uma mudança afeta.",
+      "caption": "Avalia sempre decisões de [[architecture]] em três eixos: complexidade de manter, custo previsível e facilidade de mudar de fornecedor no futuro.",
+      "fallback": "Dois painéis comparativos: à esquerda, acoplamento alto com seis ficheiros afetados por uma mudança versus módulos separados com apenas um; à direita, resposta imediata via [[queue]] em 120 ms versus espera bloqueada de 14 s."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "A tua app gera um relatório em PDF com gráficos e envia-o por e-mail quando o utilizador carrega num botão. O processo demora 18 segundos, pelo que o pedido [[http]] falha muitas vezes por tempo esgotado e o utilizador carrega três vezes no botão. Que mudança de [[architecture]] resolve isto?",
+      "answer": [
+        "Tirar a geração do PDF e o envio do e-mail de dentro do pedido [[http]] e colocá-los numa [[queue]] em segundo plano.",
+        "Quando o utilizador carrega no botão, o [[server]] regista a tarefa na [[queue]] e responde em menos de 200 ms com «estamos a preparar o teu relatório». Um trabalhador em segundo plano gera o PDF, envia o e-mail e atualiza o estado para concluído."
+      ]
+    }
+  }
+}

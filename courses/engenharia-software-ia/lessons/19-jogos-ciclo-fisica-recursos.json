@@ -1,0 +1,51 @@
+{
+  "number": 19,
+  "slug": "jogos-ciclo-fisica-recursos",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Um site espera quieto até carregares num botão; um jogo é um filme interativo redesenhado 60 ou 120 vezes por segundo. Esse coração chama-se [[game-loop]]: em cada fotograma, lê o teclado ou o comando, atualiza posições e colisões e desenha o novo ecrã — tudo dentro de 16,7 ms a 60 Hz ou apenas 8,3 ms a 120 Hz.",
+        "Se moveres a personagem «5 píxeis por fotograma», num monitor de 120 Hz o jogo corre ao dobro da velocidade de um monitor de 60 Hz. Multiplicar o movimento pelo [[delta-time]] — ou usar um passo de física fixo — mantém a jogabilidade igual em qualquer ecrã. E para as colisões parecerem justas, usas uma [[hitbox]] simples em vez do contorno exato da arte."
+      ],
+      "terms": [
+        { "term": "game-loop", "text": "O ciclo contínuo de entrada, atualização e desenho. Separa sempre as regras do jogo do código que desenha para poderes testar e afinar sem partir a lógica." },
+        { "term": "delta-time", "text": "O tempo exato decorrido desde o último fotograma. Sem [[delta-time]] ou passo fixo, a física do jogo muda consoante a velocidade do computador." },
+        { "term": "hitbox", "text": "O retângulo ou círculo invisível que calcula toques e danos. Nos bons jogos de ação, a [[hitbox]] do jogador é ligeiramente menor do que o desenho para evitar mortes injustas." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/jogo.svg",
+          "title": "Máquina de estados, sensação de jogo e recursos",
+          "text": "Organiza o jogo numa máquina de estados clara — menu, a jogar, pausa, fim — para não misturar controlos do menu com a partida. Testa a sensação de jogo cedo com caixas simples antes de importares cada [[asset]] final com licenças verificadas, gravação de progresso e orçamento de memória."
+        },
+        {
+          "icon": "icons/rede.svg",
+          "title": "Escolher motor e adiar o multijogador",
+          "text": "Para jogos 2D na web basta muitas vezes Canvas ou Phaser; para projetos maiores, Godot ou Unity resolvem cenas, física e exportação para itch.io ou Steam. E uma regra de ouro: evita multijogador em tempo real no primeiro jogo, porque latência e sincronização multiplicam a complexidade por dez."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Simulador de ciclo de jogo (Game Loop), tempo entre fotogramas (Delta Time) e caixa de colisão (Hitbox)",
+      "shortTitle": "Diagrama",
+      "intro": "Alterna a taxa do monitor entre 60 Hz e 120 Hz e liga ou desliga o [[delta-time]] para veres duas personagens a correrem lado a lado. Depois mostra a [[hitbox]] invisível sobre o desenho e compara a distância real percorrida em 1,0 s.",
+      "caption": "Em jogos com saltos ou colisões rápidas, usa um passo de física fixo para a personagem nunca atravessar uma parede durante um solavanco de fotogramas.",
+      "fallback": "Duas pistas de corrida comparando um monitor de 60 Hz e outro de 120 Hz com e sem [[delta-time]], mais um interruptor que revela a [[hitbox]] retangular dentro do desenho da personagem."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Criaste um jogo de plataformas 2D com IA que funciona lindamente no teu portátil de 60 Hz. Quando um amigo o experimenta num monitor de 120 Hz, a personagem corre e cai ao dobro da velocidade, e morre mesmo quando o desenho dos espinhos não lhe toca. Que dois problemas de engenharia existem aqui?",
+      "answer": [
+        "Primeiro, o movimento e a gravidade foram calculados por fotograma em vez de multiplicados pelo [[delta-time]] — ou num passo fixo —, fazendo o jogo correr duas vezes mais depressa a 120 Hz.",
+        "Segundo, a [[hitbox]] dos espinhos ou da personagem está maior do que o desenho visível — por exemplo, a incluir margens transparentes da imagem do [[asset]]. Afinar a [[hitbox]] e ativar um modo visual de depuração resolve o problema."
+      ]
+    }
+  }
+}

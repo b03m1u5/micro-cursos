@@ -1,0 +1,49 @@
+{
+  "number": 8,
+  "slug": "cmf-e-render",
+  "materials": "Opcional: Blender, no Mac",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa na mesma canção tocada numa igreja e num quarto cheio de almofadas. As notas são iguais, a sensação não. A forma do teu produto são as notas. A sala é o resto: [[cmf]], mais a luz. Uma superfície mate espalha a luz e parece macia. Uma polida devolve-a num risco e parece fria e precisa. Um [[render]] deixa-te ouvir a canção em várias salas antes de gastares dinheiro.",
+      "terms": [
+        { "term": "cmf", "text": "Decide-se com o [[brief]] na mão. Uma peça para a cozinha pede uma superfície que se limpe bem, seja qual for a cor." },
+        { "term": "render", "text": "Uma imagem feita a partir do teu modelo. Se a forma está errada no modelo, está errada na imagem." },
+        { "term": "roughness", "text": "O número que mais muda a imagem. Quase nada no mundo é perfeitamente liso: foge do zero." }
+      ]
+    },
+    "applications": {
+      "title": "Em projetos reais",
+      "shortTitle": "Em projetos",
+      "items": [
+        {
+          "icon": "icons/paleta.svg",
+          "title": "Duas ferramentas, dois trabalhos",
+          "text": "No Blender, a imagem nasce do teu modelo, e a forma é a que vais imprimir. Com o conector oficial, o Claude pode preparar-te a cena: luzes, câmara e materiais. Ferramentas como o Vizcom partem de um desenho ou de uma imagem e dão-te ambiente depressa, mas podem alterar a forma. Usa-as para escolher uma direção, não para mostrar a peça final."
+        },
+        {
+          "icon": "icons/imagens.svg",
+          "title": "Três imagens chegam para um conceito",
+          "text": "Uma a três quartos, com fundo neutro, para mostrar a forma. Uma de perto, para o acabamento e os encaixes. Uma em uso, com uma mão ou uma bancada, para dar a escala. O TRACE seguiu essa ordem: primeiro os estudos de material, no fim as imagens de ambiente."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "A mesma forma, outra luz",
+      "shortTitle": "Diagrama",
+      "intro": "O objeto é sempre o mesmo cilindro impresso. Roda a luz à volta dele e muda a [[roughness]]. Depois troca a cor e o material. Repara em duas coisas: onde está o brilho e quanto se notam os riscos da impressão.",
+      "caption": "Luz calculada com um modelo simples (Blinn-Phong), com uma só lâmpada. A largura do brilho é a zona com pelo menos metade da força máxima. Os riscos da impressão são ilustrativos.",
+      "fallback": "um cilindro iluminado por uma lâmpada que anda à volta dele. Com a superfície polida, o brilho é um risco estreito e os riscos da impressão notam-se. Com a superfície mate, o brilho alarga, quase desaparece e disfarça-os. Com luz de lado, a curva lê-se melhor do que com luz de frente."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Tens seis imagens do suporte. Numa é laranja, polido e com luz de lado. Noutra é preto, mate e com luz de frente. As outras quatro também mudam tudo ao mesmo tempo. Preferes a laranja, mas não sabes dizer porquê. Além disso, reparas que nela a aba está mais fina do que no teu modelo. O que fazes?",
+      "answer": [
+        "Não consegues dizer porquê porque mudaram três coisas ao mesmo tempo. Fixa a câmara e a luz e muda **uma coisa de cada vez**: primeiro só a cor, depois só a [[roughness]]. São mais imagens, mas cada par responde a uma pergunta.",
+        "A aba mais fina diz-te que essa imagem não saiu do modelo: uma ferramenta de imagem redesenhou a forma. Serve como referência de cor e de ambiente. Para mostrares a peça, faz o [[render]] no Blender, a partir do modelo que mediste.",
+        "No fim, volta ao [[brief]]. Se o suporte é para uma cozinha, com farinha e dedos molhados, escolhe a [[cmf]] que se limpa bem e disfarça os riscos da impressão. A imagem de que mais gostas pode ser a da peça errada."
+      ]
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "number": 5,
+  "slug": "sintese-1-primeiro-pr",
+  "materials": "Opcional: computador com terminal e Git instalados",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Esta primeira Síntese junta as quatro lições anteriores num único hábito de trabalho. O [[repository]] é o caderno oficial do projeto; cada tarefa nasce num [[branch]] ou numa [[worktree]] com ambiente preparado; revês o que mudou na [[diff]]; e só depois passa pelo [[pull-request]] até à `main`.",
+        "O fio que liga tudo isto é a [[reversibility]]. Quando sabes que qualquer experiência errada pode ser revertida em dez segundos sem danificar a versão boa, perdes o medo de experimentar e passas a mandar nos [[agent|agentes]] com calma."
+      ],
+      "terms": [
+        { "term": "repository", "text": "A casa completa do projeto — ficheiros e todo o histórico do [[git]] — tanto no teu computador como no servidor remoto." },
+        { "term": "conflict", "text": "O aviso do [[git]] quando dois [[branch|ramos]] alteraram as mesmas linhas. Não é um desastre: é apenas o programa a pedir-te que escolhas qual fica." },
+        { "term": "reversibility", "text": "A regra de ouro da engenharia: torna barato voltar atrás antes de fazeres qualquer mudança arriscada." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/git.svg",
+          "title": "A frase do engenheiro, agora totalmente legível",
+          "text": "«Correr [[worktree|árvores de trabalho]] em paralelo no mesmo [[repository]], correr [[setup-script|scripts de configuração]] com `.worktreeinclude` e dependências, rever na [[diff]] e abrir um [[pull-request]].» Hoje já lês isto como uma rotina simples de cinco passos."
+        },
+        {
+          "icon": "icons/diff.svg",
+          "title": "Quando dois ramos chocam num [[conflict]]",
+          "text": "Se dois [[agent|agentes]] mexeram na mesma secção de um ficheiro, o [[git]] assinala o [[conflict]] com marcadores claros. Em vez de adivinhares, olhas para a intenção de cada [[branch]], manténs o melhor dos dois e voltas a correr os testes."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Simulador do fluxo da Fase 1",
+      "shortTitle": "Diagrama",
+      "intro": "Liga e desliga os cinco passos essenciais do fluxo — [[branch]] limpo, [[setup-script]], [[commit]] pequeno, revisão da [[diff]] e [[pull-request]] — e observa que risco entra na `main` quando saltas cada um.",
+      "caption": "Trabalhar com segurança não exige memorizar 30 comandos de [[git]]: exige respeitar estes cinco portões antes de qualquer mudança chegar à versão principal.",
+      "fallback": "Uma linha de cinco etapas desde a tarefa até à linha `main`. Desligar qualquer etapa mostra imediatamente o risco concreto: mistura de alterações, erro de arranque, perda de histórico, código indesejado ou regressão na `main`."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Tens duas tarefas para hoje: corrigir o texto do cabeçalho e testar um novo sistema de login. Um colega sugere fazer tudo direto na `main` sem criar [[branch]] porque «é só um projeto pequeno». Que três problemas concretos vais provavelmente enfrentar?",
+      "answer": [
+        "Primeiro, perdes a [[reversibility]]: se o login novo partir a app a meio da tarde, já não consegues publicar a correção simples do cabeçalho sem levar o login inacabado atrás.",
+        "Segundo, a [[diff]] mistura dois assuntos diferentes, tornando muito mais difícil rever o que o [[agent]] alterou em cada tarefa.",
+        "Terceiro, se quiseres deitar fora a experiência do login, terás de separar linhas à mão em vez de apagar um [[branch]] ou uma [[worktree]] num segundo."
+      ]
+    }
+  },
+  "exercise": {
+    "title": "O teu primeiro fluxo com árvore de trabalho (Worktree) e diferença (Diff)",
+    "shortTitle": "Exercício",
+    "minutes": 20,
+    "intro": "Vais praticar num [[repository]] de treino descartável, sem risco para nenhum projeto real: criar dois ramos em paralelo, provocar um [[conflict]] de propósito e recuperar com calma.",
+    "materials": [
+      "Um computador com [[terminal]] e [[git]] instalados",
+      "Uma pasta temporária de treino vazia"
+    ],
+    "safety": "Usa uma pasta nova e vazia para este treino. Nunca experimentes comandos de reset ou apagar pastas dentro de um projeto real.",
+    "steps": [
+      { "title": "Cria o repositório (Repository) de treino", "minutes": 3, "text": "Numa pasta vazia, inicializa o [[git]], cria um ficheiro `notas.txt` com três linhas e faz o primeiro [[commit]] na `main`." },
+      { "title": "Abre duas árvores de trabalho (Worktrees)", "minutes": 4, "text": "Cria duas [[worktree|árvores de trabalho]] em pastas irmãs — uma para o ramo `cabecalho` e outra para o ramo `rodape` — e confirma que ambas existem lado a lado no disco." },
+      { "title": "Edita e lê a diferença (Diff)", "minutes": 5, "text": "Altera a primeira linha na pasta `cabecalho` e a terceira linha na pasta `rodape`. Pede ao [[git]] a [[diff]] em cada pasta e lê as linhas vermelhas e verdes antes de fazeres [[commit]]." },
+      { "title": "Funde e provoca um conflito de fusão (Merge Conflict)", "minutes": 5, "text": "Funde o primeiro ramo na `main`. Depois altera a mesma linha num novo ramo, tenta fundir e observa os marcadores de [[conflict]] — resolve escolhendo a versão final." },
+      { "title": "Limpa as pastas temporárias", "minutes": 3, "text": "Remove cada [[worktree]] temporária no [[git]] e confirma com `git log` que o histórico da `main` ficou limpo e legível." }
+    ],
+    "answer": [
+      "No passo 3, a vista de [[diff]] do [[git]] mostra exatamente uma linha removida a vermelho e uma adicionada a verde em cada [[worktree]], sem nenhuma interferir com a outra.",
+      "No passo 4, o primeiro ramo entra na `main` sem atrito porque tocou em linhas diferentes; o [[conflict]] só aparece quando duas mudanças disputam exatamente a mesma linha.",
+      "No fim, comprovas na prática a [[reversibility]]: mesmo depois de forçares um conflito, a `main` termina intacta e com um histórico claro."
+    ]
+  }
+}

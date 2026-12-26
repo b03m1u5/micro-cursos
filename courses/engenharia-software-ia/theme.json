@@ -1,0 +1,24 @@
+{
+  "colors": {
+    "page": "#e6eeec",
+    "paper": "#fafdfc",
+    "surface": "#edf3f1",
+    "ink": "#14201e",
+    "ink2": "#2f403d",
+    "ink3": "#445955",
+    "rule": "#c5d3cf",
+    "accent": "#0d6e5b",
+    "accentInk": "#085445",
+    "accentSoft": "#dff2ed"
+  },
+  "texture": { "image": "theme/grelha.svg", "size": 32 },
+  "fonts": {
+    "display": ["Avenir Next", "Helvetica Neue", "sans-serif"],
+    "text": ["Palatino", "Iowan Old Style", "Georgia", "serif"],
+    "label": ["Menlo", "monospace"]
+  },
+  "faces": [],
+  "headingWeight": 600,
+  "titleWeight": 500,
+  "labelScale": 1
+}

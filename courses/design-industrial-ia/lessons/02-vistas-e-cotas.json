@@ -1,0 +1,49 @@
+{
+  "number": 2,
+  "slug": "vistas-e-cotas",
+  "materials": "Papel, caneta escura e a câmara do telemóvel",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": "Pensa numa sombra na parede. Com uma mão fazes um coelho, mas a sombra não diz que forma tem a mão. Um desenho só de frente é uma sombra: muitos objetos diferentes dão a mesma. A segunda [[view]] corta muitas dúvidas e a terceira costuma acabar com elas. Ficam as medidas, e essas a IA não consegue ver num desenho à mão: ou escreves a [[dimension]], ou ela inventa uma.",
+      "terms": [
+        { "term": "view", "text": "O objeto a direito, de frente, de lado ou de cima. Sem profundidade, por isso as medidas não enganam." },
+        { "term": "perspective", "text": "O desenho “em 3D”. Ótimo para mostrar a ideia, mau para medir: o que está longe encolhe e as costas não se veem." },
+        { "term": "dimension", "text": "Uma medida escrita no papel, com setas. Escreve só as que importam e diz uma vez na folha: “medidas em mm”." }
+      ]
+    },
+    "applications": {
+      "title": "Em projetos reais",
+      "shortTitle": "Em projetos",
+      "items": [
+        {
+          "icon": "icons/camara.svg",
+          "title": "A fotografia que mandas à IA",
+          "text": "Papel branco, caneta escura, boa luz e a câmara paralela à folha. Alinha as [[view|vistas]], com o nome por baixo de cada uma, e junta uma [[perspective]] pequena ao canto para dar a ideia geral. Acrescenta por escrito o que o desenho não diz: a espessura, o que encaixa ali e o que tem de ficar liso."
+        },
+        {
+          "icon": "icons/ipad.svg",
+          "title": "A mesma folha no Shapr3D",
+          "text": "O Shapr3D importa imagens, como PNG e JPG, para te guiarem o desenho. Usa a mesma folha duas vezes: primeiro para a IA construir a peça, depois por baixo do modelo, para veres onde ele se afastou do teu traço."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Que objeto desenhaste?",
+      "shortTitle": "Diagrama",
+      "intro": "Escolhe as [[view|vistas]] que mostras à IA. Os objetos a cor são os que continuam possíveis; os outros ficam excluídos. Começa só com a frente e vai juntando. No fim, liga as [[dimension|cotas]].",
+      "caption": "Simplificação: cada desenho mostra só o contorno. Num desenho a sério, as arestas que se veem por dentro do contorno também ajudam.",
+      "fallback": "oito objetos feitos de blocos. Seis têm a mesma frente em L, por isso a frente não chega para os distinguir. Com a frente e o lado sobram três. Com a frente, o lado e o topo sobra um. Sem uma [[dimension]], continua a faltar o tamanho."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "Mandaste à IA a frente de uma caixa para auscultadores, com duas [[dimension|cotas]]: 80 mm de largura e 100 mm de altura. A folha não tem mais nada, a não ser uma nota: “furo para o cabo atrás”. O modelo chega com 100 mm de fundo e com o furo encostado à base. Querias 40 mm de fundo e o furo a meia altura. O que faltou na folha, e o que lhe mandas agora?",
+      "answer": [
+        "Faltou a profundidade. A frente não a mostra, por isso a IA escolheu um número. Não leu mal: não havia nada para ler.",
+        "Manda a [[view]] de lado, com a [[dimension]] de 40 mm, e a de trás, com duas para o furo: o diâmetro e a distância do centro à base, que é **50 mm**, metade dos 100 mm de altura.",
+        "Junta sempre uma frase ao pedido: “se faltar uma medida, pergunta antes de construir”. Assim, uma dúvida volta como pergunta e não como um número inventado."
+      ]
+    }
+  }
+}

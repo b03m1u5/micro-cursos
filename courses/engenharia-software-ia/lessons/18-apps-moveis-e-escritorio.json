@@ -1,0 +1,51 @@
+{
+  "number": 18,
+  "slug": "apps-moveis-e-escritorio",
+  "materials": "Sem material: só o browser",
+  "blocks": {
+    "mentalModel": {
+      "title": "Modelo mental",
+      "analogy": [
+        "Publicar um site web é como mudar o cartaz da tua montra: basta trocar o papel e toda a gente vê a nova versão no segundo seguinte. Publicar uma app móvel ou de escritório é como enviar livros impressos para casa de cada leitor: o código vai dentro do aparelho de cada pessoa, precisa de [[code-signing]] para o sistema confiar nele e passa pela [[store-review]] antes de chegar a alguém.",
+        "Isto muda duas regras de engenharia: primeiro, **não podes fazer [[rollback]] instantâneo** — se lançares uma versão partida, ela fica nos telemóveis até a loja aprovar a correção e os utilizadores atualizarem; segundo, os telemóveis perdem rede no metro e pedem permissões explícitas de câmara ou notificações, pelo que uma boa app pensa na [[offline-sync]] desde o início."
+      ],
+      "terms": [
+        { "term": "offline-sync", "text": "Guardar alterações localmente no dispositivo sem internet e enviar depois para o [[server]], resolvendo conflitos quando a mesma nota foi editada em dois aparelhos." },
+        { "term": "code-signing", "text": "A assinatura criptográfica com certificado de programador — exigida em iOS, Android, macOS e Windows — sem a qual o sistema bloqueia ou avisa que a app não é confiável." },
+        { "term": "store-review", "text": "A revisão obrigatória da App Store ou Google Play, que pode demorar de horas a vários dias e recusar apps por permissões, privacidade ou pagamentos." }
+      ]
+    },
+    "applications": {
+      "title": "No terreno",
+      "shortTitle": "No terreno",
+      "items": [
+        {
+          "icon": "icons/jogo.svg",
+          "title": "Nativo, multiplataforma ou app web empacotada",
+          "text": "Antes de escolheres tecnologia, mede o [[trade-off]]: código nativo — Swift ou Kotlin — dá máxima fluidez mas duplica esforço; React Native, Capacitor, Electron ou Tauri reaproveitam código web para telemóvel e computador, com pequenas limitações em funções profundas do sistema."
+        },
+        {
+          "icon": "icons/nuvem.svg",
+          "title": "Várias versões vivas ao mesmo tempo no mundo real",
+          "text": "Na web todos usam a versão de hoje; em mobile vais ter utilizadores na versão 1.2, 1.3 e 1.4 em simultâneo. Por isso a tua [[api]] no [[server]] nunca pode quebrar um [[contract]] antigo de um dia para o outro, e usar um [[feature-flag]] remoto salva lançamentos."
+        }
+      ]
+    },
+    "diagram": {
+      "title": "Simulador de sincronização sem rede (Offline Sync) e revisão da loja (Store Review)",
+      "shortTitle": "Diagrama",
+      "intro": "Desliga a internet do telemóvel, edita registos localmente e observa como a [[offline-sync]] reage quando a rede regressa. Depois compara o tempo de correção de um erro na web versus numa app sujeita a [[code-signing]] e [[store-review]].",
+      "caption": "No macOS, distribuir fora da App Store exige na mesma [[code-signing]] e notarização da Apple para o sistema não bloquear a abertura ao utilizador.",
+      "fallback": "Um simulador em duas partes: a primeira testa edições offline com fila local e reconciliação quando a rede regressa; a segunda compara o tempo de correção de um bug em web versus numa app móvel com revisão de loja."
+    },
+    "check": {
+      "title": "Verificação prática",
+      "shortTitle": "Verificação",
+      "scenario": "A tua app iOS está na loja há um mês com 1 000 utilizadores. Hoje alteraste o nome de um campo na [[api]] do [[server]] e fizeste [[deploy]] da nova versão da app para [[store-review]]. Meia hora depois, a app instalada começa a falhar em todos os telemóveis. Porque aconteceu isto?",
+      "answer": [
+        "Porque o [[server]] mudou imediatamente o [[contract]] da [[api]], mas os 1 000 telemóveis ainda têm instalada a versão antiga da app — e muitos só vão atualizar dias depois da [[store-review]] terminar.",
+        "Em apps instaladas, o [[server]] tem de manter compatibilidade com os campos antigos — ou versionar a rota como `/v1` e `/v2` — enquanto existirem versões anteriores em uso."
+      ]
+    }
+  }
+}
