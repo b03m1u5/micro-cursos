@@ -1,23 +1,26 @@
 {
   "colors": {
-    "page": "#eaeef4",
-    "paper": "#fcfdff",
-    "surface": "#f1f4f9",
-    "ink": "#171c26",
-    "ink2": "#353d4d",
-    "ink3": "#535d70",
-    "rule": "#ccd3df",
+    "page": "#f7f9fc",
+    "paper": "#ffffff",
+    "surface": "#eef2f7",
+    "ink": "#111827",
+    "ink2": "#334155",
+    "ink3": "#526075",
+    "rule": "#dce3ee",
     "accent": "#6d28d9",
     "accentInk": "#5b21b6",
-    "accentSoft": "#e9e2ff"
+    "accentSoft": "#f0ebff"
   },
-  "texture": { "image": "theme/grelha.svg", "size": 32 },
   "fonts": {
-    "display": ["Avenir Next", "Helvetica Neue", "sans-serif"],
-    "text": ["Palatino", "Iowan Old Style", "Georgia", "serif"],
-    "label": ["Menlo", "monospace"]
+    "display": ["Inter", "Helvetica Neue", "sans-serif"],
+    "text": ["Inter", "Helvetica Neue", "sans-serif"],
+    "label": ["JetBrains Mono", "Menlo", "monospace"]
   },
-  "faces": [],
+  "faces": [
+    { "family": "Inter", "file": "fonts/inter.woff2", "weight": "300 800" },
+    { "family": "Inter", "file": "fonts/inter-italic.woff2", "weight": "300 800", "style": "italic" },
+    { "family": "JetBrains Mono", "file": "fonts/jetbrains-mono.woff2", "weight": "300 800" }
+  ],
   "headingWeight": 600,
   "titleWeight": 500,
   "labelScale": 1

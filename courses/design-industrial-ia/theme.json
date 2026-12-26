@@ -1,15 +1,28 @@
 {
   "colors": {
-    "page": "#e7e4dd", "paper": "#fdfcf9", "surface": "#f1eee7",
-    "ink": "#1f1d1a", "ink2": "#423e37", "ink3": "#5f5a50", "rule": "#cdc8bc",
-    "accent": "#b5420c", "accentInk": "#923306", "accentSoft": "#f9e7db"
+    "page": "#faf8f4",
+    "paper": "#ffffff",
+    "surface": "#f3efe8",
+    "ink": "#1c1917",
+    "ink2": "#3f3a34",
+    "ink3": "#645d54",
+    "rule": "#e3ddd3",
+    "accent": "#c2410c",
+    "accentInk": "#9a3412",
+    "accentSoft": "#fff0e6"
   },
-  "texture": { "image": "theme/pontos.svg", "size": 24 },
   "fonts": {
-    "display": ["Gill Sans", "Avenir Next", "sans-serif"],
-    "text": ["Charter", "Iowan Old Style", "Georgia", "serif"],
-    "label": ["Gill Sans", "Avenir Next", "sans-serif"]
+    "display": ["Plus Jakarta Sans", "Avenir Next", "sans-serif"],
+    "text": ["Source Sans 3", "Helvetica Neue", "sans-serif"],
+    "label": ["Source Code Pro", "Menlo", "monospace"]
   },
-  "faces": [],
-  "headingWeight": 600, "titleWeight": 400, "labelScale": 1.12
+  "faces": [
+    { "family": "Plus Jakarta Sans", "file": "fonts/plus-jakarta-sans.woff2", "weight": "300 800" },
+    { "family": "Source Sans 3", "file": "fonts/source-sans-3.woff2", "weight": "300 800" },
+    { "family": "Source Sans 3", "file": "fonts/source-sans-3-italic.woff2", "weight": "300 800", "style": "italic" },
+    { "family": "Source Code Pro", "file": "fonts/source-code-pro.woff2", "weight": "300 800" }
+  ],
+  "headingWeight": 600,
+  "titleWeight": 500,
+  "labelScale": 1
 }
