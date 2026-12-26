@@ -1,15 +1,15 @@
 {
   "colors": {
-    "page": "#e6eeec",
-    "paper": "#fafdfc",
-    "surface": "#edf3f1",
-    "ink": "#14201e",
-    "ink2": "#2f403d",
-    "ink3": "#445955",
-    "rule": "#c5d3cf",
-    "accent": "#0d6e5b",
-    "accentInk": "#085445",
-    "accentSoft": "#dff2ed"
+    "page": "#eaeef4",
+    "paper": "#fcfdff",
+    "surface": "#f1f4f9",
+    "ink": "#171c26",
+    "ink2": "#353d4d",
+    "ink3": "#535d70",
+    "rule": "#ccd3df",
+    "accent": "#6d28d9",
+    "accentInk": "#5b21b6",
+    "accentSoft": "#e9e2ff"
   },
   "texture": { "image": "theme/grelha.svg", "size": 32 },
   "fonts": {

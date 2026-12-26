@@ -8,7 +8,7 @@ const MODES = [
     status: "1 ficheiro · seguro",
     formula: "−1 linha · +1 linha",
     rem: "− corBotao: #444",
-    add: "+ corBotao: #0d6e5b",
+    add: "+ corBotao: #6d28d9",
     extra: "  testes: intactos",
     warn: false,
     note: "A [[diff]] bate certo com o pedido: 1 ficheiro alterado, zero testes apagados. Pronto para [[commit]] e fusão.",
