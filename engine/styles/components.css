@@ -7,6 +7,14 @@
 .topbar .btn { flex: none; }
 .only-narrow { display: none; }
 
+/* ---------- Rodapé ---------- */
+.site-foot { margin-top: auto; background: var(--paper); border-top: 1px solid var(--rule); color: var(--ink-3); font: 400 calc(13px * var(--label-scale))/1.5 var(--mono); }
+.site-foot-in { max-width: 1120px; margin: 0 auto; padding: 16px clamp(16px, 4vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.site-foot strong { font-weight: 600; color: var(--ink-2); }
+.site-foot a { display: inline-flex; align-items: center; gap: 7px; color: var(--accent-ink); text-decoration: none; font-weight: 500; }
+.site-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.site-foot svg { width: 16px; height: 16px; flex: none; }
+
 /* ---------- Índice do curso ---------- */
 .hero { padding: clamp(32px, 6vw, 72px) 0 28px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: end; }
 .hero > * { min-width: 0; }
